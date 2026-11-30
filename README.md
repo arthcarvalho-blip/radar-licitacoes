@@ -1,6 +1,6 @@
 # Radar de Licitações
 
-Editais abertos no PNCP por ramo e estado, conferidos no registro oficial, vendidos como planilha (R$ 29) com pagamento pelo Mercado Pago e entrega imediata.
+Editais abertos no PNCP por ramo e estado, conferidos no registro oficial, vendidos como planilha (R$ 49) com pagamento pelo Mercado Pago e entrega imediata.
 
 - `gerador/` — robô diário (GitHub Actions) que busca no PNCP, confere cada edital no registro oficial e envia ao servidor.
 - `site/` — gera as páginas (GitHub Pages, pasta `docs/`) com prévia grátis e botão de compra.

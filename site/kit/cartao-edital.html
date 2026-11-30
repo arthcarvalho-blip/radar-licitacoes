@@ -1,0 +1,19 @@
+<!--
+  CARTÃO DE EDITAL (v2) — repita em loop dentro de <div class="lista"> ... </div>
+  Campos: {{PRAZO}} (formato dd/mm/aaaa hh:mm, horário de Brasília — o site calcula sozinho a contagem "faltam Xd Yh")
+          {{SELO}} (ex.: "encerra amanhã"; string VAZIA = selo some) · {{ORGAO}} · {{MUNICIPIO_UF}} · {{VALOR}} · {{OBJETO}} (até 220 caracteres) · {{LINK_PNCP}}
+  Os ícones usam o sprite (#i-clock, #i-pin, #i-coin) já presente nas páginas de ramo. Escape o HTML dos textos.
+-->
+<article class="edital">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>{{PRAZO}}</time></span></span>
+    <span class="seal">{{SELO}}</span>
+  </div>
+  <h3>{{ORGAO}}</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>{{MUNICIPIO_UF}}</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>{{VALOR}}</b></span></span>
+  </div>
+  <p class="objeto">{{OBJETO}}</p>
+  <div class="edital-foot"><a class="link-pncp" href="{{LINK_PNCP}}" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>

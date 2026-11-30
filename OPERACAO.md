@@ -99,3 +99,9 @@ Gasto até agora: R$ 0 em serviços (GitHub público, função dentro do plano S
 - **Funcionamento técnico:** sim (22/22 testes, entrega real medida).
 - **Operação disponível:** **não ainda.** As páginas estão no ar e indexáveis, mas o botão de compra responde "pagamento ainda não ativado" até o token real do Mercado Pago ser configurado.
 - **Validação comercial:** nenhuma venda até agora.
+
+## Visual do site (kit v4, 30/11/2026)
+- Modelos em `site/kit/modelos/` (01 início, 02 ramo, 03 ramo+estado, 04 indisponível); `site/build.py` troca os `{{...}}` e copia `site/kit/assets/` (hero.mp4, hero.jpg, favicon.svg) para `docs/assets/`.
+- Páginas sem modelo (assinar, painel, ativar, como funciona, regras, obrigado) usam a "casca" do modelo 04 com o conteúdo próprio no meio.
+- O texto do kit falava em "pagamento único, sem mensalidade"; `CORRECOES` no `build.py` troca por assinatura mensal. Botões de crescimento ficam como no kit (mudam só com OK do Arthur).
+- O modelo 06-obrigado não é usado: `obrigado.html` continua servindo os links de compras avulsas antigas.

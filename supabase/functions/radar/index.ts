@@ -110,6 +110,7 @@ async function rota(req: Request, url: URL) {
       external_reference: `radar|${ramo}|${uf}|${preco}|${amb}|${crypto.randomUUID().replaceAll("-", "")}`, // código aleatório: prova de quem pagou
       back_urls: { success: `${SITE}/obrigado.html`, pending: `${SITE}/obrigado.html`, failure: `${SITE}/obrigado.html` }, auto_return: "approved",
       notification_url: SELF ? `${SELF}?acao=webhook${amb === "teste" ? "&teste=1" : ""}` : undefined,
+      payment_methods: { excluded_payment_types: [{ id: "ticket" }] }, // sem boleto: compensa em dias e a preferência expira em 2 h
       statement_descriptor: "RADARLICIT", expires: true, expiration_date_to: new Date(Date.now() + 2 * 3.6e6).toISOString(),
     });
     await registrar("checkout", { ramo, uf, preference: pref.id }, amb);

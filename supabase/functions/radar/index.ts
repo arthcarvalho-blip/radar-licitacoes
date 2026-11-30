@@ -97,9 +97,13 @@ async function rota(req: Request, url: URL) {
 
   if (acao === "comprar") {
     const ramo = url.searchParams.get("ramo") ?? "", uf = (url.searchParams.get("uf") ?? "BR").toUpperCase();
+    // clique no botão (navegador) recebe página amigável; chamadas da API seguem recebendo JSON
+    const nav = url.searchParams.get("redir") !== "0" && (req.headers.get("accept") ?? "").includes("text/html");
+    const nega = (motivo: string, msg: string, s = 422) => nav
+      ? Response.redirect(`${SITE}/indisponivel.html?${new URLSearchParams({ motivo, m: msg, ramo, uf })}`, 303) : recusa(motivo, msg, s);
     const v: any = await viavel(ramo, uf);
-    if (v.erro) return recusa(v.erro[0], v.erro[1]);
-    if (amb === "real" && !MP.real.token) return recusa("vendas_ainda_fechadas", "Pagamento online ainda não ativado. Nada foi cobrado.", 503);
+    if (v.erro) return nega(v.erro[0], v.erro[1]);
+    if (amb === "real" && !MP.real.token) return nega("vendas_ainda_fechadas", "Pagamento online ainda não ativado. Nada foi cobrado.", 503);
     const preco = Number(await cfg("preco_centavos"));
     const pref = await mp(amb, "POST", "/checkout/preferences", {
       items: [{ id: `${ramo}-${uf}`, title: `Radar de Licitações: ${RAMOS[ramo]} (${uf}) — ${v.n} editais abertos`, quantity: 1, unit_price: preco / 100, currency_id: "BRL" }],

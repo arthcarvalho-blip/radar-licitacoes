@@ -1,6 +1,6 @@
 // Radar de Licitações — venda e entrega sem atendimento humano.
 // Rotas (?acao=): previa, comprar, entrega, baixar, corrigir, reembolso, webhook | admin: salvar, painel, pausar, reconciliar
-// Assinatura mensal: assinar, ativar_status, ativar, login, sair, conta, dados, reembolso_assinatura
+// Assinatura com renovação automática (MP preapproval): assinar, ativar, entrar (link no e-mail), entrar_link, sair, conta, dados, cancelar, reembolso_assinatura
 // Pagamento: Mercado Pago (Checkout Pro). Confirmação só pela API do MP, nunca por comprovante enviado pelo comprador.
 import postgres from "npm:postgres@3.4.5";
 
@@ -82,15 +82,13 @@ async function sincronizar(amb: Amb, pid: string) {
   return p;
 }
 
-// ---- Assinatura mensal: conta própria do Radar (isolada do login do BEC), senha em PBKDF2, sessão por token aleatório.
+// ---- Assinatura com renovação automática (Mercado Pago "Assinaturas"/preapproval, só cartão).
+// Conta própria do Radar (isolada do login do BEC). Login por link no e-mail (sem senha), sessão por token aleatório.
+// Acesso = existe pagamento APROVADO da assinatura com janela vigente (data do pagamento + 30 dias + 3 de tolerância).
+// Cada cobrança mensal abre a sua janela; reembolso, chargeback ou disputa derrubam a janela daquele pagamento na hora.
 const hex = (b: Uint8Array) => [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
-async function pbkdf2(senha: string, sal: string, it: number) {
-  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(senha), "PBKDF2", false, ["deriveBits"]);
-  return hex(new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode(sal), iterations: it }, k, 256)));
-}
-async function senhaHash(senha: string) { const sal = hex(crypto.getRandomValues(new Uint8Array(16))); return `pbkdf2$100000$${sal}$${await pbkdf2(senha, sal, 100000)}`; }
-async function senhaConfere(senha: string, h: string) { const [, it, sal, v] = h.split("$"); return (await pbkdf2(senha, sal, Number(it))) === v; }
 const emailOk = (e: string) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(e);
+const TOLERANCIA_D = 3, LINK_MIN = 30, MAX_LINKS_15MIN = 5;
 async function novaSessao(contaId: number) {
   const t = hex(crypto.getRandomValues(new Uint8Array(32)));
   await sql`insert into radar.sessoes (token_hash, conta_id, expira) values (${await sha(t)}, ${contaId}, now() + ${SESSAO_D + " days"}::interval)`;
@@ -103,7 +101,6 @@ async function contaDaSessao(req: Request) {
   const [c] = await sql`select c.* from radar.sessoes s join radar.contas c on c.id=s.conta_id where s.token_hash=${await sha(t)} and s.expira > now()`;
   return c ?? null;
 }
-// Acesso vale só com pagamento aprovado AGORA (reembolso, chargeback ou disputa derrubam na hora) e dentro da validade.
 async function validadeAtiva(contaId: number): Promise<Date | null> {
   const [r] = await sql`select max(validade) v from radar.pedidos where conta_id=${contaId} and tipo='assinatura' and estado='ativo'
                         and status_pagamento='approved' and validade > now()`;
@@ -113,112 +110,154 @@ async function avisarPorEmail(para: string, assunto: string, html: string) { // 
   const chave = Deno.env.get("BREVO_API_KEY"), de = Deno.env.get("RADAR_EMAIL_REMETENTE");
   if (!chave || !de) return "email_nao_configurado";
   const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": chave, "Content-Type": "application/json" },
-    body: JSON.stringify({ sender: { name: "Radar de Licitações", email: de }, to: [{ email: para }], subject: assunto, htmlContent: html }) });
+    body: JSON.stringify({ sender: { name: "Licitações no Radar", email: de }, to: [{ email: para }], subject: assunto, htmlContent: html }) });
   return r.ok ? "enviado" : `falhou_${r.status}`;
 }
-// Confere um pagamento de assinatura no MP: aprovado, referência e valor batendo.
-async function pagamentoAssinatura(amb: Amb, pid: string, ref: string) {
-  if (!/^[\w-]{1,40}$/.test(pid) || !/^radar\|assinatura\|/.test(ref)) return { erro: ["pagamento_invalido", "Número de pagamento ou referência ausente. Use o link de volta do Mercado Pago.", 422] };
-  let p: any;
-  try { p = await mp(amb, "GET", `/v1/payments/${encodeURIComponent(pid)}`); }
-  catch (e) { await registrar("erro", { etapa: "assinatura_consulta_mp", pid, e: String(e) }, amb); return { erro: ["pagamento_nao_encontrado", "Não achamos esse pagamento no Mercado Pago. Se acabou de pagar, aguarde 1 minuto.", 422] }; }
-  if (String(p.external_reference ?? "") !== ref) return { erro: ["referencia_nao_confere", "Referência não confere com o pagamento.", 403] };
-  const [, , , preco, ambRef] = ref.split("|");
-  if (ambRef !== amb) return { erro: ["pagamento_de_outro_produto", "Esse pagamento não é de uma assinatura do Radar.", 422] };
-  if (p.status !== "approved") return { erro: [`pagamento_${p.status}`, p.status === "pending" || p.status === "in_process" ? "Pagamento ainda não aprovado. Esta página tenta de novo sozinha." : "Pagamento não aprovado. Nenhum acesso foi liberado.", 402] };
-  if (Math.round(p.transaction_amount * 100) !== Number(preco)) { await registrar("erro", { etapa: "valor_divergente_assinatura", pid, valor: p.transaction_amount, preco }, amb); return { erro: ["valor_divergente", "Valor pago diferente do preço. Vamos estornar.", 409] }; }
-  return { p, preco: Number(preco) };
+async function linkDeAcesso(contaId: number) {
+  const t = hex(crypto.getRandomValues(new Uint8Array(32)));
+  await sql`insert into radar.links_acesso (token_hash, conta_id, expira) values (${await sha(t)}, ${contaId}, now() + ${LINK_MIN + " minutes"}::interval)`;
+  return { t, url: `${SITE}/painel/?k=${t}` };
+}
+const brl = (c: number) => `R$ ${(c / 100).toFixed(2).replace(".", ",")}`;
+
+// Relê a assinatura no MP e grava status e próxima cobrança. Só aceita assinatura criada por nós (referência na tabela).
+async function sincronizarAssinatura(amb: Amb, preId: string) {
+  const pa = await mp(amb, "GET", `/preapproval/${encodeURIComponent(preId)}`);
+  const [a] = await sql`update radar.assinaturas set preapproval_id=${String(pa.id)}, status=${String(pa.status)},
+      proximo_pagamento=${pa.next_payment_date ?? null}, atualizado=now()
+      where ref=${String(pa.external_reference ?? "")} and ambiente=${amb} returning *`;
+  if (!a) { await registrar("erro", { etapa: "assinatura_desconhecida", preId }, amb); return null; }
+  const ps = await mp(amb, "GET", `/v1/payments/search?external_reference=${encodeURIComponent(a.ref)}&sort=date_created&criteria=desc&limit=50`);
+  for (const p of ps.results ?? []) await gravarPagamentoAssinatura(amb, p);
+  return a;
+}
+// Um pagamento mensal da assinatura vira uma linha em pedidos (janela própria de acesso). Idempotente por payment_id.
+async function gravarPagamentoAssinatura(amb: Amb, p: any) {
+  const ref = String(p.external_reference ?? "");
+  if (!ref.startsWith("radar|mensal|")) return false;
+  const [a] = await sql`select * from radar.assinaturas where ref=${ref} and ambiente=${amb}`;
+  if (!a) return false;
+  const preco = Number(ref.split("|")[2]);
+  if (Math.round(Number(p.transaction_amount) * 100) !== preco) { await registrar("erro", { etapa: "valor_divergente_assinatura", pid: p.id, valor: p.transaction_amount, preco }, amb); return false; }
+  const quando = new Date(p.date_approved ?? p.date_created ?? Date.now());
+  const validade = new Date(quando.getTime() + (Number(await cfg("dias_assinatura") ?? 30) + TOLERANCIA_D) * 8.64e7);
+  const estado = ["rejected", "cancelled"].includes(p.status) ? "recusado" : ["refunded", "charged_back"].includes(p.status) ? "reembolsado" : "ativo"; // disputa (in_mediation) corta pelo status, e volta se o MP decidir a favor
+  const novo = await sql`insert into radar.pedidos (ref, ambiente, payment_id, ramo, uf, valor_centavos, status_pagamento, tipo, conta_id, assinatura_id, validade, estado)
+      values (${ref}, ${amb}, ${String(p.id)}, 'assinatura', 'BR', ${preco}, ${p.status}, 'assinatura', ${a.conta_id}, ${a.id}, ${validade}, ${estado})
+      on conflict (payment_id) do update set status_pagamento=excluded.status_pagamento,
+        estado = case when radar.pedidos.estado='reembolsado' then 'reembolsado' else excluded.estado end, atualizado=now()
+      returning (xmax = 0) inserido`;
+  if (novo[0]?.inserido && p.status === "approved") {
+    const [c] = await sql`select email from radar.contas where id=${a.conta_id}`;
+    const primeira = (await sql`select count(*)::int n from radar.pedidos where assinatura_id=${a.id} and status_pagamento='approved'`)[0].n === 1;
+    await registrar("venda_assinatura", { pid: p.id, valor: preco, renovacao: !primeira }, amb);
+    if (amb === "real") {
+      const l = await linkDeAcesso(a.conta_id);
+      const envio = await avisarPorEmail(c.email, primeira ? "Seu acesso ao Licitações no Radar está liberado" : "Assinatura renovada — Licitações no Radar",
+        `<p>Olá! Recebemos o pagamento de ${brl(preco)}${primeira ? "" : " da renovação mensal"}.</p>
+         <p><a href="${l.url}">Entrar na minha área</a> (link válido por ${LINK_MIN} minutos; depois peça outro em ${SITE}/painel/ com este e-mail).</p>
+         <p>A assinatura renova sozinha todo mês no cartão. Para parar, use "Cancelar renovação" na sua área. Reembolso do último pagamento em até ${PRAZO_REEMBOLSO_D} dias.</p>`).catch((e) => `erro_${e}`);
+      await registrar("email_confirmacao", { pid: p.id, resultado: envio }, amb);
+    }
+  }
+  return true;
 }
 
 async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, admin: boolean): Promise<Response | null> {
-  if (acao === "assinar") {
-    const nav = url.searchParams.get("redir") !== "0" && (req.headers.get("accept") ?? "").includes("text/html");
+  if (acao === "assinar") { // cria a assinatura no MP com o e-mail informado e manda o cliente para o checkout de cartão do MP
+    const nav = url.searchParams.get("redir") !== "0";
     const nega = (motivo: string, msg: string, s = 422) => nav ? Response.redirect(`${SITE}/indisponivel.html?${new URLSearchParams({ motivo, m: msg })}`, 303) : recusa(motivo, msg, s);
+    const email = String(url.searchParams.get("email") ?? "").trim().toLowerCase();
+    if (!emailOk(email)) return nav ? Response.redirect(`${SITE}/assinar.html?erro=email`, 303) : recusa("email_invalido", "Digite um e-mail válido.");
     if ((await cfg("pausado")) === true) return nega("vendas_pausadas", "Vendas pausadas temporariamente. Nada foi cobrado.");
     if (amb === "real" && !MP.real.token) return nega("vendas_ainda_fechadas", "Pagamento online ainda não ativado. Nada foi cobrado.", 503);
-    const preco = Number(await cfg("preco_assinatura_centavos")), dias = Number(await cfg("dias_assinatura") ?? 30);
-    const pref = await mp(amb, "POST", "/checkout/preferences", {
-      items: [{ id: "assinatura-30d", title: `Radar de Licitações — acesso por ${dias} dias (todos os ramos e estados)`, quantity: 1, unit_price: preco / 100, currency_id: "BRL" }],
-      external_reference: `radar|assinatura|BR|${preco}|${amb}|${crypto.randomUUID().replaceAll("-", "")}`,
-      back_urls: { success: `${SITE}/painel/ativar.html`, pending: `${SITE}/painel/ativar.html`, failure: `${SITE}/assinar.html?falhou=1` }, auto_return: "approved",
-      notification_url: `${SELF}?acao=webhook${amb === "teste" ? "&teste=1" : ""}`,
-      payment_methods: { excluded_payment_types: [{ id: "ticket" }] },
-      statement_descriptor: "RADARLICIT", expires: true, expiration_date_to: new Date(Date.now() + 2 * 3.6e6).toISOString(),
-    });
-    await registrar("checkout_assinatura", { preference: pref.id }, amb);
-    return url.searchParams.get("redir") === "0" ? json({ ok: true, link: pref.init_point, preference: pref.id }) : Response.redirect(pref.init_point, 303);
-  }
-
-  if (acao === "ativar_status") { // a página de volta do MP pergunta: o pagamento está aprovado? já tem conta?
-    const pid = url.searchParams.get("payment_id") ?? "", ref = url.searchParams.get("external_reference") ?? "";
-    const [ja] = await sql`select p.estado, c.email from radar.pedidos p left join radar.contas c on c.id=p.conta_id where p.payment_id=${pid} and p.ambiente=${amb}`;
-    if (ja) return json({ ok: true, ja_ativado: true, estado: ja.estado, email: ja.email });
-    const v: any = await pagamentoAssinatura(amb, pid, ref);
-    if (v.erro) return json({ ok: false, motivo: v.erro[0], mensagem: v.erro[1] }, v.erro[2]);
-    const email = String(v.p.payer?.email ?? "").toLowerCase();
-    const [conta] = emailOk(email) ? await sql`select id from radar.contas where email=${email}` : [];
-    return json({ ok: true, ja_ativado: false, email_sugerido: emailOk(email) ? email : "", conta_existe: !!conta });
-  }
-
-  if (acao === "ativar") { // cria a conta (ou renova) e libera o acesso; um pagamento vale para uma conta só
-    const b = await req.json().catch(() => ({}));
-    const pid = String(b.payment_id ?? ""), ref = String(b.external_reference ?? ""), email = String(b.email ?? "").trim().toLowerCase(), senha = String(b.senha ?? "");
-    if (!emailOk(email)) return recusa("email_invalido", "Digite um e-mail válido.");
-    if (senha.length < 8 || senha.length > 200) return recusa("senha_curta", "A senha precisa ter pelo menos 8 caracteres.");
-    const [ja] = await sql`select p.*, c.email cemail, c.senha_hash from radar.pedidos p left join radar.contas c on c.id=p.conta_id where p.payment_id=${pid} and p.ambiente=${amb}`;
-    if (ja) { // já ativado: só entra quem é o dono e acerta a senha
-      if (ja.ref !== ref) return recusa("referencia_nao_confere", "Referência não confere com o pagamento.", 403);
-      if (ja.cemail !== email || !(await senhaConfere(senha, ja.senha_hash))) return recusa("ja_ativado", "Este pagamento já ativou uma conta. Entre pelo painel com o e-mail e a senha dela.", 409);
-      return json({ ok: true, repetido: true, sessao: await novaSessao(ja.conta_id), validade: await validadeAtiva(ja.conta_id) });
-    }
-    const v: any = await pagamentoAssinatura(amb, pid, ref);
-    if (v.erro) return recusa(v.erro[0], v.erro[1], v.erro[2]);
+    const preco = Number(await cfg("preco_assinatura_centavos"));
     let [conta] = await sql`select * from radar.contas where email=${email}`;
-    if (conta && !(await senhaConfere(senha, conta.senha_hash))) return recusa("senha_errada", "Este e-mail já tem conta. Digite a senha dela para somar os dias à sua assinatura.", 403);
-    if (!conta) [conta] = await sql`insert into radar.contas (email, senha_hash) values (${email}, ${await senhaHash(senha)}) returning *`;
-    const dias = Number(await cfg("dias_assinatura") ?? 30);
-    const base = (await validadeAtiva(conta.id)) ?? new Date(); // renovação antes de vencer soma os dias
-    const validade = new Date(new Date(base).getTime() + dias * 8.64e7);
-    await sql`insert into radar.pedidos (ref, ambiente, payment_id, ramo, uf, valor_centavos, status_pagamento, payer_email_hash, tipo, conta_id, validade, estado)
-      values (${ref}, ${amb}, ${String(v.p.id)}, 'assinatura', 'BR', ${v.preco}, ${v.p.status}, ${v.p.payer?.email ? await sha(String(v.p.payer.email).toLowerCase()) : null},
-              'assinatura', ${conta.id}, ${validade}, 'ativo')
-      on conflict (payment_id) do nothing`;
-    await sincronizar(amb, String(v.p.id)).catch((e) => registrar("erro", { etapa: "sincronizar_assinatura", pid, e: String(e) }, amb));
-    await registrar("venda_assinatura", { pid, valor: v.preco, renovacao: !!(await sql`select 1 from radar.pedidos where conta_id=${conta.id} and payment_id<>${pid}`).length }, amb);
-    const dt = validade.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
-    const envio = amb === "real" ? await avisarPorEmail(email, "Seu acesso ao Radar de Licitações está liberado",
-      `<p>Olá! Recebemos seu pagamento de R$ ${(v.preco / 100).toFixed(2).replace(".", ",")}.</p><p>Seu acesso vale até <b>${dt}</b>.</p>
-       <p><a href="${SITE}/painel/">Entrar no painel</a> com este e-mail (${email}) e a senha que você criou.</p>
-       <p>Reembolso em até 7 dias pelo próprio painel. Ao reembolsar, o acesso termina na hora.</p>`).catch((e) => `erro_${e}`) : "teste";
-    await registrar("email_confirmacao", { pid, resultado: envio }, amb);
-    return json({ ok: true, sessao: await novaSessao(conta.id), validade, email_confirmacao: envio });
+    if (!conta) [conta] = await sql`insert into radar.contas (email) values (${email}) returning *`;
+    const ref = `radar|mensal|${preco}|${amb}|${hex(crypto.getRandomValues(new Uint8Array(16)))}`;
+    const [a] = await sql`insert into radar.assinaturas (conta_id, ambiente, ref) values (${conta.id}, ${amb}, ${ref}) returning *`;
+    const pa = await mp(amb, "POST", "/preapproval", {
+      reason: "Licitações no Radar — assinatura mensal (todos os ramos e estados)", external_reference: ref, payer_email: email,
+      auto_recurring: { frequency: 1, frequency_type: "months", transaction_amount: preco / 100, currency_id: "BRL" },
+      back_url: `${SITE}/painel/ativar.html`, status: "pending",
+    });
+    await sql`update radar.assinaturas set preapproval_id=${String(pa.id)}, status=${String(pa.status ?? "pending")}, atualizado=now() where id=${a.id}`;
+    await registrar("checkout_assinatura", { preapproval: pa.id }, amb);
+    return nav ? Response.redirect(pa.init_point, 303) : json({ ok: true, link: pa.init_point, preapproval_id: pa.id });
   }
 
-  if (acao === "login") {
+  if (acao === "ativar") { // volta do MP com ?preapproval_id: confere no MP e entrega a 1ª sessão (uma vez só por assinatura)
     const b = await req.json().catch(() => ({}));
-    const email = String(b.email ?? "").trim().toLowerCase(), senha = String(b.senha ?? ""), eh = await sha(email);
-    const [{ n }] = await sql`select count(*)::int n from radar.registro where tipo='login_falhou' and detalhe->>'email_hash'=${eh} and quando > now() - interval '15 minutes'`;
-    if (n >= MAX_LOGIN_FALHO_15MIN) return recusa("muitas_tentativas", "Muitas tentativas. Aguarde 15 minutos.", 429);
-    const [c] = await sql`select * from radar.contas where email=${email}`;
-    if (!c || !(await senhaConfere(senha, c.senha_hash))) { await registrar("login_falhou", { email_hash: eh }, amb); return recusa("login_invalido", "E-mail ou senha incorretos.", 401); }
-    return json({ ok: true, sessao: await novaSessao(c.id), ativo: !!(await validadeAtiva(c.id)) });
+    const preId = String(b.preapproval_id ?? "");
+    if (!/^[\w-]{6,64}$/.test(preId)) return recusa("assinatura_invalida", "Link de volta incompleto. Entre pelo painel com seu e-mail.");
+    const [ja] = await sql`select * from radar.assinaturas where preapproval_id=${preId} and ambiente=${amb}`;
+    if (!ja) return recusa("assinatura_nao_encontrada", "Não achamos essa assinatura. Entre pelo painel com seu e-mail.", 404);
+    let a: any;
+    try { a = await sincronizarAssinatura(amb, preId); } catch (e) { await registrar("erro", { etapa: "ativar_sync", preId, e: String(e) }, amb); }
+    a = a ?? ja;
+    if (!["authorized", "pending"].includes(a.status)) return recusa(`assinatura_${a.status}`, "A assinatura não foi autorizada no Mercado Pago. Nada foi cobrado.", 402);
+    const validade = await validadeAtiva(a.conta_id);
+    const [prim] = await sql`select count(*)::int n from radar.registro where tipo='sessao_volta_mp' and detalhe->>'assinatura'=${String(a.id)}`;
+    if (prim.n > 0) return json({ ok: true, ja_ativado: true, ativo: !!validade, mensagem: "Assinatura já ativada. Entre pelo painel com seu e-mail: enviamos um link de acesso." });
+    await registrar("sessao_volta_mp", { assinatura: String(a.id) }, amb);
+    return json({ ok: true, sessao: await novaSessao(a.conta_id), ativo: !!validade, status: a.status });
+  }
+
+  if (acao === "entrar") { // pede link de acesso por e-mail; resposta igual exista ou não a conta
+    const b = await req.json().catch(() => ({}));
+    const email = String(b.email ?? "").trim().toLowerCase(), eh = await sha(email);
+    if (!emailOk(email)) return recusa("email_invalido", "Digite um e-mail válido.");
+    const [{ n }] = await sql`select count(*)::int n from radar.registro where tipo='link_pedido' and detalhe->>'email_hash'=${eh} and quando > now() - interval '15 minutes'`;
+    if (n >= MAX_LINKS_15MIN) return recusa("muitas_tentativas", "Muitos pedidos. Aguarde 15 minutos.", 429);
+    const [c] = await sql`select id from radar.contas where email=${email}`;
+    let envio = "sem_conta", teste: string | undefined;
+    if (c) {
+      const l = await linkDeAcesso(c.id);
+      if (amb === "teste") { envio = "teste"; teste = l.t; }
+      else envio = await avisarPorEmail(email, "Seu link de acesso — Licitações no Radar",
+        `<p><a href="${l.url}">Entrar na minha área</a></p><p>O link vale por ${LINK_MIN} minutos e funciona uma vez. Se não foi você, ignore este e-mail.</p>`).catch((e) => `erro_${e}`);
+    }
+    await registrar("link_pedido", { email_hash: eh, resultado: envio }, amb);
+    return json({ ok: true, mensagem: "Se este e-mail tiver assinatura, enviamos um link de acesso. Confira a caixa de entrada e o spam.", ...(teste ? { k: teste } : {}) });
+  }
+
+  if (acao === "entrar_link") { // o link do e-mail troca o token de uso único por uma sessão
+    const b = await req.json().catch(() => ({}));
+    const k = String(b.k ?? "");
+    if (!/^[0-9a-f]{64}$/.test(k)) return recusa("link_invalido", "Link inválido. Peça outro com seu e-mail.", 401);
+    const [l] = await sql`update radar.links_acesso set usado=true where token_hash=${await sha(k)} and not usado and expira > now() returning conta_id`;
+    if (!l) return recusa("link_invalido", "Este link expirou ou já foi usado. Peça outro com seu e-mail.", 401);
+    return json({ ok: true, sessao: await novaSessao(l.conta_id) });
   }
 
   if (acao === "sair") { const t = req.headers.get("x-radar-sessao") ?? ""; await sql`delete from radar.sessoes where token_hash=${await sha(t)}`; return json({ ok: true }); }
 
-  if (acao === "conta" || acao === "dados" || acao === "reembolso_assinatura") {
+  if (acao === "conta" || acao === "dados" || acao === "reembolso_assinatura" || acao === "cancelar") {
     const c = await contaDaSessao(req);
-    if (!c) return recusa("sem_sessao", "Entre com seu e-mail e senha.", 401);
+    if (!c) return recusa("sem_sessao", "Entre com seu e-mail.", 401);
     const validade = await validadeAtiva(c.id);
+    const [a] = await sql`select * from radar.assinaturas where conta_id=${c.id} and status in ('authorized','pending','paused') order by criado desc limit 1`;
     if (acao === "conta") {
-      const ps = await sql`select payment_id, criado, validade, estado, status_pagamento from radar.pedidos where conta_id=${c.id} order by criado desc`;
+      const ps = await sql`select payment_id, criado, validade, estado, status_pagamento, valor_centavos from radar.pedidos where conta_id=${c.id} and tipo='assinatura' order by criado desc limit 24`;
       return json({ ok: true, email: c.email, ativo: !!validade, validade, preco_centavos: Number(await cfg("preco_assinatura_centavos")),
-        pagamentos: ps.map((p: any) => ({ ...p, pode_reembolsar: p.estado === "ativo" && (Date.now() - new Date(p.criado).getTime()) / 8.64e7 <= PRAZO_REEMBOLSO_D })) });
+        renovacao: a ? { status: a.status, proximo_pagamento: a.proximo_pagamento } : null,
+        pagamentos: ps.map((p: any) => ({ ...p, pode_reembolsar: p.estado === "ativo" && p.status_pagamento === "approved" && (Date.now() - new Date(p.criado).getTime()) / 8.64e7 <= PRAZO_REEMBOLSO_D })) });
     }
     if (acao === "dados") {
-      if (!validade) return recusa("sem_acesso", "Sua assinatura não está ativa. Assine ou renove para ver os editais.", 402);
+      if (!validade) return recusa("sem_acesso", a ? "Aguardando a aprovação da cobrança no cartão. Atualize em instantes." : "Sua assinatura não está ativa. Assine para ver os editais.", 402);
       const rs = await sql`select distinct on (ramo) ramo, gerado, linhas from radar.relatorios where coalesce(conferencia->>'vendavel','true')<>'false' order by ramo, gerado desc`;
       return json({ ok: true, validade, ramos: rs.filter((r: any) => RAMOS[r.ramo]).map((r: any) => ({ ramo: r.ramo, nome: RAMOS[r.ramo], gerado: r.gerado, linhas: r.linhas })) });
+    }
+    const cancelaRenovacao = async () => {
+      if (!a?.preapproval_id) return true;
+      try { await mp(a.ambiente, "PUT", `/preapproval/${encodeURIComponent(a.preapproval_id)}`, { status: "cancelled" });
+            await sql`update radar.assinaturas set status='cancelled', atualizado=now() where id=${a.id}`; await registrar("assinatura_cancelada", { id: a.id }, a.ambiente); return true; }
+      catch (e) { await registrar("erro", { etapa: "cancelar_assinatura", id: a.id, e: String(e) }, a.ambiente); return false; }
+    };
+    if (acao === "cancelar") {
+      if (!a) return json({ ok: true, repetido: true, mensagem: "Não há renovação ativa nesta conta." });
+      return (await cancelaRenovacao()) ? json({ ok: true, mensagem: `Renovação cancelada. Nada mais será cobrado. Seu acesso continua até ${validade ? new Date(validade).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }) : "o fim do período pago"}.` })
+        : recusa("cancelar_falhou", "Não conseguimos cancelar agora. Tente de novo em alguns minutos.", 503);
     }
     const { payment_id } = await req.json().catch(() => ({}));
     const [ped] = await sql`select * from radar.pedidos where conta_id=${c.id} and payment_id=${String(payment_id ?? "")} and tipo='assinatura'`;
@@ -227,18 +266,21 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
     if ((Date.now() - new Date(ped.criado).getTime()) / 8.64e7 > PRAZO_REEMBOLSO_D) return recusa("fora_do_prazo", `O reembolso vale por ${PRAZO_REEMBOLSO_D} dias após o pagamento.`);
     await reembolsar(ped.ambiente, ped, "pedido_do_assinante");
     const [depois] = await sql`select estado from radar.pedidos where id=${ped.id}`;
-    return depois.estado === "reembolsado" ? json({ ok: true, mensagem: "Reembolso solicitado ao Mercado Pago. O acesso deste pagamento terminou agora." })
-      : recusa("reembolso_falhou", "Não conseguimos pedir o reembolso agora. Tente de novo em alguns minutos.", 503);
+    if (depois.estado !== "reembolsado") return recusa("reembolso_falhou", "Não conseguimos pedir o reembolso agora. Tente de novo em alguns minutos.", 503);
+    await cancelaRenovacao(); // reembolso também para as cobranças futuras
+    return json({ ok: true, mensagem: "Reembolso solicitado ao Mercado Pago e renovação cancelada. O acesso deste pagamento terminou agora." });
   }
 
-  if (acao === "reconciliar" && admin) { // robô diário: relê no MP todo pagamento ainda válido (chargeback chega em até 180 dias)
-    const ps = await sql`select payment_id, ambiente, estado, status_pagamento from radar.pedidos where estado<>'reembolsado' and criado > now() - interval '200 days' and ambiente=${amb}`;
+  if (acao === "reconciliar" && admin) { // robô diário: relê assinaturas e pagamentos no MP (webhook perdido, chargeback em até 180 dias)
     let mudou = 0, erros = 0;
+    const as = await sql`select preapproval_id, status from radar.assinaturas where ambiente=${amb} and preapproval_id is not null and (status<>'cancelled' or atualizado > now() - interval '40 days')`;
+    for (const x of as) { try { const r = await sincronizarAssinatura(amb, x.preapproval_id); if (r && r.status !== x.status) mudou++; } catch { erros++; } }
+    const ps = await sql`select payment_id, ambiente, estado, status_pagamento from radar.pedidos where estado<>'reembolsado' and criado > now() - interval '200 days' and ambiente=${amb}`;
     for (const p of ps) {
       try { const r = await sincronizar(p.ambiente, p.payment_id); if (r.status !== p.status_pagamento) mudou++; } catch { erros++; }
     }
-    await registrar("reconciliacao", { conferidos: ps.length, mudou, erros }, amb);
-    return json({ ok: true, conferidos: ps.length, mudou, erros });
+    await registrar("reconciliacao", { assinaturas: as.length, conferidos: ps.length, mudou, erros }, amb);
+    return json({ ok: true, assinaturas: as.length, conferidos: ps.length, mudou, erros });
   }
   return null;
 }
@@ -357,7 +399,15 @@ async function rota(req: Request, url: URL) {
     const evId = `${amb}:${rid || corpo.id || dataId}`;
     const ins = await sql`insert into radar.eventos (id, tipo, corpo) values (${evId}, ${corpo.type ?? url.searchParams.get("type") ?? ""}, ${sql.json(corpo)}) on conflict do nothing returning id`;
     if (!ins.length) return json({ ok: true, repetido: true }); // notificação repetida: ignorada
-    if (dataId) await sincronizar(amb, dataId).catch((e) => registrar("erro", { etapa: "webhook_sync", dataId, e: String(e) }, amb));
+    const tipo = String(corpo.type ?? url.searchParams.get("type") ?? url.searchParams.get("topic") ?? "payment");
+    const erroSync = (e: unknown) => registrar("erro", { etapa: "webhook_sync", tipo, dataId, e: String(e) }, amb);
+    if (dataId && tipo === "subscription_preapproval") await sincronizarAssinatura(amb, dataId).catch(erroSync);
+    else if (dataId && tipo === "subscription_authorized_payment") { // cobrança mensal: relê a assinatura (status, próxima data e pagamentos)
+      await mp(amb, "GET", `/authorized_payments/${encodeURIComponent(dataId)}`)
+        .then((ap: any) => ap.preapproval_id ? sincronizarAssinatura(amb, String(ap.preapproval_id)) : null).catch(erroSync);
+    } else if (dataId) { // pagamento (inclui reembolso/chargeback): atualiza pedido existente e grava se for da assinatura
+      await sincronizar(amb, dataId).then((p: any) => gravarPagamentoAssinatura(amb, p)).catch(erroSync);
+    }
     await sql`update radar.eventos set processado=true where id=${evId}`;
     return json({ ok: true });
   }

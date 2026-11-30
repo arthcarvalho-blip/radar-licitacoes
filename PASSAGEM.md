@@ -41,3 +41,8 @@ Deixar o produto pronto para trazer clientes: checkout bonito → assinatura no 
 - Chave admin em `~/.radar/admin.key`; token do simulador e segredo do webhook de teste em `~/.radar/teste.json`; segredos do MP só no Supabase.
 - Deploy pelo MCP exige o arquivo inteiro; no CSV use `"\uFEFF"` (escape), nunca o caractere literal.
 - Contas de teste `teste-…@exemplo.invalid` ficam em `radar.contas` (inofensivas).
+
+## Atualização — 30/11/2026 noite (commit 69dc635)
+- Passos 0–3 FEITOS: `ativar` só dá sessão a conta que nunca entrou e com assinatura `authorized` (pending → "aguardando"; conta já usada → link no e-mail). Não apagamos sessões antigas no `assinar` (seria um jeito de derrubar o login de outra pessoa). Função `radar` **v8** no ar; `e2e_assinatura.py` 29/29; `e2e.py epi` 22/22 (rodar sozinho: o simulador de falha é compartilhado).
+- Site refeito (`site/build.py`): assinar.html com e-mail, painel/ativar.html, dashboard painel/index.html com Excel .xlsx (3 abas). Conferido com Playwright em 375 px e 1280 px (sem rolagem lateral, sem erro de JS). O Browser pane do app travou em "policy check"; usar `scratchpad/prints.py` (Playwright) como alternativa.
+- Passo 4 PENDENTE: o painel do MP pediu validação por código no celular do Arthur antes de abrir Webhooks (app "Radar Licitacoes 2026", nº 8200489730974306). Depois da validação: Webhooks → modo produção → URL `https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar?acao=webhook`, eventos Pagamentos + Planos e assinaturas → salvar → copiar a assinatura secreta para `MP_WEBHOOK_SECRET` no Supabase.

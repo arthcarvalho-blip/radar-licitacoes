@@ -124,6 +124,18 @@ async function pede(acao){const m=prompt(acao==='reembolso'?'Motivo (opcional):'
 document.getElementById('cor').onclick=()=>pede('corrigir'); document.getElementById('ree').onclick=()=>pede('reembolso');
 if(tok) mostra(tok); else confere();
 </script>""" % API, "obrigado.html")
+    # destino do botão "Comprar" quando a função recusa antes de cobrar (vendas fechadas, ramo sem edital etc.)
+    pagina("Compra indisponível — Radar de Licitações", "Compra indisponível no momento. Nada foi cobrado.", f"""<h1>Compra indisponível agora</h1>
+<div class=box><p id=m>Esta compra não pode ser feita agora.</p><p><b>Nada foi cobrado.</b></p></div>
+<p>A lista grátis dos editais continua na página do ramo, atualizada todo dia. <a id=volta class=cta href="{BASE}/">Ver os editais</a></p>
+<p class=mu>Veja também <a href="{BASE}/regras.html">regras, correção e reembolso</a>.</p>
+<script>
+const q=new URLSearchParams(location.search), M={{vendas_ainda_fechadas:'O pagamento online ainda está sendo ativado. Volte em breve: a planilha completa estará à venda por {PRECO}.',
+ vendas_pausadas:'As vendas estão pausadas por alguns minutos para manutenção. Tente de novo mais tarde.'}};
+const t=M[q.get('motivo')]||q.get('m'); if(t) document.getElementById('m').textContent=t;
+const r=q.get('ramo')||'', u=(q.get('uf')||'').toLowerCase();
+if(/^[a-z]+$/.test(r)) document.getElementById('volta').href='{BASE}/'+r+'/'+(/^[a-z]{{2}}$/.test(u)&&u!=='br'?u+'.html':'');
+</script>""", "indisponivel.html")
     open(os.path.join(DOCS, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
     open(os.path.join(DOCS, "sitemap.xml"), "w", encoding="utf-8").write(
         '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +

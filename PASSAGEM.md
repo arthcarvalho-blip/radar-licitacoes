@@ -1,49 +1,42 @@
-# PASSAGEM DE CONVERSA — Radar de Licitações: assinatura R$ 59/mês — 30/11/2026 ~16h30 BRT
+# PASSAGEM DE CONVERSA — Licitações no Radar: assinatura automática + dashboard — 30/11/2026 ~21h BRT
 
 ## Objetivo
-Vender o Radar de Licitações o quanto antes: página de checkout bonita → pagamento no Mercado Pago → e-mail de confirmação com link do painel → login (e-mail + senha) num painel com as licitações diárias. Reembolso ou chargeback cortam o acesso na hora.
+Deixar o produto pronto para trazer clientes: checkout bonito → assinatura no Mercado Pago com **renovação automática no cartão** → acesso a um **dashboard** (mesmo visual do site, números de impacto, filtros, botão Baixar Excel) → login por **link no e-mail**. Reembolso/chargeback cortam o acesso na hora.
 
-## Decisões já tomadas (não rediscutir)
-- Preço: **R$ 59 por mês** (Arthur, 30/11). Cada pagamento = 30 dias de acesso, **todos os ramos e estados**. Sem renovação automática: pagar de novo soma 30 dias. Pix ou cartão, sem boleto.
-- **Sem domínio por enquanto** (Arthur). O painel fica em `https://arthcarvalho-blip.github.io/radar-licitacoes/painel/`. Quando houver domínio, mudar para um subdomínio.
-- O login é **próprio do Radar** (tabelas `radar.contas` e `radar.sessoes`, senha em PBKDF2). Não usa o Supabase Auth, porque o projeto é o mesmo do BEC (`sxezivabvpxklaiwkxgy`, com 5 usuários do BEC no auth): misturar seria risco.
-- O acesso é conferido a cada pedido: só vale com pagamento `approved` e dentro da validade. Reembolso, `charged_back` e `in_mediation` derrubam na hora.
-- O e-mail de confirmação sai pelo Brevo (plano grátis) **só se** os segredos `BREVO_API_KEY` e `RADAR_EMAIL_REMETENTE` existirem. Sem eles, o código pula o envio (registra `email_nao_configurado`), e o acesso é liberado na própria página de volta.
-- Não resolver captcha. Não digitar segredos: o Arthur coloca no painel do Supabase.
+## Decisões já tomadas (não rediscutir) — Arthur, 30/11
+- **Assinatura automática** (Mercado Pago "Assinaturas"/preapproval, só cartão): R$ 59,90/mês (`radar.config.preco_assinatura_centavos=5990`), cobra todo mês até o cliente cancelar. Todos os ramos e estados. O site deve dizer que a renovação é automática. Pix fica fora.
+- **Login por link no e-mail, sem senha** (e-mail informado no checkout = e-mail da conta).
+- Nome novo: **"Licitações no Radar"**; domínio pretendido licitacoesnoradar.com.br (não registrado; seguir no GitHub Pages `https://arthcarvalho-blip.github.io/radar-licitacoes/`).
+- Kit visual v4 (`licitacoes-no-radar-kit-v4.zip`: modelos com {{PLACEHOLDERS}}, hero.mp4/jpg, favicon, cartao-edital.html, grades-itens.html, LEIA-ME.md) — o Arthur vai salvar em `C:\Users\artho\Downloads`. Ainda NÃO estava lá. Regras do kit: nada de "robô" no site; títulos de bloco em CAIXA ALTA com fonte Sora; não prometer vitória; manter "Serviço independente, dados públicos do PNCP"; botões curtos de crescimento ("Oportunidades do meu setor", "Quero vender ao governo") — não mudar sem o Arthur.
+- O total de valor estimado ignora editais acima de R$ 1 bi (há um erro do PNCP de R$ 893 bi que distorce).
+- Não digitar segredos (token MP, segredo do webhook, chave Brevo): o Arthur cola no painel do Supabase.
 
 ## Estado atual
-- FEITO (no ar, Supabase):
-  - Migrações `radar_assinatura_mensal` e `radar_estado_ativo`: contas, sessões, `pedidos.tipo/conta_id/validade`, estado `ativo`, config `preco_assinatura_centavos=5900`, `dias_assinatura=30`.
-  - Função `radar` versão 6, com as rotas novas: `assinar`, `ativar_status`, `ativar`, `login`, `sair`, `conta`, `dados`, `reembolso_assinatura` e `reconciliar` (admin).
-  - Função `radar-mpmock` versão 4, com `/__status` para simular chargeback.
-  - Código local igual ao publicado: `supabase/functions/radar/index.ts`.
-- **Mercado Pago REAL já está ligado:** `acao=assinar&redir=0` devolve um link `mercadopago.com.br`. O `MP_ACCESS_TOKEN` existe. Ainda não conferido: se `MP_WEBHOOK_SECRET` existe e se o webhook está cadastrado no painel do MP.
-- Testes: `testes/e2e_assinatura.py` com **21/21** (evidências em `testes/evidencias-assinatura-2026-11-30.json`). Comando: `RADAR_ADMIN=$(cat ~/.radar/admin.key) python testes/e2e_assinatura.py`.
-- EM ANDAMENTO (`site/build.py`, editado, NÃO rodado, NÃO commitado):
-  - Já trocados: `PRECO="R$ 59/mês"`; botões levam a `assinar.html?ramo=&uf=`; textos da home, do bloco de compra, do "Como funciona" e das regras.
-  - FALTA criar, dentro de `main()` (antes do `robots.txt`), três páginas com `pagina()`:
-    1. `assinar.html`, o checkout bonito: preço, o que inclui (8 ramos, 27 UFs, atualização diária, filtros, Excel), números do dia (total de editais e valor), 3 editais de amostra, perguntas frequentes (reembolso 7 dias, sem renovação automática, Pix/cartão) e botão `API?acao=assinar`. Se vier `?falhou=1`, mostrar aviso.
-    2. `painel/ativar.html`: lê `payment_id`/`collection_id` e `external_reference` da URL e chama `ativar_status` (tenta de novo se estiver pendente). Formulário com e-mail (preenchido com `email_sugerido`) + senha + confirmação → POST `acao=ativar` → guarda a sessão em `localStorage` (`radar_sessao`) → vai para `painel/`.
-    3. `painel/index.html`: login (POST `acao=login`). O painel usa `GET acao=dados` com o cabeçalho `x-radar-sessao`: filtros de ramo, UF e texto; esconde edital vencido (`fim_propostas`); ordena pelo prazo; baixa CSV do que estiver filtrado (com BOM, separador `;`). Bloco "Minha conta" (`acao=conta`): validade, pagamentos, botão de reembolso (`reembolso_assinatura`), botão renovar (→ `assinar.html`) e sair. Se der 402 (`sem_acesso`), mostrar "assinatura inativa" com botão de assinar.
-  - Ajustar a mensagem `vendas_ainda_fechadas` em `indisponivel.html` (ela usa `PRECO`; conferir o texto).
-- Arquivos: `site/build.py`, `supabase/functions/radar/index.ts`, `supabase/functions/radar-mpmock/index.ts`, `testes/e2e_assinatura.py`. Repositório: `arthcarvalho-blip/radar-licitacoes` (branch main; o site é publicado de `docs/` pelo GitHub Pages).
+- FEITO e no ar (Supabase `sxezivabvpxklaiwkxgy`, esquema `radar`):
+  - Migração `radar_assinatura_recorrente`: `contas.senha_hash` opcional; tabelas `assinaturas(conta_id, ambiente, ref, preapproval_id, status, proximo_pagamento)` e `links_acesso(token_hash, conta_id, expira, usado)`; `pedidos.assinatura_id`; preço 5990.
+  - Função `radar` **v7** e `radar-mpmock` **v5** (deploy pelo MCP com o arquivo inteiro; CLI sem login). Rotas: `assinar` (GET `?email=`; cria preapproval pending, redireciona ao `init_point`; back_url `painel/ativar.html`), `ativar` (POST `{preapproval_id}`, dá sessão 1 vez), `entrar` (POST `{email}` → link por e-mail; resposta igual exista ou não a conta; em teste devolve `k`), `entrar_link` (POST `{k}` → sessão), `sair`, `conta` (traz `renovacao{status,proximo_pagamento}` e pagamentos com `pode_reembolsar`), `dados`, `cancelar` (cancela no MP; acesso segue até o fim do mês pago), `reembolso_assinatura` (estorna + cancela renovação), `reconciliar` (admin). Acesso = pagamento approved com janela própria (data + 30 + 3 dias). Webhook trata `payment`, `subscription_preapproval`, `subscription_authorized_payment`.
+  - Teste `testes/e2e_assinatura.py`: **25/26** contra a v7. A falha ("minha conta mostra renovação automática") **já está corrigida no arquivo local** (`supabase/functions/radar/index.ts`, aviso `subscription_authorized_payment` chama `sincronizarAssinatura(ap.preapproval_id)`), MAS **falta o redeploy** (v8). Commit 682854e.
+  - Site no ar: `assinar.html`, `painel/ativar.html`, `painel/index.html` ainda do modelo ANTIGO (pagamento avulso + e-mail/senha). Precisam ser refeitos. `diario.yml` já tem o passo `reconciliar`.
+- Arquivos: `site/build.py` (`PRECO` linha 12; `FORM_CSS` + `paginas_assinatura(dados)` linhas ~109–229; textos antigos com "Pix", "senha", "Sem renovação automática" nas linhas 105, 123–139, 142–224, 266–282), `supabase/functions/radar/index.ts`, `supabase/functions/radar-mpmock/index.ts`, `testes/e2e_assinatura.py`, `OPERACAO.md`. Prévia local: `.claude/launch.json` nome `docs` (porta 8765, não versionado).
 
 ## Próximos passos (em ordem)
-1. Criar as 3 páginas acima em `site/build.py`. Rodar `python site/build.py`. Conferir no Browser pane (abrir `docs/*.html` localmente ou depois do push), no celular (375 px) e no computador.
-2. Testar o fluxo no navegador com o simulador. O `ativar` real exige pagamento real; o painel dá para testar com uma conta de teste criada pelo `e2e_assinatura.py` (ambiente teste) ou com chamadas `?teste=1` + chave de admin.
-3. Rodar o teste antigo `testes/e2e.py epi` em segundo plano, para garantir que a compra avulsa não quebrou.
-4. Workflow `.github/workflows/diario.yml`: adicionar um passo diário `curl -X POST "$RADAR_URL?acao=reconciliar" -H "x-radar-admin: $RADAR_ADMIN"` (o segredo `RADAR_ADMIN` já existe).
-5. Commit e push (o site sai no ar pelo Pages). Atualizar `OPERACAO.md` (preço R$ 59/mês, assinatura) e esta passagem.
-6. Conferir com o Arthur: (a) `MP_WEBHOOK_SECRET` está salvo e o webhook está cadastrado em `https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar?acao=webhook` (evento Pagamentos); (b) criar conta grátis no Brevo, validar o e-mail remetente e salvar `BREVO_API_KEY` e `RADAR_EMAIL_REMETENTE` nos segredos das funções do Supabase; (c) fazer 1 compra real de R$ 59 com ele e reembolsar pelo painel.
-7. Pendente para depois: "esqueci minha senha" (precisa do e-mail funcionando); migrar da API Preferences (vai ser descontinuada) para Orders; domínio e subdomínio quando o Arthur decidir.
-8. Ainda pendente da passagem anterior: conferir em 01/12 a rodada AGENDADA (`gh run list -R arthcarvalho-blip/radar-licitacoes`) e quais ramos saíram vendáveis. Em 30/11 eram vendáveis construção, EPI e escritório; não vendáveis alimentos, informática, limpeza, mobiliário e uniformes.
+1. Redeploy da função `radar` (v8) com o arquivo local inteiro; rodar `RADAR_ADMIN=$(cat ~/.radar/admin.key) python testes/e2e_assinatura.py` → esperar 26/26. Rodar `python testes/e2e.py epi` em segundo plano (compra avulsa antiga não pode quebrar).
+2. Refazer em `site/build.py`: `PRECO="R$ 59,90/mês"`; marca "Licitações no Radar"; textos com renovação automática no cartão e cancelamento pelo painel, sem Pix/senha.
+   - `assinar.html`: checkout bonito com campo de e-mail → `GET {API}?acao=assinar&email=...`; aviso `?erro=email`.
+   - `painel/ativar.html`: lê `preapproval_id`, POST `ativar`, guarda `radar_sessao` no localStorage, vai para `painel/`; se `ja_ativado`, mostra "pedir link".
+   - `painel/index.html` = **dashboard** no visual do site: cartões grandes (editais abertos, valor estimado "R$ X mi/bi" sem outliers > R$ 1 bi, encerram em 7 dias, estados, órgãos), barras por ramo e top estados (clicáveis = filtro), "Encerram primeiro", lista com filtros (ramo, UF, texto, ordenar), links "Ver no PNCP" e "Enviar proposta" (`link_sistema_origem`), botão **Baixar Excel (.xlsx)** via SheetJS cdnjs `xlsx/0.18.5` (abas Editais com autofiltro e links, Resumo, Como usar); "Minha assinatura": status, próxima cobrança, cancelar renovação, reembolso, sair. Login: e-mail → `entrar`; `?k=` → `entrar_link`. Estado "aguardando 1ª cobrança" (402 com assinatura) re-tenta a cada 10 s.
+   - Conferir no Browser pane (375 px e computador) com conta de teste: `api("acao=assinar&redir=0&email=...")` + `mock("/__cobrar",{preapproval_id})` + webhook `subscription_authorized_payment` + `entrar` (teste devolve `k`) → abrir `painel/?k=<k>` (ajudas em `testes/e2e_assinatura.py`).
+3. Commit e push; atualizar `OPERACAO.md`.
+4. Mercado Pago (o Arthur deixou o painel do MP aberto e autorizou fazer as configurações): "Suas integrações" → aplicação → Webhooks (produção): URL `https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar?acao=webhook`, eventos **Pagamentos** e **Planos e assinaturas** (não marcar Chargebacks: manda outro tipo de id). O Arthur copia a "assinatura secreta" para o segredo `MP_WEBHOOK_SECRET` no Supabase (não digitar segredo por ele).
+5. Pendências do Arthur: (a) `MP_WEBHOOK_SECRET`; (b) e-mail: conta Brevo grátis + segredos `BREVO_API_KEY` e `RADAR_EMAIL_REMETENTE` (sem isso o link de login não chega; o brief sugeria Bird, decisão dele); (c) 1 assinatura real de R$ 59,90 no cartão dele + cancelar/reembolsar pelo painel; (d) salvar o kit v4 em Downloads.
+6. Depois: aplicar o kit v4 (modelos e placeholders `{{TOTAL_VALOR}}`, `{{N_ESTADOS}}`, `{{API_URL}}`…); domínio quando o Arthur decidir.
 
 ## Preferências do usuário
-- Português (BR), simples, sem jargão; fazer direto e relatar com prova (testes, prints).
+- Português (BR), simples, sem jargão; fazer direto, sem pedir licença; relatar com prova (testes, prints).
 - Gasto: informar o valor antes. Não comprar domínio sem ok.
-- Contexto geral dos projetos: `C:\Users\artho\Downloads\PROJETOS.md`.
+- Panorama dos projetos: `C:\Users\artho\Downloads\PROJETOS.md`.
 
 ## Não incluir / cuidados
-- Chave admin em `~/.radar/admin.key`; segredos do simulador em `~/.radar/teste.json`; os segredos do MP ficam só no Supabase.
-- O `deploy_edge_function` do MCP exige o conteúdo inteiro do arquivo. Use `"\uFEFF"` (escape) no CSV, nunca o caractere literal.
-- Ficou 1 conta órfã de teste (`teste-…@exemplo.invalid`) em `radar.contas`. É inofensiva; a limpeza via migração foi recusada.
+- Chave admin em `~/.radar/admin.key`; token do simulador e segredo do webhook de teste em `~/.radar/teste.json`; segredos do MP só no Supabase.
+- Deploy pelo MCP exige o arquivo inteiro; no CSV use `"\uFEFF"` (escape), nunca o caractere literal.
+- Contas de teste `teste-…@exemplo.invalid` ficam em `radar.contas` (inofensivas).

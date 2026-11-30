@@ -1,5 +1,5 @@
 {
- "quando": "2026-11-30T17:41:25.477075",
+ "quando": "2026-11-30T18:48:46.362750",
  "resultados": [
   {
    "teste": "e-mail invalido recusado antes de cobrar",
@@ -15,19 +15,20 @@
    "passou": true,
    "evidencia": {
     "ok": true,
-    "link": "https://simulador.invalid/subscriptions/checkout?preapproval_id=pref1b63435df42476ba6f3",
-    "preapproval_id": "pref1b63435df42476ba6f3"
+    "link": "https://simulador.invalid/subscriptions/checkout?preapproval_id=pre19f14e2cb2f74e03b417",
+    "preapproval_id": "pre19f14e2cb2f74e03b417",
+    "n": "a897ea971f91825241140a61f15d9581"
    }
   },
   {
    "teste": "assinatura pede R$ 59,90 por mes, recorrente, com o e-mail do cliente",
    "passou": true,
    "evidencia": {
-    "id": "pref1b63435df42476ba6f3",
+    "id": "pre19f14e2cb2f74e03b417",
     "status": "pending",
     "back_url": "https://arthcarvalho-blip.github.io/radar-licitacoes/painel/ativar.html",
-    "init_point": "https://simulador.invalid/subscriptions/checkout?preapproval_id=pref1b63435df42476ba6f3",
-    "payer_email": "teste-88f87fa5@exemplo.invalid",
+    "init_point": "https://simulador.invalid/subscriptions/checkout?preapproval_id=pre19f14e2cb2f74e03b417",
+    "payer_email": "teste-2289350d@exemplo.invalid",
     "auto_recurring": {
      "frequency": 1,
      "currency_id": "BRL",
@@ -35,7 +36,7 @@
      "transaction_amount": 59.9
     },
     "next_payment_date": null,
-    "external_reference": "radar|mensal|5990|teste|f54b98c21e765676f896dcd84a430c3c"
+    "external_reference": "radar|mensal|5990|teste|71231335183ca648802ca86d4e396145"
    }
   },
   {
@@ -45,6 +46,16 @@
     "ok": true,
     "aguardando": true,
     "mensagem": "Aguardando o Mercado Pago confirmar o cartão…"
+   }
+  },
+  {
+   "teste": "volta do MP sem o codigo do navegador nao entrega sessao (so link no e-mail)",
+   "passou": true,
+   "evidencia": {
+    "ok": true,
+    "ja_ativado": true,
+    "ativo": true,
+    "mensagem": "Por segurança, enviamos um link de acesso para o e-mail da assinatura. Confira a caixa de entrada e o spam."
    }
   },
   {
@@ -97,7 +108,7 @@
    "passou": true,
    "evidencia": {
     "status": "authorized",
-    "proximo_pagamento": "2026-12-30T20:41:03.226Z"
+    "proximo_pagamento": "2026-12-30T21:48:31.157Z"
    }
   },
   {
@@ -138,17 +149,17 @@
    "teste": "renovacao do mes seguinte entra sozinha na conta",
    "passou": true,
    "evidencia": [
-    "179607127096679",
-    "1796071263234153"
+    "1796075314787652",
+    "1796075311163589"
    ]
   },
   {
    "teste": "chargeback derruba o pagamento na hora (webhook)",
    "passou": true,
    "evidencia": {
-    "payment_id": "179607127096679",
-    "criado": "2026-11-30T20:41:11.339Z",
-    "validade": "2027-01-02T20:41:10.966Z",
+    "payment_id": "1796075314787652",
+    "criado": "2026-11-30T21:48:35.336Z",
+    "validade": "2027-01-02T21:48:34.787Z",
     "estado": "reembolsado",
     "status_pagamento": "charged_back",
     "valor_centavos": 5990,
@@ -180,7 +191,7 @@
    }
   },
   {
-   "teste": "sem pagamento valido o acesso cai imediatamente (todas as sessoes)",
+   "teste": "sem pagamento valido o acesso cai imediatamente",
    "passou": true,
    "evidencia": {
     "ok": false,
@@ -219,10 +230,11 @@
    "evidencia": {
     "reconciliar": {
      "ok": true,
-     "assinaturas": 9,
-     "conferidos": 12,
-     "mudou": 2,
-     "erros": 2
+     "assinaturas": 6,
+     "conferidos": 6,
+     "mudou": 1,
+     "erros": 0,
+     "ultimo_erro": ""
     },
     "dados": 200
    }
@@ -233,10 +245,11 @@
    "evidencia": {
     "reconciliar": {
      "ok": true,
-     "assinaturas": 9,
-     "conferidos": 12,
+     "assinaturas": 6,
+     "conferidos": 6,
      "mudou": 0,
-     "erros": 2
+     "erros": 0,
+     "ultimo_erro": ""
     },
     "dados": 402
    }
@@ -264,6 +277,14 @@
    "passou": true,
    "evidencia": {
     "ok": false
+   }
+  },
+  {
+   "teste": "1o login pelo link do e-mail derruba sessoes abertas antes (intruso sai)",
+   "passou": true,
+   "evidencia": {
+    "intruso": 401,
+    "dono": 200
    }
   },
   {

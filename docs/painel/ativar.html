@@ -652,7 +652,41 @@ details{background:var(--card);border:1px solid var(--li);border-radius:12px;pad
 .acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 14px}.acoes .cta{padding:10px 16px;font-size:.95rem}
 .kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--li);padding:9px 0}.kv span{color:var(--mu)}.kv b{text-align:right}
 .ed .lk{line-height:1.9}.cab{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
-@media(max-width:720px){.pre,.flt,.duas{grid-template-columns:1fr}.kpi b{font-size:1.45rem}}</style><h1>Ativando sua assinatura</h1>
+@media(max-width:720px){.pre,.flt,.duas{grid-template-columns:1fr}.kpi b{font-size:1.45rem}}
+.ck{position:relative;display:grid;grid-template-columns:1.15fr 1fr;gap:40px;align-items:center;padding:48px;border-radius:28px;overflow:hidden;color:#fff;
+ background:radial-gradient(900px 420px at 0% 0%,rgba(31,94,255,.35),transparent 60%),radial-gradient(700px 400px at 100% 100%,rgba(47,209,154,.18),transparent 60%),#0b1733;
+ box-shadow:0 30px 60px -30px rgba(11,23,51,.55)}
+.ck:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+.ck>*{position:relative}
+.ck-tag{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;color:#cfe0ff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:6px 12px;border-radius:999px}
+.ck-tag i{width:8px;height:8px;border-radius:50%;background:#2fd19a;box-shadow:0 0 0 4px rgba(47,209,154,.2)}
+.ck-h{font:800 clamp(2rem,4vw,3rem)/1.08 Sora,Inter,sans-serif;letter-spacing:-.03em;text-transform:none;color:#fff;margin:18px 0 14px}
+.ck-h em{font-style:normal;background:linear-gradient(90deg,#7fb0ff,#2fd19a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ck-p{color:#b9c6e0;font-size:1.05rem;line-height:1.6;max-width:34rem;margin:0 0 26px}
+.ck-st{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:26px}
+.ck-st div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 16px}
+.ck-st b{display:block;font:800 1.7rem/1.1 Sora,Inter,sans-serif;color:#fff}.ck-st span{font-size:.78rem;color:#9fb0d0}
+.ck-pas{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px 18px}.ck-pas li{display:flex;align-items:center;gap:8px;font-size:.9rem;color:#cfd9ee}
+.ck-pas b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#1f5eff;font-size:.78rem}
+.ck-card{background:#fff;color:#141a26;border-radius:22px;padding:30px;box-shadow:0 24px 50px -20px rgba(0,0,0,.5)}
+.ck-top{display:flex;justify-content:space-between;align-items:center;font:700 .8rem/1 Sora,Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#5d6779}
+.ck-sel{background:#e7f8f1;color:#0a7a55;padding:6px 10px;border-radius:999px;letter-spacing:.02em;text-transform:none;font-size:.78rem}
+.ck-pr{font:800 3.6rem/1 Sora,Inter,sans-serif;letter-spacing:-.04em;color:#0b1733;margin:18px 0 4px;display:flex;align-items:flex-start}
+.ck-pr small{font-size:1.2rem;margin:.5rem .3rem 0 0;color:#5d6779}.ck-pr sup{font-size:1.6rem;margin-top:.35rem}.ck-pr span{font-size:1rem;color:#5d6779;font-weight:600;align-self:flex-end;margin:0 0 .45rem .3rem;letter-spacing:0}
+.ck-dia{color:#5d6779;font-size:.9rem;margin:0 0 18px}
+.ck-inc{list-style:none;padding:16px 0;margin:0 0 18px;border-top:1px solid #e8ecf3;border-bottom:1px solid #e8ecf3;display:grid;gap:10px}
+.ck-inc li{display:flex;gap:10px;font-size:.95rem}.ck-inc li:before{content:"✓";flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e8efff;color:#1f5eff;font-size:.72rem;font-weight:800}
+.ck-f{display:grid;gap:8px}.ck-f label{font-weight:700;font-size:.9rem}.ck-f label span{font-weight:500;color:#5d6779}
+.ck-f input{font:inherit;padding:14px 16px;border:1.5px solid #dbe2ee;border-radius:12px;background:#f8fafd;transition:border-color .15s,box-shadow .15s}
+.ck-f input:focus{outline:0;border-color:#1f5eff;background:#fff;box-shadow:0 0 0 4px rgba(31,94,255,.15)}
+.ck-f button{margin-top:6px;font:700 1.05rem/1 Sora,Inter,sans-serif;color:#fff;border:0;border-radius:12px;padding:17px;cursor:pointer;background:linear-gradient(135deg,#1f5eff,#3d7bff);box-shadow:0 12px 24px -10px rgba(31,94,255,.7);transition:transform .15s,box-shadow .15s}
+.ck-f button:hover{transform:translateY(-1px);box-shadow:0 16px 28px -10px rgba(31,94,255,.8)}.ck-f button:disabled{opacity:.7;cursor:wait;transform:none}
+.ck-f button i{font-style:normal;margin-left:6px}
+.ck-seg{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}.ck-seg li{display:flex;align-items:center;gap:8px;font-size:.85rem;color:#3d4757}
+.ck-seg svg{width:16px;height:16px;flex:none;fill:none;stroke:#0a7a55;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ck-fine{font-size:.78rem;color:#8590a3;margin:14px 0 0;line-height:1.5}
+@media(max-width:860px){.ck{grid-template-columns:1fr;padding:28px 20px;gap:28px;border-radius:22px}.ck-st b{font-size:1.35rem}.ck-card{padding:24px 20px}}
+@media(max-width:420px){.ck-st{grid-template-columns:1fr 1fr}.ck-pr{font-size:3rem}}</style><h1>Ativando sua assinatura</h1>
 <div id=st class=box>Conferindo sua assinatura no Mercado Pago…</div>
 <form id=fl class=f hidden><label>Seu e-mail<input id=le type=email required autocomplete=email></label>
 <button class=cta>Enviar link de acesso</button><p id=lm class=mu></p></form>

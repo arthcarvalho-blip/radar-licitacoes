@@ -1,0 +1,133 @@
+"""Gera o relatório diário de editais abertos por ramo (fonte: PNCP, dados abertos oficiais).
+Cada linha é conferida com o registro oficial da compra (API de consulta do PNCP) antes de entrar.
+Uso: python gerador/gerar.py [ramo ...]  -> saida/<ramo>.json  (+ envia ao servidor se RADAR_URL e RADAR_ADMIN existirem)
+"""
+import datetime as dt, json, os, re, sys, time, urllib.parse, urllib.request
+
+CATALOGO = json.load(open(os.path.join(os.path.dirname(__file__), "catalogo.json"), encoding="utf-8"))
+UA = {"User-Agent": "radar-licitacoes/1.0 (dados abertos PNCP)", "Accept": "application/json"}
+SAIDA = os.path.join(os.path.dirname(__file__), "..", "saida")
+PAUSA = float(os.environ.get("PNCP_PAUSA", "1.5"))  # PNCP derruba conexões com ritmo alto (30/11)
+
+
+def get(url, tentativas=4):
+    erro = None
+    for t in range(tentativas):  # limite de tentativas com espera crescente
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code in (404, 422): raise
+            erro = e
+        except Exception as e:
+            erro = e
+        time.sleep(5 * 2 ** t)
+    raise erro
+
+
+def busca(termo, pag):
+    q = urllib.parse.urlencode({"q": f'"{termo}"', "tipos_documento": "edital", "ordenacao": "-data", "pagina": pag,
+                                "tam_pagina": 100, "status": "recebendo_proposta"})
+    return get("https://pncp.gov.br/api/search/?" + q)
+
+
+def chave(ncp):
+    """'00394460000141-1-000123/2026' -> ('00394460000141', '2026', 123)"""
+    m = re.match(r"^(\d{14})-\d+-(\d+)/(\d{4})$", ncp or "")
+    return (m.group(1), m.group(3), int(m.group(2))) if m else None
+
+
+def oficial(ncp):
+    k = chave(ncp)
+    if not k: return None
+    return get(f"https://pncp.gov.br/api/consulta/v1/orgaos/{k[0]}/compras/{k[1]}/{k[2]}")
+
+
+def montar(item, det):
+    """Linha final: campos do registro oficial; a busca só serve para achar o edital."""
+    uo = det.get("unidadeOrgao") or {}
+    ncp = det.get("numeroControlePNCP") or item.get("numero_controle_pncp")
+    k = chave(ncp)
+    return {"id": ncp, "orgao": (det.get("orgaoEntidade") or {}).get("razaoSocial") or item.get("orgao_nome"),
+            "uf": uo.get("ufSigla") or item.get("uf"), "municipio": uo.get("municipioNome") or item.get("municipio_nome"),
+            "modalidade": det.get("modalidadeNome") or item.get("modalidade_licitacao_nome"),
+            "valor_estimado": float(det.get("valorTotalEstimado") or 0),
+            "abertura_propostas": (det.get("dataAberturaProposta") or "")[:16],
+            "fim_propostas": (det.get("dataEncerramentoProposta") or "")[:16],
+            "objeto": re.sub(r"\s+", " ", det.get("objetoCompra") or item.get("description") or "")[:600],
+            "link": f"https://pncp.gov.br/app/editais/{k[0]}/{k[1]}/{k[2]}" if k else "",
+            "link_sistema_origem": det.get("linkSistemaOrigem") or ""}
+
+
+def conferir(rows, agora):
+    """Critérios objetivos. Retorna (linhas aprovadas, problemas). Linha reprovada não vai ao cliente."""
+    ok, prob, vistos = [], [], set()
+    for r in rows:
+        falta = [c for c in ("id", "orgao", "uf", "objeto", "link", "fim_propostas") if not r.get(c)]
+        if falta: prob.append(f"{r.get('id')}: sem {','.join(falta)}"); continue
+        if r["id"] in vistos: prob.append(f"{r['id']}: duplicado"); continue
+        if r["fim_propostas"] < agora: prob.append(f"{r['id']}: prazo já encerrado ({r['fim_propostas']})"); continue
+        if len(r["uf"]) != 2: prob.append(f"{r['id']}: UF inválida"); continue
+        vistos.add(r["id"]); ok.append(r)
+    return ok, prob
+
+
+def gerar(ramo):
+    cfg = CATALOGO[ramo]; t0 = time.time(); achados, log, chamadas, falhas_det = {}, [], 0, 0
+    for termo in cfg["termos"]:
+        for pag in range(1, 6):
+            try:
+                j = busca(termo, pag); chamadas += 1
+            except Exception as e:
+                log.append(f"ERRO busca {termo} p{pag}: {str(e)[:80]}"); break
+            its = j.get("items", [])
+            for i in its: achados.setdefault(i.get("numero_controle_pncp"), i)
+            time.sleep(PAUSA)
+            if len(its) < 100: break
+    rows, divergencias = [], 0
+    for ncp, item in achados.items():
+        try:
+            det = oficial(ncp); chamadas += 1
+        except Exception as e:
+            falhas_det += 1; log.append(f"sem registro oficial {ncp}: {str(e)[:60]}"); time.sleep(PAUSA); continue
+        time.sleep(PAUSA)
+        if not det: falhas_det += 1; continue
+        r = montar(item, det)
+        if item.get("uf") and r["uf"] != item.get("uf"): divergencias += 1  # busca x registro oficial
+        rows.append(r)
+    agora = dt.datetime.now(dt.timezone(dt.timedelta(hours=-3))).strftime("%Y-%m-%dT%H:%M")
+    rows, prob = conferir(rows, agora)
+    rows.sort(key=lambda r: (r["fim_propostas"], -r["valor_estimado"]))
+    taxa_falha = falhas_det / max(1, len(achados))
+    conf = {"achados_na_busca": len(achados), "aprovados": len(rows), "reprovados": len(prob), "sem_registro_oficial": falhas_det,
+            "divergencias_uf_busca_x_oficial": divergencias, "chamadas": chamadas, "tempo_s": round(time.time() - t0),
+            "vendavel": bool(rows) and taxa_falha <= 0.2 and not any(l.startswith("ERRO") for l in log),
+            "problemas": prob[:50], "log": log[:50], "gerado_brt": agora}
+    os.makedirs(SAIDA, exist_ok=True)
+    json.dump({"ramo": ramo, "linhas": rows, "conferencia": conf}, open(os.path.join(SAIDA, f"{ramo}.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    return rows, conf
+
+
+def enviar(ramo, rows, conf):
+    url, chave_adm = os.environ.get("RADAR_URL"), os.environ.get("RADAR_ADMIN")
+    if not (url and chave_adm): return "sem servidor configurado"
+    corpo = json.dumps({"ramo": ramo, "linhas": rows, "chamadas": conf["chamadas"], "conferencia": conf}).encode()
+    req = urllib.request.Request(url + "?acao=salvar", data=corpo, method="POST",
+                                 headers={"Content-Type": "application/json", "x-radar-admin": chave_adm})
+    with urllib.request.urlopen(req, timeout=60) as r: return r.read().decode()[:200]
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    assert chave("00394460000141-1-000123/2026") == ("00394460000141", "2026", 123)
+    ok, prob = conferir([{"id": "a", "orgao": "x", "uf": "SP", "objeto": "o", "link": "l", "fim_propostas": "2020-01-01T00:00"},
+                         {"id": "b", "orgao": "x", "uf": "SP", "objeto": "o", "link": "l", "fim_propostas": "2999-01-01T00:00"},
+                         {"id": "b", "orgao": "x", "uf": "SP", "objeto": "o", "link": "l", "fim_propostas": "2999-01-01T00:00"}], "2026-11-30T10:00")
+    assert [r["id"] for r in ok] == ["b"] and len(prob) == 2
+    for ramo in (sys.argv[1:] or list(CATALOGO)):
+        feito = os.path.join(SAIDA, f"{ramo}.json")  # retomada: ramo já gerado nas últimas 12 h não é refeito
+        if not os.environ.get("FORCAR") and os.path.exists(feito) and time.time() - os.path.getmtime(feito) < 12 * 3600                 and json.load(open(feito, encoding="utf-8"))["conferencia"].get("vendavel"):
+            print(ramo, "já gerado, pulando", flush=True); continue
+        rows, conf = gerar(ramo)
+        print(ramo, {k: conf[k] for k in ("achados_na_busca", "aprovados", "sem_registro_oficial", "chamadas", "tempo_s", "vendavel")}, flush=True)
+        if conf["vendavel"] or os.environ.get("ENVIAR_MESMO_FALHO"): print("  servidor:", enviar(ramo, rows, conf), flush=True)

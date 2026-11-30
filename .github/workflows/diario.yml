@@ -1,0 +1,26 @@
+name: radar-diario
+on:
+  schedule: [{cron: "15 9 * * *"}, {cron: "15 11 * * *"}]  # 06h15 e 08h15 BRT; a 2a só completa o que faltou (retomada)
+  workflow_dispatch:
+concurrency: {group: radar-diario, cancel-in-progress: false}  # nunca duas rodadas ao mesmo tempo
+permissions: {contents: write}
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Gerar relatórios (PNCP, conferidos no registro oficial)
+        env: {RADAR_URL: "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar", RADAR_ADMIN: "${{ secrets.RADAR_ADMIN }}"}
+        run: python gerador/gerar.py
+      - name: Montar site
+        run: pip install --quiet --disable-pip-version-check certifi >/dev/null; python site/build.py
+      - name: Publicar
+        run: |
+          git config user.name radar-robo; git config user.email radar-robo@users.noreply.github.com
+          git add -A docs saida; git commit -qm "radar: atualização $(date -u +%F)" || exit 0
+          git push
+      - name: Avisar buscadores (IndexNow)
+        run: python site/indexnow.py || true

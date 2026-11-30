@@ -1,6 +1,6 @@
 // SIMULADOR de Mercado Pago, usado SOMENTE nos testes (ambiente "teste"). Não movimenta dinheiro.
-// Imita as rotas usadas: POST /checkout/preferences, GET /v1/payments/:id, POST /v1/payments/:id/refunds.
-// Ajudantes de teste: POST /__pagar {ref, valor, status}, POST /__falhar {vezes}.
+// Imita as rotas usadas: POST /checkout/preferences, GET /v1/payments/:id, /v1/payments/search, POST /v1/payments/:id/refunds, /preapproval (POST/GET/PUT), GET /authorized_payments/:id.
+// Ajudantes de teste: POST /__pagar {ref, valor, status}, /__cobrar {preapproval_id, status?, valor?}, /__status {id, status}, /__falhar {vezes}.
 import postgres from "npm:postgres@3.4.5";
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { max: 2, prepare: false });
 const j = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
@@ -34,7 +34,35 @@ Deno.serve(async (req) => {
     return j({ ok: true });
   }
   if (req.method === "POST" && p === "/__falhar") { const b = await req.json(); await sql`insert into radar.mp_mock values ('__falhar', ${sql.json({ vezes: b.vezes })}) on conflict (id) do update set corpo=excluded.corpo`; return j({ ok: true }); }
-  let m = p.match(/^\/v1\/payments\/(\d+)$/);
+  // ---- Assinaturas (preapproval): criar, ler, cancelar; /__cobrar simula a cobrança mensal no cartão.
+  const q = new URL(req.url).searchParams;
+  if (req.method === "POST" && p === "/preapproval") {
+    const b = await req.json(); const id = "pre" + crypto.randomUUID().replaceAll("-", "").slice(0, 20);
+    const pa = { id, status: "pending", external_reference: b.external_reference, payer_email: b.payer_email, auto_recurring: b.auto_recurring, back_url: b.back_url,
+      init_point: `https://simulador.invalid/subscriptions/checkout?preapproval_id=${id}`, next_payment_date: null };
+    await sql`insert into radar.mp_mock values (${"pre-" + id}, ${sql.json(pa)})`; return j(pa, 201);
+  }
+  let m = p.match(/^\/preapproval\/([\w-]+)$/);
+  if (m && req.method === "GET") { const [r] = await sql`select corpo from radar.mp_mock where id=${"pre-" + m[1]}`; return r ? j(r.corpo) : j({ message: "not found" }, 404); }
+  if (m && req.method === "PUT") { const b = await req.json(); await sql`update radar.mp_mock set corpo = corpo || ${sql.json({ status: String(b.status) })} where id=${"pre-" + m[1]}`; return j({ id: m[1], status: b.status }); }
+  if (req.method === "POST" && p === "/__cobrar") { // cliente autorizou o cartão (1ª vez) ou chegou o mês: assinatura authorized + pagamento novo
+    const b = await req.json(); const [r] = await sql`select corpo from radar.mp_mock where id=${"pre-" + b.preapproval_id}`;
+    if (!r) return j({ message: "not found" }, 404);
+    await sql`update radar.mp_mock set corpo = corpo || ${sql.json({ status: "authorized", next_payment_date: new Date(Date.now() + 30 * 8.64e7).toISOString() })} where id=${"pre-" + b.preapproval_id}`;
+    const id = String(Date.now()) + Math.floor(Math.random() * 1000), valor = Number(b.valor ?? r.corpo.auto_recurring.transaction_amount);
+    const pay = { id: Number(id), status: b.status ?? "approved", transaction_amount: valor, external_reference: r.corpo.external_reference, date_approved: new Date().toISOString(),
+      payer: { email: r.corpo.payer_email }, fee_details: [{ type: "mercadopago_fee", amount: Math.round(valor * 0.0499 * 100) / 100 }], money_release_date: new Date().toISOString() };
+    await sql`insert into radar.mp_mock values (${"pay-" + id}, ${sql.json(pay)})`;
+    const apId = "ap" + id; await sql`insert into radar.mp_mock values (${"ap-" + apId}, ${sql.json({ id: apId, preapproval_id: b.preapproval_id, payment: { id: Number(id), status: pay.status } })})`;
+    return j({ payment: pay, authorized_payment_id: apId }, 201);
+  }
+  m = p.match(/^\/authorized_payments\/([\w-]+)$/);
+  if (m && req.method === "GET") { const [r] = await sql`select corpo from radar.mp_mock where id=${"ap-" + m[1]}`; return r ? j(r.corpo) : j({ message: "not found" }, 404); }
+  if (req.method === "GET" && p === "/v1/payments/search") {
+    const rs = await sql`select corpo from radar.mp_mock where id like 'pay-%' and corpo->>'external_reference'=${q.get("external_reference") ?? ""} order by id desc`;
+    return j({ results: rs.map((r: any) => r.corpo) });
+  }
+  m = p.match(/^\/v1\/payments\/(\d+)$/);
   if (req.method === "GET" && m) { const [r] = await sql`select corpo from radar.mp_mock where id=${"pay-" + m[1]}`; return r ? j(r.corpo) : j({ message: "Payment not found" }, 404); }
   m = p.match(/^\/v1\/payments\/(\d+)\/refunds$/);
   if (req.method === "POST" && m) {

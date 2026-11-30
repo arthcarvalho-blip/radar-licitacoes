@@ -1,141 +1,145 @@
 {
- "quando": "2026-11-30T16:24:58.214732",
+ "quando": "2026-11-30T17:24:44.978351",
  "resultados": [
   {
-   "teste": "checkout real responde (Mercado Pago ligado ou venda fechada sem cobrar)",
+   "teste": "e-mail invalido recusado antes de cobrar",
+   "passou": true,
+   "evidencia": {
+    "ok": false,
+    "motivo": "email_invalido",
+    "mensagem": "Digite um e-mail válido."
+   }
+  },
+  {
+   "teste": "checkout cria assinatura mensal no MP e devolve link do cartao",
    "passou": true,
    "evidencia": {
     "ok": true,
-    "link": "https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=3833546168-d8ae4781-ad02-4606-9ee4-9f291a550c1d",
-    "preference": "3833546168-d8ae4781-ad02-4606-9ee4-9f291a550c1d"
+    "link": "https://simulador.invalid/subscriptions/checkout?preapproval_id=preb594f285669248d58685",
+    "preapproval_id": "preb594f285669248d58685"
    }
   },
   {
-   "teste": "checkout da assinatura cria preferencia (simulada)",
+   "teste": "assinatura pede R$ 59,90 por mes, recorrente, com o e-mail do cliente",
+   "passou": true,
+   "evidencia": {
+    "id": "preb594f285669248d58685",
+    "status": "pending",
+    "back_url": "https://arthcarvalho-blip.github.io/radar-licitacoes/painel/ativar.html",
+    "init_point": "https://simulador.invalid/subscriptions/checkout?preapproval_id=preb594f285669248d58685",
+    "payer_email": "teste-59055bc4@exemplo.invalid",
+    "auto_recurring": {
+     "frequency": 1,
+     "currency_id": "BRL",
+     "frequency_type": "months",
+     "transaction_amount": 59.9
+    },
+    "next_payment_date": null,
+    "external_reference": "radar|mensal|5990|teste|3d3caf0ba0684e37293bfb1987e8320e"
+   }
+  },
+  {
+   "teste": "voltar do MP sem cartao cobrado nao libera os editais",
+   "passou": true,
+   "evidencia": {
+    "ativar": {
+     "ok": true,
+     "sessao": "5bde0d0deb4221dbf31fbfa523a0330455d14a53f8099fd33f2ed40ffdbfaa39",
+     "ativo": false,
+     "status": "pending"
+    },
+    "dados": {
+     "ok": false,
+     "motivo": "sem_acesso",
+     "mensagem": "Aguardando a aprovação da cobrança no cartão. Atualize em instantes."
+    }
+   }
+  },
+  {
+   "teste": "a volta do MP entrega sessao uma vez so",
    "passou": true,
    "evidencia": {
     "ok": true,
-    "link": "https://simulador.invalid/checkout/pref-teste-d913081b",
-    "preference": "pref-teste-d913081b"
+    "ja_ativado": true,
+    "ativo": false,
+    "mensagem": "Assinatura já ativada. Entre pelo painel com seu e-mail: enviamos um link de acesso."
    }
   },
   {
-   "teste": "pagamento pendente nao libera acesso",
+   "teste": "webhook de cobranca mensal aceito",
    "passou": true,
    "evidencia": {
-    "ok": false,
-    "motivo": "pagamento_pending",
-    "mensagem": "Pagamento ainda não aprovado. Esta página tenta de novo sozinha."
+    "ok": true
    }
   },
   {
-   "teste": "valor diferente de R$ 59 recusado",
+   "teste": "cobranca aprovada libera o painel com editais",
    "passou": true,
    "evidencia": {
-    "ok": false,
-    "motivo": "valor_divergente",
-    "mensagem": "Valor pago diferente do preço. Vamos estornar."
+    "st": 200,
+    "ramos": 3
    }
   },
   {
-   "teste": "pagamento aprovado: pagina de volta sugere e-mail do pagador",
-   "passou": true,
+   "teste": "minha conta mostra renovacao automatica e proxima cobranca",
+   "passou": false,
    "evidencia": {
-    "ok": true,
-    "ja_ativado": false,
-    "email_sugerido": "comprador-teste@exemplo.invalid",
-    "conta_existe": false
+    "status": "pending",
+    "proximo_pagamento": null
    }
   },
   {
-   "teste": "senha curta recusada",
-   "passou": true,
-   "evidencia": {
-    "ok": false,
-    "motivo": "senha_curta",
-    "mensagem": "A senha precisa ter pelo menos 8 caracteres."
-   }
-  },
-  {
-   "teste": "pagamento aprovado cria conta e sessao com validade de 30 dias",
+   "teste": "pedir link para e-mail sem conta da a mesma resposta (nao revela contas)",
    "passou": true,
    "evidencia": {
     "ok": true,
-    "validade": "2026-12-30T19:24:53.487Z",
-    "email_confirmacao": "teste"
+    "mensagem": "Se este e-mail tiver assinatura, enviamos um link de acesso. Confira a caixa de entrada e o spam."
    }
   },
   {
-   "teste": "mesmo pagamento nao ativa outra conta",
+   "teste": "link do e-mail entra no painel",
+   "passou": true,
+   "evidencia": {
+    "pedido": "Se este e-mail tiver assinatura, enviamos um link de acesso. Confira a caixa de entrada e o spam.",
+    "entrar_link": 200
+   }
+  },
+  {
+   "teste": "link de acesso funciona uma vez so",
    "passou": true,
    "evidencia": {
     "ok": false,
-    "motivo": "ja_ativado",
-    "mensagem": "Este pagamento já ativou uma conta. Entre pelo painel com o e-mail e a senha dela."
+    "motivo": "link_invalido",
+    "mensagem": "Este link expirou ou já foi usado. Peça outro com seu e-mail."
    }
   },
   {
-   "teste": "painel sem sessao pede login",
+   "teste": "link inventado recusado",
    "passou": true,
    "evidencia": {
     "ok": false,
-    "motivo": "sem_sessao",
-    "mensagem": "Entre com seu e-mail e senha."
+    "motivo": "link_invalido",
+    "mensagem": "Este link expirou ou já foi usado. Peça outro com seu e-mail."
    }
   },
   {
-   "teste": "assinante ativo ve os editais de todos os ramos",
+   "teste": "renovacao do mes seguinte entra sozinha na conta",
    "passou": true,
-   "evidencia": {
-    "ramos": [
-     [
-      "construcao",
-      74
-     ],
-     [
-      "epi",
-      190
-     ],
-     [
-      "escritorio",
-      120
-     ]
-    ]
-   }
-  },
-  {
-   "teste": "login com senha errada recusado",
-   "passou": true,
-   "evidencia": {
-    "ok": false,
-    "motivo": "login_invalido",
-    "mensagem": "E-mail ou senha incorretos."
-   }
-  },
-  {
-   "teste": "login certo (e-mail sem diferenca de maiusculas)",
-   "passou": true,
-   "evidencia": {
-    "ativo": true
-   }
-  },
-  {
-   "teste": "renovacao soma 30 dias a validade",
-   "passou": true,
-   "evidencia": {
-    "antes": "2026-12-30 19:24:53.487000+00:00",
-    "depois": "2027-01-29 19:24:53.487000+00:00"
-   }
+   "evidencia": [
+    "1796070275324218",
+    "179607027359672"
+   ]
   },
   {
    "teste": "chargeback derruba o pagamento na hora (webhook)",
    "passou": true,
    "evidencia": {
-    "payment_id": "1796066694775214",
-    "criado": "2026-11-30T19:24:55.026Z",
-    "validade": "2027-01-29T19:24:53.487Z",
+    "payment_id": "1796070275324218",
+    "criado": "2026-11-30T20:24:36.075Z",
+    "validade": "2027-01-02T20:24:35.324Z",
     "estado": "reembolsado",
     "status_pagamento": "charged_back",
+    "valor_centavos": 5990,
     "pode_reembolsar": false
    }
   },
@@ -152,7 +156,7 @@
    "evidencia": {
     "ok": false,
     "motivo": "sem_sessao",
-    "mensagem": "Entre com seu e-mail e senha."
+    "mensagem": "Entre com seu e-mail."
    }
   },
   {
@@ -160,7 +164,7 @@
    "passou": true,
    "evidencia": {
     "ok": true,
-    "mensagem": "Reembolso solicitado ao Mercado Pago. O acesso deste pagamento terminou agora."
+    "mensagem": "Reembolso solicitado ao Mercado Pago e renovação cancelada. O acesso deste pagamento terminou agora."
    }
   },
   {
@@ -169,7 +173,36 @@
    "evidencia": {
     "ok": false,
     "motivo": "sem_acesso",
-    "mensagem": "Sua assinatura não está ativa. Assine ou renove para ver os editais."
+    "mensagem": "Sua assinatura não está ativa. Assine para ver os editais."
+   }
+  },
+  {
+   "teste": "reembolso tambem cancela a renovacao no MP (nao cobra mais)",
+   "passou": true,
+   "evidencia": {
+    "status": "cancelled"
+   }
+  },
+  {
+   "teste": "cancelar renovacao para as cobrancas e mantem o acesso ate o fim do mes pago",
+   "passou": true,
+   "evidencia": {
+    "cancelar": "Renovação cancelada. Nada mais será cobrado. Seu acesso continua até 02/01/2027.",
+    "dados": 200
+   }
+  },
+  {
+   "teste": "robo de reconciliacao acha cobranca cujo aviso se perdeu",
+   "passou": true,
+   "evidencia": {
+    "reconciliar": {
+     "ok": true,
+     "assinaturas": 3,
+     "conferidos": 8,
+     "mudou": 1,
+     "erros": 0
+    },
+    "dados": 200
    }
   },
   {
@@ -178,8 +211,9 @@
    "evidencia": {
     "reconciliar": {
      "ok": true,
-     "conferidos": 6,
-     "mudou": 1,
+     "assinaturas": 3,
+     "conferidos": 8,
+     "mudou": 0,
      "erros": 0
     },
     "dados": 402
@@ -195,12 +229,28 @@
    }
   },
   {
+   "teste": "cobranca com valor diferente de R$ 59,90 nao libera",
+   "passou": true,
+   "evidencia": {
+    "ok": false,
+    "motivo": "sem_acesso",
+    "mensagem": "Aguardando a aprovação da cobrança no cartão. Atualize em instantes."
+   }
+  },
+  {
+   "teste": "webhook com assinatura falsa recusado",
+   "passou": true,
+   "evidencia": {
+    "ok": false
+   }
+  },
+  {
    "teste": "sair encerra a sessao",
    "passou": true,
    "evidencia": {
     "ok": false,
     "motivo": "sem_sessao",
-    "mensagem": "Entre com seu e-mail e senha."
+    "mensagem": "Entre com seu e-mail."
    }
   }
  ]

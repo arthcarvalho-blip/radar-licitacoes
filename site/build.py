@@ -99,12 +99,13 @@ def kit(modelo, caminho, extra="", main=None, indexar=None, **v):
 # Páginas sem modelo no kit usam a casca do modelo 04 (cabeçalho, estilo, rodapé) com o conteúdo próprio no meio.
 CASCA_CSS = ("<style>.casca{--mu:var(--mut);--li:var(--line);--ac:var(--bl);--ac-h:var(--bl-d);--ac2:#e8efff;--hd:var(--navy);--warn:#b4530b;--warn2:#fff2e5;padding-block:36px 64px}"
     ".casca .wrap{max-width:960px}.casca h1{margin:0 0 .5em}.casca h2{font-size:1.05rem;letter-spacing:.06em;margin:1.8em 0 .6em}.casca p,.casca ul,.casca ol{margin:0 0 .8em}.casca li{margin:.3em 0}.mu{color:var(--mu)}"
-    + "".join(l + "\n" for l in CSS.split("\n") if l.startswith((".hero", ".stats", ".cta", ".trust", ".box", ".lista", ".ed", "@media", ".grade", ".borrao")))
+    + "".join(l.replace(".hero", ".caixa") + "\n" for l in CSS.split("\n") if l.startswith((".hero", ".stats", ".cta", ".trust", ".box", ".lista", ".ed", "@media", ".grade", ".borrao")))
     + ".casca .cta{border-radius:999px;min-height:48px;padding:12px 24px;background:var(--bl);box-shadow:0 8px 20px -10px rgba(31,94,255,.6)}.casca .cta:hover{background:var(--bl-d);color:#fff}</style>")
 FECHADAS = ("painel/", "obrigado", "indisponivel")
 
 
 def pagina(titulo, desc, corpo, caminho):
+    corpo = corpo.replace('class="hero', 'class="caixa').replace("class=hero", "class=caixa")  # .hero do kit pinta o título de branco
     return kit("04-compra-indisponivel.html", caminho, main=CASCA_CSS + corpo, indexar=not caminho.startswith(FECHADAS),
                TITULO_PAGINA=titulo, DESCRICAO=desc)
 

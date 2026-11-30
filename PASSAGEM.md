@@ -15,8 +15,8 @@ Deixar o site pronto para vender: assinatura R$ 59,90/mês com renovação autom
 - Com o Arthur (já recebeu o passo a passo com links): copiar "Assinatura secreta" do MP para `MP_WEBHOOK_SECRET` no Supabase e testar "Simular notificação"; conta Brevo + `BREVO_API_KEY` e `RADAR_EMAIL_REMETENTE`; 1 assinatura real de teste + reembolso. Quando ele disser "feito", conferir no banco (`radar.eventos` com id `real:%`, `radar.registro` tipos `venda_assinatura`, `email_confirmacao`, `reembolso`, `webhook_rejeitado`).
 
 ## Próximos passos (em ordem)
-1. **Corrigir a tela `assinar.html` (print do Arthur):** no bloco do topo, o título (h1) e o cartão de preço estão com texto branco/quase invisível sobre fundo branco ("R$ 59,90", lista ✓ de vantagens, rótulo "Seu e-mail"). Deixar no contraste do kit (texto escuro no cartão claro, ou fundo escuro do hero). Trocar "Todos os ramos à venda (3 hoje)" para contar certo (hoje 7). Conferir em 375 px e 1280 px (servidor local `python -m http.server 8790 -d docs` + Playwright ou Browser pane) e comparar dashboard e ativação também. Commit e push.
-2. Rodar de novo só informática: `RADAR_URL=... RADAR_ADMIN=$(cat ~/.radar/admin.key) FORCAR=1 python gerador/gerar.py informatica` em segundo plano (demora ~20 min); se der editais, `python site/build.py`, commit e push.
+1. FEITO: contraste do assinar.html (commit 9d8c4c6).
+2. FEITO: informática no ar com 237 editais (8 setores).
 3. Quando o Arthur disser "feito": conferir os registros acima e relatar.
 
 ## Preferências do usuário

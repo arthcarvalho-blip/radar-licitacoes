@@ -28,7 +28,8 @@ def get(url, tentativas=4):
 def busca(termo, pag):
     q = urllib.parse.urlencode({"q": f'"{termo}"', "tipos_documento": "edital", "ordenacao": "-data", "pagina": pag,
                                 "tam_pagina": 100, "status": "recebendo_proposta"})
-    return get("https://pncp.gov.br/api/search/?" + q)
+    # a busca do PNCP fecha conexões ("Remote end closed connection", 7 vezes em 30/11); 6 tentativas = até ~5 min de espera
+    return get("https://pncp.gov.br/api/search/?" + q, tentativas=6)
 
 
 def chave(ncp):
@@ -72,6 +73,17 @@ def conferir(rows, agora):
     return ok, prob
 
 
+BRT = dt.timezone(dt.timedelta(hours=-3))
+agora_brt = lambda: dt.datetime.now(BRT).strftime("%Y-%m-%dT%H:%M")
+
+
+def recente(conf, horas=12):
+    """Pela hora gravada no relatório, não pelo mtime: no Actions o checkout põe mtime = agora em todo arquivo."""
+    g = conf.get("gerado_brt")
+    if not (conf.get("vendavel") and g): return False
+    return dt.datetime.now(BRT) - dt.datetime.fromisoformat(g).replace(tzinfo=BRT) < dt.timedelta(hours=horas)
+
+
 def gerar(ramo):
     cfg = CATALOGO[ramo]; t0 = time.time(); achados, log, chamadas, falhas_det = {}, [], 0, 0
     for termo in cfg["termos"]:
@@ -82,7 +94,7 @@ def gerar(ramo):
                 log.append(f"ERRO busca {termo} p{pag}: {str(e)[:80]}"); break
             its = j.get("items", [])
             for i in its: achados.setdefault(i.get("numero_controle_pncp"), i)
-            time.sleep(PAUSA)
+            time.sleep(max(PAUSA, 5))  # ritmo mais lento só na busca
             if len(its) < 100: break
     rows, divergencias = [], 0
     for ncp, item in achados.items():
@@ -95,7 +107,7 @@ def gerar(ramo):
         r = montar(item, det)
         if item.get("uf") and r["uf"] != item.get("uf"): divergencias += 1  # busca x registro oficial
         rows.append(r)
-    agora = dt.datetime.now(dt.timezone(dt.timedelta(hours=-3))).strftime("%Y-%m-%dT%H:%M")
+    agora = agora_brt()
     rows, prob = conferir(rows, agora)
     rows.sort(key=lambda r: (r["fim_propostas"], -r["valor_estimado"]))
     taxa_falha = falhas_det / max(1, len(achados))
@@ -124,9 +136,10 @@ if __name__ == "__main__":
                          {"id": "b", "orgao": "x", "uf": "SP", "objeto": "o", "link": "l", "fim_propostas": "2999-01-01T00:00"},
                          {"id": "b", "orgao": "x", "uf": "SP", "objeto": "o", "link": "l", "fim_propostas": "2999-01-01T00:00"}], "2026-11-30T10:00")
     assert [r["id"] for r in ok] == ["b"] and len(prob) == 2
+    assert not recente({"vendavel": True, "gerado_brt": "2020-01-01T00:00"}) and recente({"vendavel": True, "gerado_brt": agora_brt()})
     for ramo in (sys.argv[1:] or list(CATALOGO)):
         feito = os.path.join(SAIDA, f"{ramo}.json")  # retomada: ramo já gerado nas últimas 12 h não é refeito
-        if not os.environ.get("FORCAR") and os.path.exists(feito) and time.time() - os.path.getmtime(feito) < 12 * 3600                 and json.load(open(feito, encoding="utf-8"))["conferencia"].get("vendavel"):
+        if not os.environ.get("FORCAR") and os.path.exists(feito) and recente(json.load(open(feito, encoding="utf-8"))["conferencia"]):
             print(ramo, "já gerado, pulando", flush=True); continue
         rows, conf = gerar(ramo)
         print(ramo, {k: conf[k] for k in ("achados_na_busca", "aprovados", "sem_registro_oficial", "chamadas", "tempo_s", "vendavel")}, flush=True)

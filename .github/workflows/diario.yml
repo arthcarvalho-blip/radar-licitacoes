@@ -7,7 +7,7 @@ permissions: {contents: write}
 jobs:
   gerar:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,6 +21,6 @@ jobs:
         run: |
           git config user.name radar-robo; git config user.email radar-robo@users.noreply.github.com
           git add -A docs saida; git commit -qm "radar: atualização $(date -u +%F)" || exit 0
-          git push
+          git pull --rebase -q && git push
       - name: Avisar buscadores (IndexNow)
         run: python site/indexnow.py || true

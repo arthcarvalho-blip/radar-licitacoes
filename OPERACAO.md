@@ -76,14 +76,14 @@ Causas da demo anterior corrigidas: perda de trabalho (a feira só gravava no fi
 
 ## 6. Dinheiro
 
-`financeiro/modelo.py` (hipóteses nomeadas no arquivo). Margem variável R$ 26,92 por venda (R$ 29 − taxa MP média R$ 0,63 − perda esperada com reembolso R$ 1,45).
+`financeiro/modelo.py` (hipóteses nomeadas no arquivo). Margem variável R$ 45,48 por venda (R$ 49 − taxa MP média R$ 1,07 − perda esperada com reembolso R$ 2,45).
 
 | Meta líquida | Base 22 dias úteis | Base 30 dias corridos |
 |---|---|---|
-| R$ 100/dia (MEI) | 85 vendas/mês (3,9 por dia útil) | 115 vendas/mês (3,8 por dia) |
-| R$ 500/dia (MEI) | 412 vendas/mês (18,7 por dia útil) | 561 vendas/mês (18,7 por dia) |
+| R$ 100/dia (MEI) | 51 vendas/mês (2,3 por dia útil) | 68 vendas/mês (2,3 por dia) |
+| R$ 500/dia (MEI) | 244 vendas/mês (11,1 por dia útil) | 332 vendas/mês (11,1 por dia) |
 
-Pessoa física sem CNPJ, no pior caso do carnê-leão (27,5%): R$ 100/dia exige 5,1 vendas por dia nas duas bases.
+Pessoa física sem CNPJ, no pior caso do carnê-leão (27,5%): R$ 100/dia exige 3,0 vendas por dia nas duas bases.
 
 O painel separa: faturamento, taxas, **retido** (liberação futura), **liberado para saque** e reembolsado. O saque para o banco é manual e não é medido.
 

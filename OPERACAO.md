@@ -40,7 +40,10 @@ Respostas do caminho C:
 - **O comprador informa:** ramo e estado (ou Brasil), escolhendo a página. Nada mais.
 - **Entrega:** CSV (abre no Excel) com id PNCP, órgão, UF, município, modalidade, valor estimado, abertura e encerramento das propostas, objeto, link PNCP, link do sistema de origem.
 - **Limites:** 1 ramo × 1 estado (ou BR) por compra, versão do dia. Sem análise de edital, sem outros sites.
-- **Preço e prazo (desde 30/11/2026):** assinatura R$ 59/mês = 30 dias de painel com todos os ramos e estados, sem renovação automática (pagar de novo soma 30 dias). Acesso imediato: volta do MP → `painel/ativar.html` cria e-mail+senha → `painel/`. Compra avulsa da planilha (R$ 49) segue no código, mas o site só oferece a assinatura.
+- **Preço e prazo (desde 30/11/2026):** assinatura **R$ 59,90/mês com renovação automática no cartão** (Mercado Pago "Assinaturas"/preapproval; Pix não serve para cobrança recorrente), todos os ramos e estados. Cancela pelo painel quando quiser: nada mais é cobrado e o acesso segue até o fim do mês pago. Compra avulsa da planilha (R$ 49) segue no código, mas o site só oferece a assinatura.
+- **Acesso sem senha:** `assinar.html` pede o e-mail → `acao=assinar` cria a assinatura no MP → cartão no MP → volta em `painel/ativar.html?preapproval_id=…` → `acao=ativar`. Sessão direta **só para conta que nunca entrou** (marcação atômica em `contas.ultimo_login`); conta já usada recebe link no e-mail — quem digita o e-mail de outra pessoa no checkout não entra na conta dela. Depois: e-mail no `painel/` → link de uso único (30 min) → sessão de 30 dias. O e-mail sai pela Brevo (segredos `BREVO_API_KEY` e `RADAR_EMAIL_REMETENTE`); sem eles o link não chega.
+- **Painel (`painel/index.html`):** números do dia (editais, valor estimado sem valores acima de R$ 1 bi, encerram em 7 dias, estados, órgãos), barras por ramo e estado (clicáveis = filtro), "encerram primeiro", lista com filtros e ordenação, links "Ver no PNCP" e "Enviar proposta", **Baixar Excel (.xlsx)** com abas Editais (filtro e links), Resumo e Como usar; "Minha assinatura" com próxima cobrança, cancelar renovação, reembolso e sair.
+- **Webhook do MP (produção):** `https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar?acao=webhook`, eventos Pagamentos e Planos e assinaturas; segredo em `MP_WEBHOOK_SECRET` no Supabase.
 - **Corte de acesso:** reembolso pelo painel, chargeback ou disputa derrubam na hora (acesso conferido a cada pedido; robô `reconciliar` diário no `diario.yml`).
 - **Custo máximo de execução:** R$ 0 por venda (sem IA, sem API paga). Pausa automática com 20 erros/hora.
 - **Qualidade (objetiva):** cada linha relida no registro oficial da compra; entra só com órgão, UF, objeto, link e prazo de propostas ainda aberto. O ramo só vai à venda se ≥80% dos editais achados tiverem registro oficial lido e a busca não tiver falhado.
@@ -53,7 +56,7 @@ Respostas do caminho C:
 1. **Oferta e dúvidas:** páginas por ramo e por ramo+estado (`docs/`, GitHub Pages), com "Como funciona" e "Regras" (perguntas comuns).
 2. **Dados do comprador:** só a escolha da página (ramo + estado). O e-mail vem do Mercado Pago e é guardado só como hash.
 3. **Viabilidade antes de cobrar:** `acao=comprar` recusa ramo fora do catálogo, UF inválida, relatório com mais de 36 h, estado sem edital e vendas pausadas.
-4. **Preço e condições:** em `assinar.html` e no checkout (R$ 59/mês).
+4. **Preço e condições:** em `assinar.html` e no checkout do MP (R$ 59,90/mês, renovação automática).
 5. **Pagamento:** confirmado só pela API do Mercado Pago (`GET /v1/payments/{id}`). A entrega exige o `external_reference` com código aleatório que só volta para quem pagou. Comprovante enviado pelo comprador não vale nada.
 6. **Processamento:** o relatório já está pronto (gerado de manhã), então não há fila de processamento por pedido.
 7. **Qualidade:** conferida na geração; o ramo só entra à venda se passar no critério.
@@ -73,6 +76,7 @@ Causas da demo anterior corrigidas: perda de trabalho (a feira só gravava no fi
 - **Precisão:** 20 linhas sorteadas do relatório de EPI comparadas com o registro oficial do PNCP: 20/20 idênticas em órgão, UF, prazo, valor e objeto (`testes/precisao-epi-20-2026-11-30.json`).
 - **Completude:** 99,5% dos editais achados na busca entram (190/191). Limite: a busca é por termos; um edital escrito com outras palavras não aparece.
 - **Testes do fluxo (ambiente de teste, pagamento simulado):** 22/22 passaram (`testes/evidencias-2026-11-30.json`). Cobrem pagamento aprovado, recusado e pendente; pedido fora do escopo; dados incompletos; número de pagamento sem a referência secreta; falha do provedor com retomada; entrega repetida; webhook válido, repetido e falso; correção; reembolso sem estorno duplo; estorno automático quando não há o que entregar; painel.
+- **Testes da assinatura (30/11/2026, função `radar` v8):** 29/29 passaram (`testes/evidencias-assinatura-2026-11-30.json`): checkout, volta do MP aguardando o cartão, sessão só para conta nova, e-mail de outra pessoa no checkout não entra, link de acesso de uso único, cobrança mensal automática, cancelamento, reembolso, chargeback, disputa, robô de reconciliação, webhook falso.
 - **Bug achado e corrigido nos testes:** precisão de data (microssegundos) impedia o download; corrigido no banco.
 
 ## 6. Dinheiro

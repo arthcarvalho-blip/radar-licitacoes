@@ -195,10 +195,20 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
     let a: any;
     try { a = await sincronizarAssinatura(amb, preId); } catch (e) { await registrar("erro", { etapa: "ativar_sync", preId, e: String(e) }, amb); }
     a = a ?? ja;
-    if (!["authorized", "pending"].includes(a.status)) return recusa(`assinatura_${a.status}`, "A assinatura não foi autorizada no Mercado Pago. Nada foi cobrado.", 402);
+    if (a.status === "pending") return json({ ok: true, aguardando: true, mensagem: "Aguardando o Mercado Pago confirmar o cartão…" });
+    if (a.status !== "authorized") return recusa(`assinatura_${a.status}`, "A assinatura não foi autorizada no Mercado Pago. Nada foi cobrado.", 402);
     const validade = await validadeAtiva(a.conta_id);
-    const [prim] = await sql`select count(*)::int n from radar.registro where tipo='sessao_volta_mp' and detalhe->>'assinatura'=${String(a.id)}`;
-    if (prim.n > 0) return json({ ok: true, ja_ativado: true, ativo: !!validade, mensagem: "Assinatura já ativada. Entre pelo painel com seu e-mail: enviamos um link de acesso." });
+    // Segurança: quem digita o e-mail de outra pessoa no checkout não pode entrar na conta dela. Sessão direta só para conta
+    // que nunca teve login (marcação atômica); conta já usada recebe um link no próprio e-mail.
+    const [nova] = await sql`update radar.contas set ultimo_login=now() where id=${a.conta_id} and ultimo_login is null returning email`;
+    if (!nova) {
+      const [c] = await sql`select email from radar.contas where id=${a.conta_id}`;
+      const l = await linkDeAcesso(a.conta_id);
+      const envio = amb === "teste" ? "teste" : await avisarPorEmail(c.email, "Seu link de acesso — Licitações no Radar",
+        `<p><a href="${l.url}">Entrar na minha área</a></p><p>O link vale por ${LINK_MIN} minutos e funciona uma vez. Se não foi você, ignore este e-mail.</p>`).catch((e) => `erro_${e}`);
+      await registrar("link_pedido", { email_hash: await sha(c.email), resultado: envio, via: "ativar" }, amb);
+      return json({ ok: true, ja_ativado: true, ativo: !!validade, mensagem: "Por segurança, enviamos um link de acesso para o e-mail da assinatura. Confira a caixa de entrada e o spam." });
+    }
     await registrar("sessao_volta_mp", { assinatura: String(a.id) }, amb);
     return json({ ok: true, sessao: await novaSessao(a.conta_id), ativo: !!validade, status: a.status });
   }

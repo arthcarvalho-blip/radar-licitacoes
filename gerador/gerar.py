@@ -113,7 +113,8 @@ def gerar(ramo):
     taxa_falha = falhas_det / max(1, len(achados))
     conf = {"achados_na_busca": len(achados), "aprovados": len(rows), "reprovados": len(prob), "sem_registro_oficial": falhas_det,
             "divergencias_uf_busca_x_oficial": divergencias, "chamadas": chamadas, "tempo_s": round(time.time() - t0),
-            "vendavel": bool(rows) and taxa_falha <= 0.2 and not any(l.startswith("ERRO") for l in log),
+            # queda do PNCP numa página da busca deixa a lista parcial, mas cada linha já foi conferida no registro oficial: publica e marca
+            "vendavel": bool(rows) and taxa_falha <= 0.2, "busca_incompleta": any(l.startswith("ERRO") for l in log),
             "problemas": prob[:50], "log": log[:50], "gerado_brt": agora}
     os.makedirs(SAIDA, exist_ok=True)
     json.dump({"ramo": ramo, "linhas": rows, "conferencia": conf}, open(os.path.join(SAIDA, f"{ramo}.json"), "w", encoding="utf-8"), ensure_ascii=False)

@@ -178,7 +178,7 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
     const nonce = hex(crypto.getRandomValues(new Uint8Array(16))); // fica no navegador que iniciou o checkout; só ele recebe sessão direta na volta
     const [a] = await sql`insert into radar.assinaturas (conta_id, ambiente, ref, nonce_hash) values (${conta.id}, ${amb}, ${ref}, ${await sha(nonce)}) returning *`;
     const pa = await mp(amb, "POST", "/preapproval", {
-      reason: "Licitações no Radar — assinatura mensal (todos os ramos e estados)", external_reference: ref, payer_email: email,
+      reason: "Licitações no Radar - assinatura mensal", external_reference: ref, payer_email: email, // MP limita reason a 60 caracteres
       auto_recurring: { frequency: 1, frequency_type: "months", transaction_amount: preco / 100, currency_id: "BRL" },
       back_url: `${SITE}/painel/ativar.html`, status: "pending",
     });

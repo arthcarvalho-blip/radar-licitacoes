@@ -5,7 +5,7 @@
 import postgres from "npm:postgres@3.4.5";
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { max: 3, prepare: false });
-const SITE = Deno.env.get("RADAR_SITE") ?? "https://arthcarvalho-blip.github.io/radar-licitacoes";
+const SITE = Deno.env.get("RADAR_SITE") ?? "https://licitacoesnoradar.com.br";
 const SELF = "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar";
 const MP = { real: { base: "https://api.mercadopago.com", token: Deno.env.get("MP_ACCESS_TOKEN") ?? "", segredo: Deno.env.get("MP_WEBHOOK_SECRET") ?? "" },
              teste: { base: "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar-mpmock", token: "", segredo: "" } }; // simulador; token e segredo vêm do banco

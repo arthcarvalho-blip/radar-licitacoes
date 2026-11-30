@@ -127,6 +127,19 @@ details{background:var(--card);border:1px solid var(--li);border-radius:12px;pad
 @media(max-width:720px){.pre,.flt,.duas{grid-template-columns:1fr}.kpi b{font-size:1.45rem}}</style>"""
 
 
+# Checkout: cria a assinatura por fetch para guardar no navegador o código n (só este navegador recebe sessão direta na volta do MP).
+# Sem JS ou se o fetch falhar, o formulário segue normal e o acesso chega por link no e-mail.
+ASSINAR_JS = r"""<script>
+const API='__API__', $=i=>document.getElementById(i); if(new URLSearchParams(location.search).get('erro'))$('erro').hidden=false;
+$('fa').onsubmit=async ev=>{ev.preventDefault(); const b=$('fa').querySelector('button'), em=$('fa').email.value.trim(); b.disabled=true; b.textContent='Abrindo o Mercado Pago…';
+  try{const r=await fetch(API+'?acao=assinar&redir=0&email='+encodeURIComponent(em)).then(r=>r.json());
+    if(r.ok&&r.link){try{localStorage.setItem('radar_nonce',r.n||'')}catch(e){} location.href=r.link; return}
+    $('erro').innerHTML=(r.mensagem||'Não foi possível iniciar agora.').replace(/</g,'&lt;')+' <b>Nada foi cobrado.</b>'; $('erro').hidden=false}
+  catch(e){$('fa').submit(); return}
+  b.disabled=false; b.textContent='Assinar agora'};
+</script>"""
+
+
 def paginas_assinatura(dados):
     """Checkout (assinar.html), volta do Mercado Pago (painel/ativar.html) e dashboard do assinante (painel/index.html)."""
     todas = sorted((l for v in dados.values() for l in v), key=lambda l: l["fim_propostas"] or "9")
@@ -140,7 +153,7 @@ def paginas_assinatura(dados):
 <div class=stat><b>{n_ufs}</b><span>estados com editais</span></div></div></div>
 <div class=box style="margin:0;background:#fff"><div class=preco>R$ 59,90<small>/mês</small></div><ul class=inc>
 <li>Todos os ramos à venda ({len(dados)} hoje) e 27 estados</li><li>Atualização todo dia de manhã</li><li>Painel com filtros por ramo, estado e palavra</li><li>Download para Excel</li><li>Link oficial de cada edital</li></ul>
-<form class=f action="{API}" method=get><input type=hidden name=acao value=assinar>
+<form id=fa class=f action="{API}" method=get><input type=hidden name=acao value=assinar>
 <label>Seu e-mail (é com ele que você entra)<input name=email type=email required autocomplete=email placeholder="voce@empresa.com.br"></label>
 <button class=cta>Assinar agora</button></form>
 <p class=mu style="font-size:.85rem;margin:10px 0 0">Pagamento no cartão de crédito pelo Mercado Pago. <b>Renova automaticamente todo mês</b>; cancele quando quiser pelo painel, sem multa. Reembolso do último pagamento em até 7 dias.</p></div></section>
@@ -152,7 +165,7 @@ def paginas_assinatura(dados):
 <details><summary>E se eu não gostar?</summary><p>Peça o reembolso do último pagamento em até 7 dias pelo próprio painel, com um clique. O acesso daquele pagamento termina na hora e a renovação é cancelada.</p></details>
 <details><summary>Quais formas de pagamento?</summary><p>Cartão de crédito, pelo Mercado Pago. Pix e boleto não servem para cobrança automática mensal.</p></details>
 <details><summary>Já sou assinante</summary><p><a href="{BASE}/painel/">Entre no painel</a> com seu e-mail.</p></details>
-<script>if(new URLSearchParams(location.search).get('erro'))document.getElementById('erro').hidden=false</script>""", "assinar.html")
+""" + ASSINAR_JS.replace("__API__", API), "assinar.html")
 
     pagina("Ativar assinatura — Licitações no Radar", "Confirmando sua assinatura.", FORM_CSS + r"""<h1>Ativando sua assinatura</h1>
 <div id=st class=box>Conferindo sua assinatura no Mercado Pago…</div>
@@ -162,7 +175,7 @@ def paginas_assinatura(dados):
 const API='__API__', $=i=>document.getElementById(i), pre=new URLSearchParams(location.search).get('preapproval_id')||''; let tent=0;
 async function vai(){
   if(!pre){$('st').textContent='Não recebemos o número da assinatura. Se você já assinou, peça um link de acesso abaixo.'; $('fl').hidden=false; return}
-  const r=await fetch(API+'?acao=ativar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({preapproval_id:pre})}).then(r=>r.json()).catch(()=>({rede:1,mensagem:'Falha de conexão, tentando de novo…'}));
+  const r=await fetch(API+'?acao=ativar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({preapproval_id:pre,n:(()=>{try{return localStorage.getItem('radar_nonce')||''}catch(e){return ''}})()})}).then(r=>r.json()).catch(()=>({rede:1,mensagem:'Falha de conexão, tentando de novo…'}));
   if(r.ok&&r.sessao){try{localStorage.setItem('radar_sessao',r.sessao)}catch(e){} $('st').textContent='Tudo certo! Abrindo seu painel…'; location.href='./'; return}
   if(r.ok&&r.ja_ativado){$('st').textContent=r.mensagem; $('fl').hidden=false; return}
   $('st').textContent=r.mensagem||'Aguardando…';

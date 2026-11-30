@@ -2,6 +2,10 @@
 contra o servidor publicado, em ambiente de teste (Mercado Pago simulado, nada de dinheiro). Cobre: checkout, volta do MP,
 login por link no e-mail, painel, cobrança mensal automática, cancelamento da renovação, corte imediato por
 chargeback, disputa e reembolso, robô de reconciliação.
+Antes de rodar de novo: o Supabase limita chamadas função->função (o simulador do MP é uma função), então a conferência
+diária no ambiente de teste estoura com muitos dados antigos. Envelheça os dados de teste antes (SQL no Supabase):
+  update radar.assinaturas set status='cancelled', atualizado=now()-interval '60 days' where ambiente='teste';
+  update radar.pedidos set criado=criado-interval '300 days' where ambiente='teste' and criado > now()-interval '200 days';
 Uso: RADAR_ADMIN=... python testes/e2e_assinatura.py  -> testes/evidencias-assinatura-<data>.json
 """
 import datetime as dt, hashlib, hmac, json, os, sys, time

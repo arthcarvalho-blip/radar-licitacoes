@@ -47,7 +47,7 @@ details{background:var(--card);border:1px solid var(--li);border-radius:12px;pad
 <div class=stat><b>25</b><span>estados com editais</span></div></div></div>
 <div class=box style="margin:0;background:#fff"><div class=preco>R$ 59,90<small>/mês</small></div><ul class=inc>
 <li>Todos os ramos à venda (3 hoje) e 27 estados</li><li>Atualização todo dia de manhã</li><li>Painel com filtros por ramo, estado e palavra</li><li>Download para Excel</li><li>Link oficial de cada edital</li></ul>
-<form class=f action="https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar" method=get><input type=hidden name=acao value=assinar>
+<form id=fa class=f action="https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar" method=get><input type=hidden name=acao value=assinar>
 <label>Seu e-mail (é com ele que você entra)<input name=email type=email required autocomplete=email placeholder="voce@empresa.com.br"></label>
 <button class=cta>Assinar agora</button></form>
 <p class=mu style="font-size:.85rem;margin:10px 0 0">Pagamento no cartão de crédito pelo Mercado Pago. <b>Renova automaticamente todo mês</b>; cancele quando quiser pelo painel, sem multa. Reembolso do último pagamento em até 7 dias.</p></div></section>
@@ -59,5 +59,13 @@ details{background:var(--card);border:1px solid var(--li);border-radius:12px;pad
 <details><summary>E se eu não gostar?</summary><p>Peça o reembolso do último pagamento em até 7 dias pelo próprio painel, com um clique. O acesso daquele pagamento termina na hora e a renovação é cancelada.</p></details>
 <details><summary>Quais formas de pagamento?</summary><p>Cartão de crédito, pelo Mercado Pago. Pix e boleto não servem para cobrança automática mensal.</p></details>
 <details><summary>Já sou assinante</summary><p><a href="https://arthcarvalho-blip.github.io/radar-licitacoes/painel/">Entre no painel</a> com seu e-mail.</p></details>
-<script>if(new URLSearchParams(location.search).get('erro'))document.getElementById('erro').hidden=false</script></main><footer>Dados públicos do PNCP (Portal Nacional de Contratações Públicas), conferidos com o registro oficial de cada compra.
+<script>
+const API='https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar', $=i=>document.getElementById(i); if(new URLSearchParams(location.search).get('erro'))$('erro').hidden=false;
+$('fa').onsubmit=async ev=>{ev.preventDefault(); const b=$('fa').querySelector('button'), em=$('fa').email.value.trim(); b.disabled=true; b.textContent='Abrindo o Mercado Pago…';
+  try{const r=await fetch(API+'?acao=assinar&redir=0&email='+encodeURIComponent(em)).then(r=>r.json());
+    if(r.ok&&r.link){try{localStorage.setItem('radar_nonce',r.n||'')}catch(e){} location.href=r.link; return}
+    $('erro').innerHTML=(r.mensagem||'Não foi possível iniciar agora.').replace(/</g,'&lt;')+' <b>Nada foi cobrado.</b>'; $('erro').hidden=false}
+  catch(e){$('fa').submit(); return}
+  b.disabled=false; b.textContent='Assinar agora'};
+</script></main><footer>Dados públicos do PNCP (Portal Nacional de Contratações Públicas), conferidos com o registro oficial de cada compra.
 Serviço independente, sem vínculo com o governo. Dúvidas: veja <a href="https://arthcarvalho-blip.github.io/radar-licitacoes/regras.html">regras</a>.</footer></body></html>

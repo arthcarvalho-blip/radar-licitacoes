@@ -287,15 +287,16 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
   }
 
   if (acao === "reconciliar" && admin) { // robô diário: relê assinaturas e pagamentos no MP (webhook perdido, chargeback em até 180 dias)
-    let mudou = 0, erros = 0;
+    let mudou = 0, erros = 0, ultimo_erro = "";
+    const falha = (e: unknown) => { erros++; ultimo_erro = String(e).slice(0, 200); };
     const as = await sql`select preapproval_id, status from radar.assinaturas where ambiente=${amb} and preapproval_id is not null and (status<>'cancelled' or atualizado > now() - interval '40 days')`;
-    for (const x of as) { try { const r = await sincronizarAssinatura(amb, x.preapproval_id); if (r && r.status !== x.status) mudou++; } catch { erros++; } }
+    for (const x of as) { try { const r = await sincronizarAssinatura(amb, x.preapproval_id); if (r && r.status !== x.status) mudou++; } catch (e) { falha(e); } }
     const ps = await sql`select payment_id, ambiente, estado, status_pagamento from radar.pedidos where estado<>'reembolsado' and criado > now() - interval '200 days' and ambiente=${amb}`;
     for (const p of ps) {
-      try { const r = await sincronizar(p.ambiente, p.payment_id); if (r.status !== p.status_pagamento) mudou++; } catch { erros++; }
+      try { const r = await sincronizar(p.ambiente, p.payment_id); if (r.status !== p.status_pagamento) mudou++; } catch (e) { falha(e); }
     }
-    await registrar("reconciliacao", { assinaturas: as.length, conferidos: ps.length, mudou, erros }, amb);
-    return json({ ok: true, assinaturas: as.length, conferidos: ps.length, mudou, erros });
+    await registrar("reconciliacao", { assinaturas: as.length, conferidos: ps.length, mudou, erros, ultimo_erro }, amb);
+    return json({ ok: true, assinaturas: as.length, conferidos: ps.length, mudou, erros, ultimo_erro });
   }
   return null;
 }

@@ -1,0 +1,269 @@
+{
+ "quando": "2026-11-30T11:48:10.253964",
+ "ramo": "epi",
+ "resultados": [
+  {
+   "teste": "previa publica do ramo com relatorio do dia",
+   "passou": true,
+   "evidencia": {
+    "editais": 190,
+    "gerado": "2026-11-30T13:23:38.174Z"
+   }
+  },
+  {
+   "teste": "ramo fora do catalogo recusado antes de cobrar",
+   "passou": true,
+   "evidencia": {
+    "ok": false,
+    "motivo": "ramo_fora_do_catalogo",
+    "mensagem": "Não atendemos \"pneus\". Ramos disponíveis: limpeza, epi, escritorio, alimentos, construcao, informatica, uniformes, mobiliario."
+   }
+  },
+  {
+   "teste": "UF invalida recusada",
+   "passou": true,
+   "evidencia": {
+    "ok": false,
+    "motivo": "uf_invalida",
+    "mensagem": "UF inválida. Use a sigla (ex.: SP) ou BR para o país todo."
+   }
+  },
+  {
+   "teste": "entrega sem numero de pagamento recusada",
+   "passou": true,
+   "evidencia": {
+    "ok": false,
+    "motivo": "pagamento_invalido",
+    "mensagem": "Número de pagamento ou referência ausente. Use o link de volta do Mercado Pago."
+   }
+  },
+  {
+   "teste": "numero de pagamento sem a referencia secreta nao libera entrega (anti-IDOR)",
+   "passou": true,
+   "evidencia": {
+    "ok": false,
+    "motivo": "referencia_nao_confere",
+    "mensagem": "Referência não confere com o pagamento."
+   }
+  },
+  {
+   "teste": "modo teste exige chave de admin",
+   "passou": true,
+   "evidencia": {
+    "ok": false,
+    "motivo": "so_admin",
+    "mensagem": "Modo de teste exige chave."
+   }
+  },
+  {
+   "teste": "checkout cria preferencia no provedor (simulado)",
+   "passou": true,
+   "evidencia": {
+    "ok": true,
+    "link": "https://simulador.invalid/checkout/pref-teste-8bff6c70",
+    "preference": "pref-teste-8bff6c70"
+   }
+  },
+  {
+   "teste": "pagamento recusado nao entrega",
+   "passou": true,
+   "evidencia": {
+    "ok": false,
+    "motivo": "pagamento_rejected",
+    "mensagem": "Pagamento não aprovado. Nada foi entregue nem cobrado."
+   }
+  },
+  {
+   "teste": "pagamento pendente aguarda sem entregar",
+   "passou": true,
+   "evidencia": {
+    "ok": false,
+    "motivo": "pagamento_pending",
+    "mensagem": "Pagamento ainda não aprovado. Esta página tenta de novo sozinha."
+   }
+  },
+  {
+   "teste": "pagamento de outro produto recusado",
+   "passou": true,
+   "evidencia": {
+    "ok": false,
+    "motivo": "pagamento_de_outro_produto",
+    "mensagem": "Esse pagamento não é de um relatório do Radar."
+   }
+  },
+  {
+   "teste": "valor pago diferente do preco recusado",
+   "passou": true,
+   "evidencia": {
+    "ok": false,
+    "motivo": "valor_divergente",
+    "mensagem": "Valor pago diferente do preço. Vamos estornar."
+   }
+  },
+  {
+   "teste": "falha do provedor: 1a tentativa falha sem criar pedido, 2a retoma e entrega",
+   "passou": true,
+   "evidencia": {
+    "1": {
+     "ok": false,
+     "motivo": "pagamento_nao_encontrado",
+     "mensagem": "Não achamos esse pagamento no Mercado Pago. Se acabou de pagar, recarregue em 1 minuto."
+    },
+    "2": {
+     "ok": true,
+     "estado": "entregue",
+     "link": "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar?acao=baixar&t=1b6fb412-eae8-48aa-a672-87514315cf41",
+     "token": "1b6fb412-eae8-48aa-a672-87514315cf41",
+     "editais": 3
+    }
+   }
+  },
+  {
+   "teste": "pagamento confirmado entrega link",
+   "passou": true,
+   "evidencia": {
+    "ok": true,
+    "estado": "entregue",
+    "link": "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar?acao=baixar&t=30f2946a-9fca-48a9-a473-a97d108bc58c",
+    "token": "30f2946a-9fca-48a9-a473-a97d108bc58c",
+    "editais": 3
+   }
+  },
+  {
+   "teste": "entrega repetida devolve o mesmo pedido, sem duplicar",
+   "passou": true,
+   "evidencia": {
+    "ok": true,
+    "repetido": true,
+    "estado": "entregue",
+    "link": "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar?acao=baixar&t=30f2946a-9fca-48a9-a473-a97d108bc58c",
+    "token": "30f2946a-9fca-48a9-a473-a97d108bc58c"
+   }
+  },
+  {
+   "teste": "download do CSV com o numero de editais prometido",
+   "passou": true,
+   "evidencia": {
+    "linhas": 3,
+    "cabecalho": "id;orgao;uf;municipio;modalidade;valor_estimado;abertura_propostas;fim_propostas;objeto;link;link_sistema_origem"
+   }
+  },
+  {
+   "teste": "amostra do CSV igual ao registro oficial do PNCP",
+   "passou": true,
+   "evidencia": [
+    {
+     "id": "05489935000105-1-000016/2026",
+     "orgao": true,
+     "uf": true,
+     "fim_propostas": true,
+     "valor": true
+    },
+    {
+     "id": "06002372000133-1-000114/2026",
+     "orgao": true,
+     "uf": true,
+     "fim_propostas": true,
+     "valor": true
+    },
+    {
+     "id": "00820295000142-1-000063/2026",
+     "orgao": true,
+     "uf": true,
+     "fim_propostas": true,
+     "valor": true
+    }
+   ]
+  },
+  {
+   "teste": "webhook valido processado, repetido ignorado, assinatura falsa rejeitada",
+   "passou": true,
+   "evidencia": [
+    {
+     "ok": true
+    },
+    {
+     "ok": true,
+     "repetido": true
+    },
+    {
+     "ok": false
+    }
+   ]
+  },
+  {
+   "teste": "correcao: sem versao nova recusa; com nova troca; segunda bate no limite",
+   "passou": true,
+   "evidencia": [
+    {
+     "ok": false,
+     "motivo": "sem_versao_nova",
+     "mensagem": "A versão de hoje é a mais nova. Uma nova sai amanhã às 9h; tente de novo depois ou peça o reembolso."
+    },
+    {
+     "ok": true,
+     "mensagem": "Seu link agora baixa a versão mais nova do relatório.",
+     "link": "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar?acao=baixar&t=30f2946a-9fca-48a9-a473-a97d108bc58c"
+    },
+    {
+     "ok": false,
+     "motivo": "limite_de_correcoes",
+     "mensagem": "Já fizemos 1 correção. Se ainda houver problema, peça o reembolso em até 7 dias."
+    }
+   ]
+  },
+  {
+   "teste": "reembolso automatico, repetido sem estorno duplo, link bloqueado",
+   "passou": true,
+   "evidencia": [
+    {
+     "ok": true,
+     "mensagem": "Reembolso solicitado ao Mercado Pago. O estorno aparece no seu extrato conforme o meio de pagamento."
+    },
+    {
+     "ok": true,
+     "repetido": true,
+     "mensagem": "Este pedido já foi reembolsado."
+    },
+    "refunded",
+    404
+   ]
+  },
+  {
+   "teste": "entrega impossivel gera estorno automatico",
+   "passou": true,
+   "evidencia": [
+    {
+     "ok": false,
+     "motivo": "sem_relatorio",
+     "mensagem": "Não conseguimos montar o relatório agora. O valor foi estornado automaticamente."
+    },
+    "refunded"
+   ]
+  },
+  {
+   "teste": "painel separa ambiente teste de real e mostra dinheiro retido x liberado",
+   "passou": true,
+   "evidencia": [
+    {
+     "ambiente": "teste",
+     "pedidos": 5,
+     "reembolsados": 2,
+     "faturamento": 8700,
+     "taxas": 87,
+     "retido": 0,
+     "liberado_para_saque": 8613
+    }
+   ]
+  },
+  {
+   "teste": "painel exige chave",
+   "passou": true,
+   "evidencia": {
+    "ok": false,
+    "motivo": "acao_desconhecida",
+    "mensagem": "Ação desconhecida."
+   }
+  }
+ ]
+}

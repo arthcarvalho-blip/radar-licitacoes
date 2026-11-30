@@ -40,7 +40,8 @@ Respostas do caminho C:
 - **O comprador informa:** ramo e estado (ou Brasil), escolhendo a página. Nada mais.
 - **Entrega:** CSV (abre no Excel) com id PNCP, órgão, UF, município, modalidade, valor estimado, abertura e encerramento das propostas, objeto, link PNCP, link do sistema de origem.
 - **Limites:** 1 ramo × 1 estado (ou BR) por compra, versão do dia. Sem análise de edital, sem outros sites.
-- **Preço e prazo:** R$ 49,00, download imediato após aprovação.
+- **Preço e prazo (desde 30/11/2026):** assinatura R$ 59/mês = 30 dias de painel com todos os ramos e estados, sem renovação automática (pagar de novo soma 30 dias). Acesso imediato: volta do MP → `painel/ativar.html` cria e-mail+senha → `painel/`. Compra avulsa da planilha (R$ 49) segue no código, mas o site só oferece a assinatura.
+- **Corte de acesso:** reembolso pelo painel, chargeback ou disputa derrubam na hora (acesso conferido a cada pedido; robô `reconciliar` diário no `diario.yml`).
 - **Custo máximo de execução:** R$ 0 por venda (sem IA, sem API paga). Pausa automática com 20 erros/hora.
 - **Qualidade (objetiva):** cada linha relida no registro oficial da compra; entra só com órgão, UF, objeto, link e prazo de propostas ainda aberto. O ramo só vai à venda se ≥80% dos editais achados tiverem registro oficial lido e a busca não tiver falhado.
 - **Correção:** 1 por compra; troca para a versão mais nova do dia seguinte. Se a nova vier vazia, estorno automático.
@@ -52,7 +53,7 @@ Respostas do caminho C:
 1. **Oferta e dúvidas:** páginas por ramo e por ramo+estado (`docs/`, GitHub Pages), com "Como funciona" e "Regras" (perguntas comuns).
 2. **Dados do comprador:** só a escolha da página (ramo + estado). O e-mail vem do Mercado Pago e é guardado só como hash.
 3. **Viabilidade antes de cobrar:** `acao=comprar` recusa ramo fora do catálogo, UF inválida, relatório com mais de 36 h, estado sem edital e vendas pausadas.
-4. **Preço e condições:** na página e no checkout (R$ 49,00).
+4. **Preço e condições:** em `assinar.html` e no checkout (R$ 59/mês).
 5. **Pagamento:** confirmado só pela API do Mercado Pago (`GET /v1/payments/{id}`). A entrega exige o `external_reference` com código aleatório que só volta para quem pagou. Comprovante enviado pelo comprador não vale nada.
 6. **Processamento:** o relatório já está pronto (gerado de manhã), então não há fila de processamento por pedido.
 7. **Qualidade:** conferida na geração; o ramo só entra à venda se passar no critério.

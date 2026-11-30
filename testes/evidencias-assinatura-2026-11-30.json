@@ -1,0 +1,207 @@
+{
+ "quando": "2026-11-30T16:24:58.214732",
+ "resultados": [
+  {
+   "teste": "checkout real responde (Mercado Pago ligado ou venda fechada sem cobrar)",
+   "passou": true,
+   "evidencia": {
+    "ok": true,
+    "link": "https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=3833546168-d8ae4781-ad02-4606-9ee4-9f291a550c1d",
+    "preference": "3833546168-d8ae4781-ad02-4606-9ee4-9f291a550c1d"
+   }
+  },
+  {
+   "teste": "checkout da assinatura cria preferencia (simulada)",
+   "passou": true,
+   "evidencia": {
+    "ok": true,
+    "link": "https://simulador.invalid/checkout/pref-teste-d913081b",
+    "preference": "pref-teste-d913081b"
+   }
+  },
+  {
+   "teste": "pagamento pendente nao libera acesso",
+   "passou": true,
+   "evidencia": {
+    "ok": false,
+    "motivo": "pagamento_pending",
+    "mensagem": "Pagamento ainda não aprovado. Esta página tenta de novo sozinha."
+   }
+  },
+  {
+   "teste": "valor diferente de R$ 59 recusado",
+   "passou": true,
+   "evidencia": {
+    "ok": false,
+    "motivo": "valor_divergente",
+    "mensagem": "Valor pago diferente do preço. Vamos estornar."
+   }
+  },
+  {
+   "teste": "pagamento aprovado: pagina de volta sugere e-mail do pagador",
+   "passou": true,
+   "evidencia": {
+    "ok": true,
+    "ja_ativado": false,
+    "email_sugerido": "comprador-teste@exemplo.invalid",
+    "conta_existe": false
+   }
+  },
+  {
+   "teste": "senha curta recusada",
+   "passou": true,
+   "evidencia": {
+    "ok": false,
+    "motivo": "senha_curta",
+    "mensagem": "A senha precisa ter pelo menos 8 caracteres."
+   }
+  },
+  {
+   "teste": "pagamento aprovado cria conta e sessao com validade de 30 dias",
+   "passou": true,
+   "evidencia": {
+    "ok": true,
+    "validade": "2026-12-30T19:24:53.487Z",
+    "email_confirmacao": "teste"
+   }
+  },
+  {
+   "teste": "mesmo pagamento nao ativa outra conta",
+   "passou": true,
+   "evidencia": {
+    "ok": false,
+    "motivo": "ja_ativado",
+    "mensagem": "Este pagamento já ativou uma conta. Entre pelo painel com o e-mail e a senha dela."
+   }
+  },
+  {
+   "teste": "painel sem sessao pede login",
+   "passou": true,
+   "evidencia": {
+    "ok": false,
+    "motivo": "sem_sessao",
+    "mensagem": "Entre com seu e-mail e senha."
+   }
+  },
+  {
+   "teste": "assinante ativo ve os editais de todos os ramos",
+   "passou": true,
+   "evidencia": {
+    "ramos": [
+     [
+      "construcao",
+      74
+     ],
+     [
+      "epi",
+      190
+     ],
+     [
+      "escritorio",
+      120
+     ]
+    ]
+   }
+  },
+  {
+   "teste": "login com senha errada recusado",
+   "passou": true,
+   "evidencia": {
+    "ok": false,
+    "motivo": "login_invalido",
+    "mensagem": "E-mail ou senha incorretos."
+   }
+  },
+  {
+   "teste": "login certo (e-mail sem diferenca de maiusculas)",
+   "passou": true,
+   "evidencia": {
+    "ativo": true
+   }
+  },
+  {
+   "teste": "renovacao soma 30 dias a validade",
+   "passou": true,
+   "evidencia": {
+    "antes": "2026-12-30 19:24:53.487000+00:00",
+    "depois": "2027-01-29 19:24:53.487000+00:00"
+   }
+  },
+  {
+   "teste": "chargeback derruba o pagamento na hora (webhook)",
+   "passou": true,
+   "evidencia": {
+    "payment_id": "1796066694775214",
+    "criado": "2026-11-30T19:24:55.026Z",
+    "validade": "2027-01-29T19:24:53.487Z",
+    "estado": "reembolsado",
+    "status_pagamento": "charged_back",
+    "pode_reembolsar": false
+   }
+  },
+  {
+   "teste": "com o 1o pagamento ainda valido, acesso continua",
+   "passou": true,
+   "evidencia": {
+    "st": 200
+   }
+  },
+  {
+   "teste": "reembolso exige sessao",
+   "passou": true,
+   "evidencia": {
+    "ok": false,
+    "motivo": "sem_sessao",
+    "mensagem": "Entre com seu e-mail e senha."
+   }
+  },
+  {
+   "teste": "assinante pede reembolso em ate 7 dias",
+   "passou": true,
+   "evidencia": {
+    "ok": true,
+    "mensagem": "Reembolso solicitado ao Mercado Pago. O acesso deste pagamento terminou agora."
+   }
+  },
+  {
+   "teste": "sem pagamento valido o acesso cai imediatamente (todas as sessoes)",
+   "passou": true,
+   "evidencia": {
+    "ok": false,
+    "motivo": "sem_acesso",
+    "mensagem": "Sua assinatura não está ativa. Assine ou renove para ver os editais."
+   }
+  },
+  {
+   "teste": "robo de reconciliacao corta acesso em disputa sem precisar do webhook",
+   "passou": true,
+   "evidencia": {
+    "reconciliar": {
+     "ok": true,
+     "conferidos": 6,
+     "mudou": 1,
+     "erros": 0
+    },
+    "dados": 402
+   }
+  },
+  {
+   "teste": "reconciliar exige chave de admin",
+   "passou": true,
+   "evidencia": {
+    "ok": false,
+    "motivo": "so_admin",
+    "mensagem": "Modo de teste exige chave."
+   }
+  },
+  {
+   "teste": "sair encerra a sessao",
+   "passou": true,
+   "evidencia": {
+    "ok": false,
+    "motivo": "sem_sessao",
+    "mensagem": "Entre com seu e-mail e senha."
+   }
+  }
+ ]
+}

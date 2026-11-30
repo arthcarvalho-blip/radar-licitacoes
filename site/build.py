@@ -9,7 +9,7 @@ CAT = json.load(open(os.path.join(RAIZ, "gerador", "catalogo.json"), encoding="u
 DOCS = os.path.join(RAIZ, "docs")
 BASE = "https://arthcarvalho-blip.github.io/radar-licitacoes"
 API = "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar"
-PRECO = "R$ 49,00"
+PRECO = "R$ 59/mês"  # assinatura: 30 dias de acesso ao painel, todos os ramos e estados (Arthur, 30/11)
 INDEXNOW = "8d1c2f0a6b7e4c39a5f1e2d3c4b5a697"  # chave pública do IndexNow (Bing/Yandex), não é segredo
 UFN = {"AC": "Acre", "AL": "Alagoas", "AP": "Amapá", "AM": "Amazonas", "BA": "Bahia", "CE": "Ceará", "DF": "Distrito Federal", "ES": "Espírito Santo",
        "GO": "Goiás", "MA": "Maranhão", "MT": "Mato Grosso", "MS": "Mato Grosso do Sul", "MG": "Minas Gerais", "PA": "Pará", "PB": "Paraíba",
@@ -84,8 +84,8 @@ def tabela(linhas, n=10):
             + (f"<p class=mu>+ {resto} editais na planilha completa.</p>" if resto > 0 else ""))
 
 
-def botao(ramo, uf): return f'<a class=cta href="{API}?acao=comprar&ramo={ramo}&uf={uf}" rel=nofollow>Baixar planilha completa — {PRECO}</a>'
-TRUST = "<div class=trust><span>Fonte oficial: PNCP</span><span>Cada edital conferido no registro oficial</span><span>Download na hora</span><span>Reembolso em até 7 dias</span></div>"
+def botao(ramo, uf): return f'<a class=cta href="{BASE}/assinar.html?ramo={ramo}&uf={uf}">Ver todos os editais — {PRECO}</a>'
+TRUST = "<div class=trust><span>Fonte oficial: PNCP</span><span>Cada edital conferido no registro oficial</span><span>Acesso na hora</span><span>Reembolso em até 7 dias</span></div>"
 
 
 def hero(titulo, sub, ramo, uf, linhas):
@@ -98,11 +98,133 @@ def hero(titulo, sub, ramo, uf, linhas):
 
 
 def bloco_compra(ramo, uf, n, valor_total):
-    return f"""<div class=box><h2 style="margin-top:0">Planilha completa: {n} editais</h2>
-<p>{e(CAT[ramo]['nome'])} em {e(UFN[uf])}: órgão, município, modalidade, valor estimado (soma {e(brl(valor_total))}),
-abertura e encerramento das propostas, objeto completo e link oficial de cada edital. Abre no Excel.</p>
-<p><b>{PRECO}</b>, pagamento único no Mercado Pago. Sem cadastro, sem assinatura.</p>{botao(ramo, uf)}
-<p class=mu>Se não houver edital aberto no momento da compra, o sistema não cobra. Reembolso automático em até 7 dias.</p></div>"""
+    return f"""<div class=box><h2 style="margin-top:0">Lista completa: {n} editais de {e(CAT[ramo]['nome'].lower())} em {e(UFN[uf])}</h2>
+<p>No painel do assinante: órgão, município, modalidade, valor estimado (soma {e(brl(valor_total))}),
+abertura e encerramento das propostas, objeto completo e link oficial de cada edital, com filtro por estado e download para Excel.
+A assinatura vale para <b>todos os ramos e estados</b>, atualizados todo dia de manhã.</p>
+<p><b>{PRECO}</b>, pagamento no Mercado Pago (Pix ou cartão). Sem renovação automática.</p>{botao(ramo, uf)}
+<p class=mu>Reembolso em até 7 dias pelo próprio painel.</p></div>"""
+
+
+FORM_CSS = """<style>[hidden]{display:none!important}.f{display:grid;gap:10px;max-width:420px}.f input,.f select,.flt input,.flt select{font:inherit;padding:10px 12px;border:1px solid var(--li);border-radius:10px;background:#fff;width:100%}
+.av{border:1px solid #f1c79b;background:var(--warn2);color:#7a3a06;border-radius:12px;padding:12px 16px;margin:14px 0}
+.pre{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:start}.preco{font-size:2.4rem;font-weight:800;letter-spacing:-.03em}.preco small{font-size:1rem;color:var(--mu);font-weight:600}
+.inc{list-style:none;padding:0;margin:12px 0}.inc li{padding:4px 0}.inc li:before{content:"✓ ";color:var(--ac);font-weight:800}
+.flt{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:8px;margin:14px 0}.sec{background:none;border:1px solid var(--ac);color:var(--ac);box-shadow:none}.sec:hover{background:var(--ac2)}
+details{background:var(--card);border:1px solid var(--li);border-radius:12px;padding:12px 16px;margin:8px 0}summary{font-weight:600;cursor:pointer}
+@media(max-width:720px){.pre,.flt{grid-template-columns:1fr}}</style>"""
+
+
+def paginas_assinatura(dados):
+    """Checkout (assinar.html), ativação após o Mercado Pago (painel/ativar.html) e painel do assinante (painel/index.html)."""
+    todas = sorted((l for v in dados.values() for l in v), key=lambda l: l["fim_propostas"] or "9")
+    amostra = [l for l in todas if l["fim_propostas"][:10] > HOJE_ISO][:3] or todas[:3]
+    n_ufs = len({l["uf"] for l in todas})
+    pagina(f"Assinar o Radar de Licitações — {PRECO}", "Todos os ramos e estados, atualizados todo dia, com filtros e Excel. Pix ou cartão, acesso na hora.", FORM_CSS + f"""
+<div id=falhou class=av hidden>O pagamento não foi concluído. <b>Nada foi cobrado.</b> Você pode tentar de novo abaixo.</div>
+<section class="hero pre"><div><h1>Todas as licitações abertas do seu ramo, num painel só</h1>
+<p class=mu>Todo dia de manhã lemos os editais que estão recebendo propostas no PNCP, conferimos cada um no registro oficial e colocamos no seu painel.</p>
+<div class=stats><div class=stat><b>{len(todas)}</b><span>editais abertos hoje</span></div><div class=stat><b>{sum(1 for l in todas if prazo(l['fim_propostas'], HOJE_ISO))}</b><span>encerram em até 7 dias</span></div>
+<div class=stat><b>{n_ufs}</b><span>estados com editais</span></div></div></div>
+<div class=box style="margin:0;background:#fff"><div class=preco>R$ 59<small>/mês</small></div><ul class=inc>
+<li>{len(CAT)} ramos e 27 estados</li><li>Atualização todo dia de manhã</li><li>Filtro por ramo, estado e palavra</li><li>Download para Excel</li><li>Link oficial de cada edital</li></ul>
+<a class=cta style="display:block;text-align:center" href="{API}?acao=assinar">Assinar agora</a>
+<p class=mu style="font-size:.85rem;margin:10px 0 0">Pix ou cartão no Mercado Pago. Acesso na hora. Sem renovação automática. Reembolso em até 7 dias.</p></div></section>
+<h2>Exemplos do que está no painel hoje</h2>{tabela(amostra, 3)}<p class=mu>+ {max(len(todas) - len(amostra), 0)} editais no painel do assinante.</p>
+<h2>Perguntas frequentes</h2>
+<details><summary>Como recebo o acesso?</summary><p>Depois do pagamento, o Mercado Pago volta para o nosso site. Você cria uma senha e entra no painel na hora.</p></details>
+<details><summary>Renova sozinho?</summary><p>Não. Cada pagamento vale 30 dias. Para continuar, pague de novo pelo painel; os dias somam à validade atual.</p></details>
+<details><summary>E se eu não gostar?</summary><p>Peça o reembolso em até 7 dias pelo próprio painel, com um clique. O acesso termina no momento do reembolso.</p></details>
+<details><summary>Quais formas de pagamento?</summary><p>Pix ou cartão de crédito, pelo Mercado Pago. Não aceitamos boleto.</p></details>
+<details><summary>Já sou assinante</summary><p><a href="{BASE}/painel/">Entre no painel</a> com seu e-mail e senha.</p></details>
+<script>if(new URLSearchParams(location.search).get('falhou'))document.getElementById('falhou').hidden=false</script>""", "assinar.html")
+
+    pagina("Ativar acesso — Radar de Licitações", "Crie sua senha e entre no painel.", FORM_CSS + """<h1>Ativar seu acesso</h1>
+<div id=st class=box>Conferindo o pagamento no Mercado Pago…</div>
+<form id=fm class=f hidden><p id=dica class=mu></p>
+<label>E-mail de acesso<input id=em type=email required autocomplete=email></label>
+<label>Senha (mínimo 8 caracteres)<input id=s1 type=password minlength=8 required autocomplete=new-password></label>
+<label id=l2>Repita a senha<input id=s2 type=password minlength=8 autocomplete=new-password></label>
+<button class=cta>Entrar no painel</button><p id=msg class=mu></p></form>
+<script>
+const API='__API__', q=new URLSearchParams(location.search), pid=q.get('payment_id')||q.get('collection_id')||'', ref=q.get('external_reference')||'';
+const $=i=>document.getElementById(i); let tent=0, existe=false;
+async function status(){
+  if(!pid){$('st').innerHTML='Sem número de pagamento. Se você pagou, use o link "Voltar ao site" do Mercado Pago ou <a href="./">entre no painel</a>.';return}
+  const r=await fetch(API+'?acao=ativar_status&payment_id='+encodeURIComponent(pid)+'&external_reference='+encodeURIComponent(ref)).then(r=>r.json()).catch(()=>({motivo:'rede',mensagem:'Falha de conexão, tentando de novo…'}));
+  if(r.ok&&r.ja_ativado){$('st').innerHTML='Este pagamento já ativou o acesso'+(r.email?' de <b>'+r.email.replace(/</g,'')+'</b>':'')+'. <a href="./">Entre no painel</a> com seu e-mail e senha.';return}
+  if(r.ok){existe=r.conta_existe; $('em').value=r.email_sugerido||''; $('st').textContent='Pagamento aprovado! Agora crie sua senha de acesso.';
+    if(existe){$('st').textContent='Pagamento aprovado! Este e-mail já tem conta: digite a senha dela e os 30 dias serão somados.';$('l2').hidden=true}
+    $('fm').hidden=false; return}
+  $('st').textContent=r.mensagem||'Aguardando…';
+  if(/pending|in_process|nao_encontrado|rede|erro/.test(r.motivo||'')&&tent++<24) setTimeout(status,5000);
+}
+$('fm').onsubmit=async ev=>{ev.preventDefault();
+  if(!existe&&!$('l2').hidden&&$('s1').value!==$('s2').value){$('msg').textContent='As senhas não são iguais.';return}
+  $('msg').textContent='Ativando…';
+  const r=await fetch(API+'?acao=ativar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({payment_id:pid,external_reference:ref,email:$('em').value,senha:$('s1').value})}).then(r=>r.json()).catch(()=>({mensagem:'Falha de conexão. Tente de novo.'}));
+  if(r.ok){try{localStorage.setItem('radar_sessao',r.sessao)}catch(e){} location.href='./';return}
+  $('msg').textContent=r.mensagem||'Não foi possível ativar.'; if(r.motivo==='senha_errada'){existe=true;$('l2').hidden=true}};
+status();
+</script>""".replace("__API__", API), "painel/ativar.html")
+
+    pagina("Painel do assinante — Radar de Licitações", "Entre com seu e-mail e senha para ver todas as licitações abertas.", FORM_CSS + """
+<section id=entrar hidden><h1>Entrar no painel</h1><form id=fl class=f>
+<label>E-mail<input id=le type=email required autocomplete=email></label><label>Senha<input id=ls type=password required autocomplete=current-password></label>
+<button class=cta>Entrar</button><p id=lm class=mu></p></form>
+<p class=mu>Ainda não assina? <a href="__BASE__/assinar.html">Assine por __PRECO__</a>.</p></section>
+<section id=inativo hidden><h1>Assinatura inativa</h1><div class=av id=im>Sua assinatura não está ativa. Assine ou renove para ver os editais.</div>
+<a class=cta href="__BASE__/assinar.html">Assinar por __PRECO__</a></section>
+<section id=painel hidden><h1>Licitações abertas</h1><p class=mu id=info></p>
+<div class=flt><select id=fr><option value="">Todos os ramos</option></select><select id=fu><option value="">Todos os estados</option></select>
+<input id=ft type=search placeholder="Buscar no objeto, órgão ou cidade"><button class="cta sec" id=csv>Baixar Excel</button></div>
+<p id=cont class=mu></p><div class=lista id=lst></div><p id=mais hidden><button class="cta sec" id=bm>Mostrar mais</button></p></section>
+<section id=conta hidden><h2>Minha conta</h2><div class=box style="background:#fff"><p id=cinfo></p><div id=pags></div>
+<p><a class=cta href="__BASE__/assinar.html">Renovar (+30 dias)</a> <button class="cta sec" id=sair>Sair</button></p><p id=cm class=mu></p></div></section>
+<script>
+const API='__API__', $=i=>document.getElementById(i); let ses=''; try{ses=localStorage.getItem('radar_sessao')||''}catch(e){}
+let L=[], vis=50;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const brl=v=>v?v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'não informado';
+const dt=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4)+' '+s.slice(11,16):'—', dia=s=>s?new Date(s).toLocaleDateString('pt-BR'):'—';
+const chama=(acao,corpo)=>fetch(API+'?acao='+acao,{method:corpo?'POST':'GET',headers:{'content-type':'application/json','x-radar-sessao':ses},body:corpo?JSON.stringify(corpo):undefined}).then(async r=>({st:r.status,...await r.json().catch(()=>({}))})).catch(()=>({st:0,mensagem:'Falha de conexão.'}));
+function tela(id){for(const s of['entrar','inativo','painel','conta'])$(s).hidden=!id.includes(s)}
+function selo(f){const d=Math.round((new Date(f.slice(0,10))-new Date(new Date().toISOString().slice(0,10)))/864e5);return d<=0?'encerra hoje':d===1?'encerra amanhã':d<=7?'em '+d+' dias':''}
+function filtrados(){const r=$('fr').value,u=$('fu').value,t=$('ft').value.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,''),ag=new Date().toISOString();
+  return L.filter(l=>(!r||l.ramo===r)&&(!u||l.uf===u)&&(l.fim_propostas||'')>ag.slice(0,16)&&(!t||l._b.includes(t)))}
+function desenha(){const f=filtrados(); $('cont').textContent=f.length+' editais encontrados';
+  $('lst').innerHTML=f.slice(0,vis).map(l=>{const s=selo(l.fim_propostas);return '<div class=ed><div class=pz>'+dt(l.fim_propostas)+(s?'<small>'+s+'</small>':'')+'</div><div><div class=og>'+esc(l.orgao)+'</div><span class=mu>'+esc(l.municipio)+'/'+esc(l.uf)+' · '+esc(l.nome_ramo)+(l.valor_estimado?' · '+brl(l.valor_estimado):'')+'</span></div><a class=lk href="'+esc(l.link)+'" target=_blank rel="noopener nofollow">Ver no PNCP ↗</a><div class=ob>'+esc(l.objeto)+'</div></div>'}).join('');
+  $('mais').hidden=f.length<=vis}
+async function carrega(){
+  if(!ses){tela('entrar');return}
+  const [d,c]=await Promise.all([chama('dados'),chama('conta')]);
+  if(d.st===401||c.st===401){try{localStorage.removeItem('radar_sessao')}catch(e){} ses=''; tela('entrar'); return}
+  if(c.ok){$('cinfo').innerHTML='Conta: <b>'+esc(c.email)+'</b><br>'+(c.ativo?'Acesso válido até <b>'+dia(c.validade)+'</b>.':'Sem assinatura ativa.');
+    $('pags').innerHTML=(c.pagamentos||[]).map(p=>'<p class=mu>Pagamento '+esc(p.payment_id)+' em '+dia(p.criado)+' — '+esc(p.estado)+(p.pode_reembolsar?' <button class="cta sec" data-p="'+esc(p.payment_id)+'">Pedir reembolso</button>':'')+'</p>').join('')}
+  if(d.st===402){$('im').textContent=d.mensagem||$('im').textContent; tela('inativo conta'); return}
+  if(!d.ok){tela('entrar'); $('lm').textContent=d.mensagem||'Erro ao carregar.'; return}
+  L=[]; const rs=new Set(), us=new Set();
+  for(const r of d.ramos){rs.add(r.ramo+'|'+r.nome); for(const l of r.linhas||[]){us.add(l.uf); L.push({...l,ramo:r.ramo,nome_ramo:r.nome,_b:(l.objeto+' '+l.orgao+' '+l.municipio).toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'')})}}
+  L.sort((a,b)=>(a.fim_propostas||'9').localeCompare(b.fim_propostas||'9'));
+  $('fr').innerHTML='<option value="">Todos os ramos</option>'+[...rs].sort().map(x=>{const[k,n]=x.split('|');return '<option value="'+esc(k)+'">'+esc(n)+'</option>'}).join('');
+  $('fu').innerHTML='<option value="">Todos os estados</option>'+[...us].sort().map(u=>'<option>'+esc(u)+'</option>').join('');
+  const g=d.ramos.map(r=>r.gerado).sort().pop(); $('info').textContent='Atualizado em '+dt(g||'')+'. Acesso válido até '+dia(d.validade)+'.';
+  tela('painel conta'); desenha()}
+$('fl').onsubmit=async ev=>{ev.preventDefault(); $('lm').textContent='Entrando…';
+  const r=await chama('login',{email:$('le').value,senha:$('ls').value});
+  if(r.ok){ses=r.sessao; try{localStorage.setItem('radar_sessao',ses)}catch(e){} $('lm').textContent=''; carrega()} else $('lm').textContent=r.mensagem||'Não foi possível entrar.'};
+for(const i of['fr','fu','ft'])$(i).oninput=()=>{vis=50;desenha()};
+$('bm').onclick=()=>{vis+=50;desenha()};
+$('csv').onclick=()=>{const c=['Ramo','UF','Município','Órgão','Modalidade','Valor estimado','Abertura','Encerramento','Objeto','Link PNCP','Sistema de envio'];
+  const lin=filtrados().map(l=>[l.nome_ramo,l.uf,l.municipio,l.orgao,l.modalidade,l.valor_estimado?String(l.valor_estimado).replace('.',','):'',dt(l.abertura_propostas),dt(l.fim_propostas),l.objeto,l.link,l.link_sistema_origem]);
+  const t='\\uFEFF'+[c,...lin].map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\\r\\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'})); a.download='licitacoes-'+new Date().toISOString().slice(0,10)+'.csv'; a.click()};
+$('pags').onclick=async ev=>{const p=ev.target.dataset&&ev.target.dataset.p; if(!p)return;
+  if(!confirm('Pedir reembolso deste pagamento? O acesso dele termina na hora.'))return;
+  const r=await chama('reembolso_assinatura',{payment_id:p}); $('cm').textContent=r.mensagem||''; carrega()};
+$('sair').onclick=async()=>{await chama('sair',{}); try{localStorage.removeItem('radar_sessao')}catch(e){} ses=''; tela('entrar')};
+carrega();
+</script>""".replace("__API__", API).replace("__BASE__", BASE).replace("__PRECO__", PRECO), "painel/index.html")
 
 
 def main():
@@ -135,27 +257,29 @@ def main():
     corpo = f"""<section class=hero><h1>Licitações abertas do seu ramo, conferidas e prontas em planilha</h1>
 <p class=mu>Para fornecedores que vendem para prefeituras, estados e órgãos federais. Todo dia de manhã lemos os editais que estão recebendo
 propostas no PNCP, conferimos cada um no registro oficial e montamos a lista por ramo e estado.</p>
-<div class=stats><div class=stat><b>{sum(len(v) for v in dados.values())}</b><span>editais abertos hoje</span></div><div class=stat><b>{hoje}</b><span>última atualização</span></div><div class=stat><b>{PRECO}</b><span>por planilha</span></div></div>{TRUST}</section>
+<div class=stats><div class=stat><b>{sum(len(v) for v in dados.values())}</b><span>editais abertos hoje</span></div><div class=stat><b>{hoje}</b><span>última atualização</span></div><div class=stat><b>{PRECO}</b><span>todos os ramos e estados</span></div></div>
+<a class=cta href="{BASE}/assinar.html">Assinar por {PRECO}</a> <a href="{BASE}/painel/" style="margin-left:12px">Já sou assinante</a>{TRUST}</section>
 <h2>Escolha o ramo</h2><ul class=grade>{''.join(itens) or '<li>atualizando…</li>'}</ul>
-<div class=box>Os editais que encerram primeiro ficam grátis em cada página. A planilha completa do ramo e estado custa <b>{PRECO}</b>, com download na hora.</div>"""
+<div class=box>Os editais que encerram primeiro ficam grátis em cada página. A lista completa de todos os ramos e estados fica no painel do assinante, por <b>{PRECO}</b>, com acesso na hora.</div>"""
     urls.insert(0, pagina("Radar de Licitações — editais abertos por ramo e estado, atualizados todo dia",
                           "Editais recebendo propostas no PNCP por ramo e estado, conferidos com o registro oficial. Lista grátis e planilha completa.", corpo, "index.html"))
     pagina("Como funciona — Radar de Licitações", "Como o relatório é feito, o que vem na planilha e como receber.", f"""<h1>Como funciona</h1>
-<ol><li>Escolha o ramo e o estado. A página mostra quantos editais estão abertos hoje e os que encerram primeiro.</li>
-<li>Clique em comprar. O pagamento é feito no Mercado Pago (Pix ou cartão). Não pedimos cadastro.</li>
-<li>Ao voltar do pagamento, a página confere o pagamento direto no Mercado Pago e libera o download da planilha (CSV, abre no Excel).</li></ol>
-<h2>O que vem na planilha</h2><p>Número de controle PNCP, órgão, UF, município, modalidade, valor estimado, data de abertura e de encerramento das propostas,
+<ol><li>Veja grátis, em cada página de ramo e estado, quantos editais estão abertos hoje e os que encerram primeiro.</li>
+<li>Assine por {PRECO}. O pagamento é feito no Mercado Pago (Pix ou cartão).</li>
+<li>Ao voltar do pagamento, você cria sua senha e entra no painel na hora. Também enviamos um e-mail de confirmação com o link de acesso.</li>
+<li>No painel: todos os ramos e estados, atualizados todo dia de manhã, com filtros e download para Excel.</li></ol>
+<h2>O que vem em cada edital</h2><p>Número de controle PNCP, órgão, UF, município, modalidade, valor estimado, data de abertura e de encerramento das propostas,
 objeto completo, link oficial no PNCP e link do sistema onde a proposta é enviada.</p>
 <h2>O que não fazemos</h2><p>Não enviamos propostas, não analisamos edital, não garantimos vitória e não buscamos outros sites. Só ramos e estados do catálogo.</p>
 <h2>Como conferimos</h2><p>A busca do PNCP só serve para achar o edital. Cada linha é lida no registro oficial da compra (API de consulta do PNCP).
 Entra só o que tem órgão, UF, objeto, link e prazo de propostas ainda aberto no momento da geração.</p>""", "como-funciona.html")
     pagina("Regras, correção e reembolso — Radar de Licitações", "Escopo, correção e reembolso automáticos.", f"""<h1>Regras</h1>
-<ul><li><b>Preço:</b> {PRECO} por planilha (um ramo e um estado, ou o Brasil todo). Pagamento único, sem assinatura.</li>
-<li><b>Prazo:</b> download imediato após a aprovação do pagamento. Pix costuma aprovar em segundos.</li>
-<li><b>Sem edital, sem cobrança:</b> se o ramo/estado não tiver edital aberto ou o relatório do dia não estiver pronto, o botão de compra recusa antes de cobrar.</li>
-<li><b>Correção:</b> uma por compra. Se um edital da sua planilha já tiver encerrado ou estiver errado, use "pedir correção" na página do pedido: o link passa a baixar a versão mais nova (gerada todo dia às 9h).</li>
-<li><b>Reembolso:</b> automático, a pedido, em até 7 dias da compra, pela página do pedido. Também estornamos sozinhos se a entrega falhar.</li>
-<li><b>Dados:</b> públicos, do PNCP. Guardamos só o número do pagamento e um código irreversível do e-mail do pagador (para evitar fraude).</li></ul>""", "regras.html")
+<ul><li><b>Preço:</b> {PRECO}. Cada pagamento dá 30 dias de acesso ao painel, com todos os ramos e estados. <b>Sem renovação automática:</b> para continuar, pague de novo no painel (os dias somam à validade atual).</li>
+<li><b>Prazo:</b> acesso imediato após a aprovação do pagamento. Pix costuma aprovar em segundos.</li>
+<li><b>Atualização:</b> todo dia de manhã. Entram só editais com prazo de proposta ainda aberto, conferidos no registro oficial.</li>
+<li><b>Reembolso:</b> a pedido, em até 7 dias do pagamento, pelo próprio painel. <b>O acesso termina no momento do reembolso.</b></li>
+<li><b>Contestação no cartão (chargeback) ou disputa:</b> o acesso é suspenso automaticamente enquanto o pagamento não estiver aprovado.</li>
+<li><b>Dados:</b> públicos, do PNCP. Da sua conta guardamos o e-mail de acesso e a senha criptografada (nunca a senha em si), além do número do pagamento.</li></ul>""", "regras.html")
     pagina("Seu pedido — Radar de Licitações", "Download e pedido.", """<h1>Seu pedido</h1><div id=st class=box>Conferindo o pagamento no Mercado Pago…</div>
 <div id=acoes hidden><p><a id=dl class=cta href=#>Baixar planilha</a></p><p class=mu>Guarde esta página: o link vale para baixar de novo.</p>
 <p><button class=cta id=cor>Pedir correção</button> <button class=cta id=ree>Pedir reembolso</button></p><p id=msg></p></div>
@@ -180,12 +304,13 @@ if(tok) mostra(tok); else confere();
 <p>A lista grátis dos editais continua na página do ramo, atualizada todo dia. <a id=volta class=cta href="{BASE}/">Ver os editais</a></p>
 <p class=mu>Veja também <a href="{BASE}/regras.html">regras, correção e reembolso</a>.</p>
 <script>
-const q=new URLSearchParams(location.search), M={{vendas_ainda_fechadas:'O pagamento online ainda está sendo ativado. Volte em breve: a planilha completa estará à venda por {PRECO}.',
+const q=new URLSearchParams(location.search), M={{vendas_ainda_fechadas:'O pagamento online ainda está sendo ativado. Volte em breve: a assinatura do painel estará disponível por {PRECO}.',
  vendas_pausadas:'As vendas estão pausadas por alguns minutos para manutenção. Tente de novo mais tarde.'}};
 const t=M[q.get('motivo')]||q.get('m'); if(t) document.getElementById('m').textContent=t;
 const r=q.get('ramo')||'', u=(q.get('uf')||'').toLowerCase();
 if(/^[a-z]+$/.test(r)) document.getElementById('volta').href='{BASE}/'+r+'/'+(/^[a-z]{{2}}$/.test(u)&&u!=='br'?u+'.html':'');
 </script>""", "indisponivel.html")
+    paginas_assinatura(dados)
     open(os.path.join(DOCS, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
     open(os.path.join(DOCS, "sitemap.xml"), "w", encoding="utf-8").write(
         '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +

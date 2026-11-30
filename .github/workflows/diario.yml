@@ -15,6 +15,9 @@ jobs:
       - name: Gerar relatórios (PNCP, conferidos no registro oficial)
         env: {RADAR_URL: "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar", RADAR_ADMIN: "${{ secrets.RADAR_ADMIN }}"}
         run: python gerador/gerar.py
+      - name: Reconciliar assinaturas (chargeback/reembolso feitos fora do painel cortam o acesso)
+        env: {RADAR_URL: "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar", RADAR_ADMIN: "${{ secrets.RADAR_ADMIN }}"}
+        run: curl -fsS -X POST "$RADAR_URL?acao=reconciliar" -H "x-radar-admin: $RADAR_ADMIN" || echo "reconciliar falhou (não bloqueia o site)"
       - name: Montar site
         run: pip install --quiet --disable-pip-version-check certifi >/dev/null; python site/build.py
       - name: Publicar

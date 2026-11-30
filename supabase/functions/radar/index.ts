@@ -175,7 +175,8 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
     let [conta] = await sql`select * from radar.contas where email=${email}`;
     if (!conta) [conta] = await sql`insert into radar.contas (email) values (${email}) returning *`;
     const ref = `radar|mensal|${preco}|${amb}|${hex(crypto.getRandomValues(new Uint8Array(16)))}`;
-    const [a] = await sql`insert into radar.assinaturas (conta_id, ambiente, ref) values (${conta.id}, ${amb}, ${ref}) returning *`;
+    const nonce = hex(crypto.getRandomValues(new Uint8Array(16))); // fica no navegador que iniciou o checkout; só ele recebe sessão direta na volta
+    const [a] = await sql`insert into radar.assinaturas (conta_id, ambiente, ref, nonce_hash) values (${conta.id}, ${amb}, ${ref}, ${await sha(nonce)}) returning *`;
     const pa = await mp(amb, "POST", "/preapproval", {
       reason: "Licitações no Radar — assinatura mensal (todos os ramos e estados)", external_reference: ref, payer_email: email,
       auto_recurring: { frequency: 1, frequency_type: "months", transaction_amount: preco / 100, currency_id: "BRL" },
@@ -183,7 +184,7 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
     });
     await sql`update radar.assinaturas set preapproval_id=${String(pa.id)}, status=${String(pa.status ?? "pending")}, atualizado=now() where id=${a.id}`;
     await registrar("checkout_assinatura", { preapproval: pa.id }, amb);
-    return nav ? Response.redirect(pa.init_point, 303) : json({ ok: true, link: pa.init_point, preapproval_id: pa.id });
+    return nav ? Response.redirect(pa.init_point, 303) : json({ ok: true, link: pa.init_point, preapproval_id: pa.id, n: nonce });
   }
 
   if (acao === "ativar") { // volta do MP com ?preapproval_id: confere no MP e entrega a 1ª sessão (uma vez só por assinatura)
@@ -198,9 +199,10 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
     if (a.status === "pending") return json({ ok: true, aguardando: true, mensagem: "Aguardando o Mercado Pago confirmar o cartão…" });
     if (a.status !== "authorized") return recusa(`assinatura_${a.status}`, "A assinatura não foi autorizada no Mercado Pago. Nada foi cobrado.", 402);
     const validade = await validadeAtiva(a.conta_id);
-    // Segurança: quem digita o e-mail de outra pessoa no checkout não pode entrar na conta dela. Sessão direta só para conta
-    // que nunca teve login (marcação atômica); conta já usada recebe um link no próprio e-mail.
-    const [nova] = await sql`update radar.contas set ultimo_login=now() where id=${a.conta_id} and ultimo_login is null returning email`;
+    // Segurança: quem digita o e-mail de outra pessoa no checkout não pode entrar na conta dela. Sessão direta só para o navegador
+    // que iniciou o checkout (código n) e só em conta que nunca teve login (marcação atômica); senão, link no próprio e-mail.
+    const doNavegador = !!ja.nonce_hash && ja.nonce_hash === await sha(String(b.n ?? ""));
+    const [nova] = doNavegador ? await sql`update radar.contas set ultimo_login=now() where id=${a.conta_id} and ultimo_login is null returning email` : [];
     if (!nova) {
       const [c] = await sql`select email from radar.contas where id=${a.conta_id}`;
       const l = await linkDeAcesso(a.conta_id);
@@ -237,6 +239,9 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
     if (!/^[0-9a-f]{64}$/.test(k)) return recusa("link_invalido", "Link inválido. Peça outro com seu e-mail.", 401);
     const [l] = await sql`update radar.links_acesso set usado=true where token_hash=${await sha(k)} and not usado and expira > now() returning conta_id`;
     if (!l) return recusa("link_invalido", "Este link expirou ou já foi usado. Peça outro com seu e-mail.", 401);
+    // 1º login provando posse do e-mail: derruba sessões abertas antes (ex.: alguém que assinou usando este e-mail)
+    const [v] = await sql`update radar.contas set email_verificado=true where id=${l.conta_id} and not email_verificado returning id`;
+    if (v) await sql`delete from radar.sessoes where conta_id=${l.conta_id}`;
     return json({ ok: true, sessao: await novaSessao(l.conta_id) });
   }
 

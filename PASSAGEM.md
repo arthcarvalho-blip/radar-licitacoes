@@ -1,4 +1,4 @@
-# PASSAGEM DE CONVERSA — Licitações no Radar — 30/11/2026 noite
+# PASSAGEM DE CONVERSA — Licitações no Radar — 30/11/2026 noite (após segurança v10)
 
 ## Objetivo
 Produto pronto para vender: checkout → assinatura Mercado Pago (preapproval, cartão, R$ 59,90/mês, renovação automática) → dashboard → login por link no e-mail. Agora: fechar uma brecha de segurança, configurar o webhook do MP e aplicar o kit visual v4 em todo o site.

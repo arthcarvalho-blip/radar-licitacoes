@@ -1,5 +1,5 @@
 {
- "quando": "2026-11-30T12:56:02.652472",
+ "quando": "2026-11-30T14:44:52.925590",
  "ramo": "epi",
  "resultados": [
   {
@@ -7,7 +7,7 @@
    "passou": true,
    "evidencia": {
     "editais": 190,
-    "gerado": "2026-11-30T14:48:08.246Z"
+    "gerado": "2026-11-30T15:56:00.018Z"
    }
   },
   {
@@ -60,8 +60,8 @@
    "passou": true,
    "evidencia": {
     "ok": true,
-    "link": "https://simulador.invalid/checkout/pref-teste-d7f44d0a",
-    "preference": "pref-teste-d7f44d0a"
+    "link": "https://simulador.invalid/checkout/pref-teste-9f1fde7c",
+    "preference": "pref-teste-9f1fde7c"
    }
   },
   {
@@ -112,8 +112,8 @@
     "2": {
      "ok": true,
      "estado": "entregue",
-     "link": "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar?acao=baixar&t=73239fcf-c55f-417a-a66a-70ea27a0cbd0",
-     "token": "73239fcf-c55f-417a-a66a-70ea27a0cbd0",
+     "link": "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar?acao=baixar&t=cb172acc-c419-47e0-a3f9-4c3ebcd84407",
+     "token": "cb172acc-c419-47e0-a3f9-4c3ebcd84407",
      "editais": 3
     }
    }
@@ -124,8 +124,8 @@
    "evidencia": {
     "ok": true,
     "estado": "entregue",
-    "link": "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar?acao=baixar&t=33228073-9a98-4e70-942b-6575e956f0eb",
-    "token": "33228073-9a98-4e70-942b-6575e956f0eb",
+    "link": "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar?acao=baixar&t=52b9e60a-7394-44b7-907a-065d0e9d01e6",
+    "token": "52b9e60a-7394-44b7-907a-065d0e9d01e6",
     "editais": 3
    }
   },
@@ -136,8 +136,8 @@
     "ok": true,
     "repetido": true,
     "estado": "entregue",
-    "link": "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar?acao=baixar&t=33228073-9a98-4e70-942b-6575e956f0eb",
-    "token": "33228073-9a98-4e70-942b-6575e956f0eb"
+    "link": "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar?acao=baixar&t=52b9e60a-7394-44b7-907a-065d0e9d01e6",
+    "token": "52b9e60a-7394-44b7-907a-065d0e9d01e6"
    }
   },
   {
@@ -160,14 +160,14 @@
      "valor": true
     },
     {
-     "id": "00820295000142-1-000063/2026",
+     "id": "05489935000105-1-000016/2026",
      "orgao": true,
      "uf": true,
      "fim_propostas": true,
      "valor": true
     },
     {
-     "id": "05489935000105-1-000016/2026",
+     "id": "00820295000142-1-000063/2026",
      "orgao": true,
      "uf": true,
      "fim_propostas": true,
@@ -203,7 +203,7 @@
     {
      "ok": true,
      "mensagem": "Seu link agora baixa a versão mais nova do relatório.",
-     "link": "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar?acao=baixar&t=33228073-9a98-4e70-942b-6575e956f0eb"
+     "link": "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar?acao=baixar&t=52b9e60a-7394-44b7-907a-065d0e9d01e6"
     },
     {
      "ok": false,
@@ -247,12 +247,12 @@
    "evidencia": [
     {
      "ambiente": "teste",
-     "pedidos": 8,
-     "reembolsados": 4,
-     "faturamento": 11600,
-     "taxas": 116,
+     "pedidos": 11,
+     "reembolsados": 6,
+     "faturamento": 14500,
+     "taxas": 145,
      "retido": 0,
-     "liberado_para_saque": 11484
+     "liberado_para_saque": 14355
     }
    ]
   },

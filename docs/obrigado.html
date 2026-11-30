@@ -18,7 +18,7 @@ const st=document.getElementById('st'), ac=document.getElementById('acoes');
 function mostra(t){tok=t; history.replaceState(null,'','?t='+t); try{localStorage.setItem('radar_ultimo',t)}catch(e){}
   document.getElementById('dl').href=API+'?acao=baixar&t='+t; st.textContent='Pagamento confirmado. Sua planilha está pronta.'; ac.hidden=false;}
 async function confere(){const pid=q.get('payment_id')||q.get('collection_id'); if(!pid){st.textContent='Sem número de pagamento. Se você pagou, use o link "Voltar ao site" do Mercado Pago.';return}
-  const r=await fetch(API+'?acao=entrega&payment_id='+encodeURIComponent(pid)).then(r=>r.json()).catch(()=>({mensagem:'Falha de conexão, tentando de novo…'}));
+  const r=await fetch(API+'?acao=entrega&payment_id='+encodeURIComponent(pid)+'&external_reference='+encodeURIComponent(q.get('external_reference')||'')).then(r=>r.json()).catch(()=>({mensagem:'Falha de conexão, tentando de novo…'}));
   if(r.ok) return mostra(r.token); st.textContent=r.mensagem||'Aguardando…';
   if((r.motivo||'').match(/pending|in_process|nao_encontrado|ocupado|erro_interno/) && tent++<24) setTimeout(confere,5000);}
 async function pede(acao){const m=prompt(acao==='reembolso'?'Motivo (opcional):':'O que está errado? (opcional)')||'';

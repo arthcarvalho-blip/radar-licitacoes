@@ -91,6 +91,8 @@ def kit(modelo, caminho, extra="", main=None, indexar=None, **v):
     for k, x in v.items(): s = s.replace("{{" + k + "}}", str(x) if k in HTML_CRU else e(str(x)))
     falta = set(re.findall(r"\{\{[A-Z_]+\}\}", s))
     assert not falta, f"{caminho}: placeholders sem valor {falta}"
+    # o ícone embutido do kit tem aspas cruas dentro do href e o navegador o ignora: usa o arquivo publicado
+    s = re.sub(r'<link rel="icon"[^\n]*>', f'<link rel="icon" type="image/svg+xml" href="{BASE}/favicon.svg">', s)
     s = s.replace("</body>", extra + "</body>")
     p = os.path.join(DOCS, caminho); os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, "w", encoding="utf-8").write(s); return url

@@ -207,7 +207,41 @@ details{background:var(--card);border:1px solid var(--li);border-radius:12px;pad
 .acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 14px}.acoes .cta{padding:10px 16px;font-size:.95rem}
 .kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--li);padding:9px 0}.kv span{color:var(--mu)}.kv b{text-align:right}
 .ed .lk{line-height:1.9}.cab{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
-@media(max-width:720px){.pre,.flt,.duas{grid-template-columns:1fr}.kpi b{font-size:1.45rem}}</style>"""
+@media(max-width:720px){.pre,.flt,.duas{grid-template-columns:1fr}.kpi b{font-size:1.45rem}}
+.ck{position:relative;display:grid;grid-template-columns:1.15fr 1fr;gap:40px;align-items:center;padding:48px;border-radius:28px;overflow:hidden;color:#fff;
+ background:radial-gradient(900px 420px at 0% 0%,rgba(31,94,255,.35),transparent 60%),radial-gradient(700px 400px at 100% 100%,rgba(47,209,154,.18),transparent 60%),#0b1733;
+ box-shadow:0 30px 60px -30px rgba(11,23,51,.55)}
+.ck:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+.ck>*{position:relative}
+.ck-tag{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;color:#cfe0ff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:6px 12px;border-radius:999px}
+.ck-tag i{width:8px;height:8px;border-radius:50%;background:#2fd19a;box-shadow:0 0 0 4px rgba(47,209,154,.2)}
+.ck-h{font:800 clamp(2rem,4vw,3rem)/1.08 Sora,Inter,sans-serif;letter-spacing:-.03em;text-transform:none;color:#fff;margin:18px 0 14px}
+.ck-h em{font-style:normal;background:linear-gradient(90deg,#7fb0ff,#2fd19a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ck-p{color:#b9c6e0;font-size:1.05rem;line-height:1.6;max-width:34rem;margin:0 0 26px}
+.ck-st{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:26px}
+.ck-st div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 16px}
+.ck-st b{display:block;font:800 1.7rem/1.1 Sora,Inter,sans-serif;color:#fff}.ck-st span{font-size:.78rem;color:#9fb0d0}
+.ck-pas{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px 18px}.ck-pas li{display:flex;align-items:center;gap:8px;font-size:.9rem;color:#cfd9ee}
+.ck-pas b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#1f5eff;font-size:.78rem}
+.ck-card{background:#fff;color:#141a26;border-radius:22px;padding:30px;box-shadow:0 24px 50px -20px rgba(0,0,0,.5)}
+.ck-top{display:flex;justify-content:space-between;align-items:center;font:700 .8rem/1 Sora,Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#5d6779}
+.ck-sel{background:#e7f8f1;color:#0a7a55;padding:6px 10px;border-radius:999px;letter-spacing:.02em;text-transform:none;font-size:.78rem}
+.ck-pr{font:800 3.6rem/1 Sora,Inter,sans-serif;letter-spacing:-.04em;color:#0b1733;margin:18px 0 4px;display:flex;align-items:flex-start}
+.ck-pr small{font-size:1.2rem;margin:.5rem .3rem 0 0;color:#5d6779}.ck-pr sup{font-size:1.6rem;margin-top:.35rem}.ck-pr span{font-size:1rem;color:#5d6779;font-weight:600;align-self:flex-end;margin:0 0 .45rem .3rem;letter-spacing:0}
+.ck-dia{color:#5d6779;font-size:.9rem;margin:0 0 18px}
+.ck-inc{list-style:none;padding:16px 0;margin:0 0 18px;border-top:1px solid #e8ecf3;border-bottom:1px solid #e8ecf3;display:grid;gap:10px}
+.ck-inc li{display:flex;gap:10px;font-size:.95rem}.ck-inc li:before{content:"✓";flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e8efff;color:#1f5eff;font-size:.72rem;font-weight:800}
+.ck-f{display:grid;gap:8px}.ck-f label{font-weight:700;font-size:.9rem}.ck-f label span{font-weight:500;color:#5d6779}
+.ck-f input{font:inherit;padding:14px 16px;border:1.5px solid #dbe2ee;border-radius:12px;background:#f8fafd;transition:border-color .15s,box-shadow .15s}
+.ck-f input:focus{outline:0;border-color:#1f5eff;background:#fff;box-shadow:0 0 0 4px rgba(31,94,255,.15)}
+.ck-f button{margin-top:6px;font:700 1.05rem/1 Sora,Inter,sans-serif;color:#fff;border:0;border-radius:12px;padding:17px;cursor:pointer;background:linear-gradient(135deg,#1f5eff,#3d7bff);box-shadow:0 12px 24px -10px rgba(31,94,255,.7);transition:transform .15s,box-shadow .15s}
+.ck-f button:hover{transform:translateY(-1px);box-shadow:0 16px 28px -10px rgba(31,94,255,.8)}.ck-f button:disabled{opacity:.7;cursor:wait;transform:none}
+.ck-f button i{font-style:normal;margin-left:6px}
+.ck-seg{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}.ck-seg li{display:flex;align-items:center;gap:8px;font-size:.85rem;color:#3d4757}
+.ck-seg svg{width:16px;height:16px;flex:none;fill:none;stroke:#0a7a55;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ck-fine{font-size:.78rem;color:#8590a3;margin:14px 0 0;line-height:1.5}
+@media(max-width:860px){.ck{grid-template-columns:1fr;padding:28px 20px;gap:28px;border-radius:22px}.ck-st b{font-size:1.35rem}.ck-card{padding:24px 20px}}
+@media(max-width:420px){.ck-st{grid-template-columns:1fr 1fr}.ck-pr{font-size:3rem}}</style>"""
 
 
 # Checkout: cria a assinatura por fetch para guardar no navegador o código n (só este navegador recebe sessão direta na volta do MP).
@@ -230,16 +264,23 @@ def paginas_assinatura(dados):
     n_ufs = len({l["uf"] for l in todas})
     pagina(f"Assinar — Licitações no Radar — {PRECO}", "Todos os ramos e estados, atualizados todo dia, num painel com filtros e Excel. Renovação automática no cartão, cancele quando quiser.", FORM_CSS + f"""
 <div id=erro class=av hidden>Digite um e-mail válido para continuar. <b>Nada foi cobrado.</b></div>
-<section class="hero pre"><div><h1>Todas as licitações abertas, num painel só</h1>
-<p class=mu>Todo dia de manhã lemos os editais que estão recebendo propostas no PNCP, conferimos cada um no registro oficial e colocamos no seu painel, com filtros e Excel.</p>
-<div class=stats><div class=stat><b>{len(todas)}</b><span>editais abertos hoje</span></div><div class=stat><b>{sum(1 for l in todas if prazo(l['fim_propostas'], HOJE_ISO))}</b><span>encerram em até 7 dias</span></div>
-<div class=stat><b>{n_ufs}</b><span>estados com editais</span></div></div></div>
-<div class=box style="margin:0;background:#fff"><div class=preco>R$ 59,90<small>/mês</small></div><ul class=inc>
-<li>Todos os ramos à venda ({len(dados)} hoje) e 27 estados</li><li>Atualização todo dia de manhã</li><li>Painel com filtros por ramo, estado e palavra</li><li>Download para Excel</li><li>Link oficial de cada edital</li></ul>
-<form id=fa class=f action="{API}" method=get><input type=hidden name=acao value=assinar>
-<label>Seu e-mail (é com ele que você entra)<input name=email type=email required autocomplete=email placeholder="voce@empresa.com.br"></label>
-<button class=cta>Assinar agora</button></form>
-<p class=mu style="font-size:.85rem;margin:10px 0 0">Pagamento no cartão de crédito pelo Mercado Pago. <b>Renova automaticamente todo mês</b>; cancele quando quiser pelo painel, sem multa. Reembolso do último pagamento em até 7 dias.</p></div></section>
+<section class=ck><div class=ck-l>
+<span class=ck-tag><i></i>Atualizado hoje, {HOJE_ISO[8:10]}/{HOJE_ISO[5:7]}, às 9h</span>
+<h1 class=ck-h>Todas as licitações abertas do Brasil, <em>num painel só</em></h1>
+<p class=ck-p>Todo dia de manhã lemos os editais que estão recebendo propostas no PNCP, conferimos cada um no registro oficial e entregamos no seu painel, com filtros e Excel.</p>
+<div class=ck-st><div><b>{format(len(todas), ',').replace(',', '.')}</b><span>editais abertos hoje</span></div><div><b>{sum(1 for l in todas if prazo(l['fim_propostas'], HOJE_ISO))}</b><span>encerram em até 7 dias</span></div><div><b>{n_ufs}</b><span>estados com editais</span></div></div>
+<ol class=ck-pas><li><b>1</b><span>Digite seu e-mail</span></li><li><b>2</b><span>Cadastre o cartão no Mercado Pago</span></li><li><b>3</b><span>Volte direto para o painel</span></li></ol></div>
+<div class=ck-card><div class=ck-top><span>Plano completo</span><span class=ck-sel>Acesso imediato</span></div>
+<div class=ck-pr><small>R$</small>59<sup>,90</sup><span>/mês</span></div><p class=ck-dia>Menos de R$ 2 por dia · cancele quando quiser</p>
+<ul class=ck-inc><li>Todos os ramos ({len(dados)} hoje) e os 27 estados</li><li>Editais novos todo dia de manhã</li><li>Filtros por ramo, estado e palavra</li><li>Download para Excel</li><li>Link oficial de cada edital</li></ul>
+<form id=fa class=ck-f action="{API}" method=get><input type=hidden name=acao value=assinar>
+<label for=em>Seu e-mail <span>(é com ele que você entra)</span></label>
+<input id=em name=email type=email required autocomplete=email placeholder="voce@empresa.com.br">
+<button>Assinar agora <i aria-hidden=true>→</i></button></form>
+<ul class=ck-seg><li><svg viewBox="0 0 24 24" aria-hidden=true><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/></svg>Pagamento seguro pelo Mercado Pago</li>
+<li><svg viewBox="0 0 24 24" aria-hidden=true><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>Reembolso do último pagamento em até 7 dias</li>
+<li><svg viewBox="0 0 24 24" aria-hidden=true><path d="M5 12l5 5L20 7"/></svg>Sem fidelidade e sem multa</li></ul>
+<p class=ck-fine>Cobrança no cartão de crédito, renovada automaticamente todo mês até você cancelar pelo painel.</p></div></section>
 <h2>Exemplos do que está no painel hoje</h2>{tabela(amostra, 3)}<p class=mu>+ {max(len(todas) - len(amostra), 0)} editais no painel do assinante.</p>
 <h2>Perguntas frequentes</h2>
 <details><summary>Como recebo o acesso?</summary><p>Você cadastra o cartão no Mercado Pago e volta para o nosso site já dentro do painel. Também enviamos um link de acesso para o seu e-mail.</p></details>

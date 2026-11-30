@@ -9,7 +9,7 @@ CAT = json.load(open(os.path.join(RAIZ, "gerador", "catalogo.json"), encoding="u
 DOCS = os.path.join(RAIZ, "docs")
 BASE = "https://arthcarvalho-blip.github.io/radar-licitacoes"
 API = "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar"
-PRECO = "R$ 29,00"
+PRECO = "R$ 49,00"
 INDEXNOW = "8d1c2f0a6b7e4c39a5f1e2d3c4b5a697"  # chave pública do IndexNow (Bing/Yandex), não é segredo
 UFN = {"AC": "Acre", "AL": "Alagoas", "AP": "Amapá", "AM": "Amazonas", "BA": "Bahia", "CE": "Ceará", "DF": "Distrito Federal", "ES": "Espírito Santo",
        "GO": "Goiás", "MA": "Maranhão", "MT": "Mato Grosso", "MS": "Mato Grosso do Sul", "MG": "Minas Gerais", "PA": "Pará", "PB": "Paraíba",

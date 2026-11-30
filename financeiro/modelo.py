@@ -3,11 +3,11 @@ Uso: python financeiro/modelo.py
 """
 import math
 
-PRECO = 29.00
+PRECO = 49.00
 H = {  # hipóteses (H) e medidos (M)
     "taxa_pix": 0.0099,          # H: MP, Pix no Checkout (página oficial de taxas deu 403; valor de página do MP via busca, 30/11)
     "taxa_cartao_na_hora": 0.0498,  # H: idem, crédito com liberação na hora
-    "fatia_pix": 0.70,           # H: compradores PJ/MEI pagando R$ 29 preferem Pix
+    "fatia_pix": 0.70,           # H: compradores PJ/MEI pagando R$ 49 preferem Pix
     "reembolso": 0.05,           # H: 5% das vendas pedem reembolso; taxa do MP não volta (pior caso)
     "aquisicao_por_venda": 0.0,  # M: sem anúncio; prévia grátis é gerada pelo robô (custo marginal ~0)
     "amostra_perdida_por_venda": 0.0,  # M: não há amostra sob medida; a prévia pública serve a todos

@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Assinar o Radar de Licitações — R$ 59/mês</title><meta name="description" content="Todos os ramos e estados, atualizados todo dia, com filtros e Excel. Pix ou cartão, acesso na hora."><link rel="canonical" href="https://arthcarvalho-blip.github.io/radar-licitacoes/assinar.html"><meta name="theme-color" content="#0c2b22">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<title>Assinar — Licitações no Radar — R$ 59,90/mês</title><meta name="description" content="Todos os ramos e estados, atualizados todo dia, num painel com filtros e Excel. Renovação automática no cartão, cancele quando quiser."><link rel="canonical" href="https://arthcarvalho-blip.github.io/radar-licitacoes/assinar.html"><meta name="theme-color" content="#0c2b22">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <style>:root{--bg:#f5f7fb;--card:#fff;--tx:#141a26;--mu:#5d6779;--li:#e2e7ef;--ac:#0a6e50;--ac-h:#085a41;--ac2:#e9f6f0;--hd:#0c2b22;--warn:#b4530b;--warn2:#fff2e5}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--ac)}h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.2;margin:0 0 .4em;letter-spacing:-.02em}h2{font-size:1.25rem;margin:1.8em 0 .6em;letter-spacing:-.01em}
@@ -20,29 +20,44 @@ main{max-width:960px;margin:0 auto;padding:28px 16px 64px}.mu{color:var(--mu)}
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;padding:0;list-style:none}.grade li a{display:flex;justify-content:space-between;background:var(--card);border:1px solid var(--li);border-radius:10px;padding:10px 12px;text-decoration:none;color:var(--tx)}.grade li a:hover{border-color:var(--ac)}.grade li a b{color:var(--ac)}
 .borrao{position:relative}.borrao:after{content:"";position:absolute;inset:auto 0 0 0;height:90px;background:linear-gradient(transparent,var(--bg))}
 footer{max-width:960px;margin:0 auto;padding:0 16px 40px;font-size:.85rem;color:var(--mu)}</style></head>
-<body><header><div class=in><a class=logo href="https://arthcarvalho-blip.github.io/radar-licitacoes/"><i>R</i>Radar de Licitações</a><nav><a href="https://arthcarvalho-blip.github.io/radar-licitacoes/como-funciona.html">Como funciona</a><a href="https://arthcarvalho-blip.github.io/radar-licitacoes/regras.html">Regras e reembolso</a></nav></div></header>
+<body><header><div class=in><a class=logo href="https://arthcarvalho-blip.github.io/radar-licitacoes/"><i>R</i>Licitações no Radar</a><nav><a href="https://arthcarvalho-blip.github.io/radar-licitacoes/como-funciona.html">Como funciona</a><a href="https://arthcarvalho-blip.github.io/radar-licitacoes/regras.html">Regras e reembolso</a></nav></div></header>
 <main><style>[hidden]{display:none!important}.f{display:grid;gap:10px;max-width:420px}.f input,.f select,.flt input,.flt select{font:inherit;padding:10px 12px;border:1px solid var(--li);border-radius:10px;background:#fff;width:100%}
+.f label{display:grid;gap:4px;font-weight:600;font-size:.92rem}
 .av{border:1px solid #f1c79b;background:var(--warn2);color:#7a3a06;border-radius:12px;padding:12px 16px;margin:14px 0}
-.pre{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:start}.preco{font-size:2.4rem;font-weight:800;letter-spacing:-.03em}.preco small{font-size:1rem;color:var(--mu);font-weight:600}
+.pre{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:start}.preco{font:800 2.4rem/1.1 Sora,Inter,sans-serif;letter-spacing:-.03em}.preco small{font-size:1rem;color:var(--mu);font-weight:600}
 .inc{list-style:none;padding:0;margin:12px 0}.inc li{padding:4px 0}.inc li:before{content:"✓ ";color:var(--ac);font-weight:800}
-.flt{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:8px;margin:14px 0}.sec{background:none;border:1px solid var(--ac);color:var(--ac);box-shadow:none}.sec:hover{background:var(--ac2)}
+.flt{display:grid;grid-template-columns:1fr 1fr 2fr 1fr;gap:8px;margin:10px 0}.sec{background:#fff;border:1px solid var(--ac);color:var(--ac);box-shadow:none}.sec:hover{background:var(--ac2)}
 details{background:var(--card);border:1px solid var(--li);border-radius:12px;padding:12px 16px;margin:8px 0}summary{font-weight:600;cursor:pointer}
-@media(max-width:720px){.pre,.flt{grid-template-columns:1fr}}</style>
-<div id=falhou class=av hidden>O pagamento não foi concluído. <b>Nada foi cobrado.</b> Você pode tentar de novo abaixo.</div>
-<section class="hero pre"><div><h1>Todas as licitações abertas do seu ramo, num painel só</h1>
-<p class=mu>Todo dia de manhã lemos os editais que estão recebendo propostas no PNCP, conferimos cada um no registro oficial e colocamos no seu painel.</p>
+.tt{font:700 .8rem/1.3 Sora,Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--mu);margin:28px 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--card);border:1px solid var(--li);border-radius:14px;padding:14px 16px}.kpi b{display:block;white-space:nowrap;font:800 1.6rem/1.15 Sora,Inter,sans-serif;letter-spacing:-.02em;color:var(--hd)}.kpi span{font-size:.82rem;color:var(--mu)}
+.kpi.dest{background:var(--hd);border-color:var(--hd)}.kpi.dest b{color:#2fd19a}.kpi.dest span{color:#cfe9df}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pn{background:var(--card);border:1px solid var(--li);border-radius:14px;padding:10px 12px}
+.bar{display:grid;grid-template-columns:minmax(0,9.5rem) 1fr 2.6rem;align-items:center;gap:10px;width:100%;background:none;border:0;padding:6px;font:inherit;font-size:.88rem;color:var(--tx);cursor:pointer;border-radius:8px;text-align:left}
+.bar:hover,.bar.on{background:var(--ac2)}.bar.on span{font-weight:700}.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar i{display:block;height:10px;border-radius:5px;background:var(--ac);min-width:3px}.bar b{text-align:right}
+.urg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.urg a{display:block;background:var(--warn2);border:1px solid #f1c79b;border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--tx);font-size:.88rem}.urg a b{display:block;color:var(--warn)}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 14px}.acoes .cta{padding:10px 16px;font-size:.95rem}
+.kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--li);padding:9px 0}.kv span{color:var(--mu)}.kv b{text-align:right}
+.ed .lk{line-height:1.9}.cab{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+@media(max-width:720px){.pre,.flt,.duas{grid-template-columns:1fr}.kpi b{font-size:1.45rem}}</style>
+<div id=erro class=av hidden>Digite um e-mail válido para continuar. <b>Nada foi cobrado.</b></div>
+<section class="hero pre"><div><h1>Todas as licitações abertas, num painel só</h1>
+<p class=mu>Todo dia de manhã lemos os editais que estão recebendo propostas no PNCP, conferimos cada um no registro oficial e colocamos no seu painel, com filtros e Excel.</p>
 <div class=stats><div class=stat><b>384</b><span>editais abertos hoje</span></div><div class=stat><b>198</b><span>encerram em até 7 dias</span></div>
 <div class=stat><b>25</b><span>estados com editais</span></div></div></div>
-<div class=box style="margin:0;background:#fff"><div class=preco>R$ 59<small>/mês</small></div><ul class=inc>
-<li>8 ramos e 27 estados</li><li>Atualização todo dia de manhã</li><li>Filtro por ramo, estado e palavra</li><li>Download para Excel</li><li>Link oficial de cada edital</li></ul>
-<a class=cta style="display:block;text-align:center" href="https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar?acao=assinar">Assinar agora</a>
-<p class=mu style="font-size:.85rem;margin:10px 0 0">Pix ou cartão no Mercado Pago. Acesso na hora. Sem renovação automática. Reembolso em até 7 dias.</p></div></section>
+<div class=box style="margin:0;background:#fff"><div class=preco>R$ 59,90<small>/mês</small></div><ul class=inc>
+<li>Todos os ramos à venda (3 hoje) e 27 estados</li><li>Atualização todo dia de manhã</li><li>Painel com filtros por ramo, estado e palavra</li><li>Download para Excel</li><li>Link oficial de cada edital</li></ul>
+<form class=f action="https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar" method=get><input type=hidden name=acao value=assinar>
+<label>Seu e-mail (é com ele que você entra)<input name=email type=email required autocomplete=email placeholder="voce@empresa.com.br"></label>
+<button class=cta>Assinar agora</button></form>
+<p class=mu style="font-size:.85rem;margin:10px 0 0">Pagamento no cartão de crédito pelo Mercado Pago. <b>Renova automaticamente todo mês</b>; cancele quando quiser pelo painel, sem multa. Reembolso do último pagamento em até 7 dias.</p></div></section>
 <h2>Exemplos do que está no painel hoje</h2><div class="lista"><div class=ed><div class=pz>01/12/2026 06:30<small>encerra amanhã</small></div><div><div class=og>Municipio de Iguatu</div><span class=mu>Iguatu/CE · R$ 573.115,06</span></div><a class=lk href="https://pncp.gov.br/app/editais/07810468000190/2026/150" rel=nofollow>Ver no PNCP ↗</a><div class=ob>Registro de preços para futura e eventual aquisição de equipamentos de proteção individual (EPIs) para a guarda municipal de responsabilidade da Secretaria da Segurança Pública do Município de Iguatu – CE, conforme condi</div></div><div class=ed><div class=pz>01/12/2026 07:00<small>encerra amanhã</small></div><div><div class=og>Municipio de Senador Firmino</div><span class=mu>Senador Firmino/MG · R$ 3.892.750,91</span></div><a class=lk href="https://pncp.gov.br/app/editais/18128231000140/2026/165" rel=nofollow>Ver no PNCP ↗</a><div class=ob>Futura e eventual aquisição de ferramentas manuais e elétricas, equipamentos de proteção individual (EPIs), materiais de construção civil, insumos diversos e equipamentos operacionais, visando atender as necessidades das</div></div><div class=ed><div class=pz>01/12/2026 07:00<small>encerra amanhã</small></div><div><div class=og>Municipio de Senador Firmino</div><span class=mu>Senador Firmino/MG · R$ 3.892.750,91</span></div><a class=lk href="https://pncp.gov.br/app/editais/18128231000140/2026/163" rel=nofollow>Ver no PNCP ↗</a><div class=ob>Registro de preços para futura e eventual aquisição de ferramentas manuais e elétricas, equipamentos de proteção individual (EPIs), materiais de construção civil, insumos diversos e equipamentos operacionais, visando ate</div></div></div><p class=mu>+ 381 editais no painel do assinante.</p>
 <h2>Perguntas frequentes</h2>
-<details><summary>Como recebo o acesso?</summary><p>Depois do pagamento, o Mercado Pago volta para o nosso site. Você cria uma senha e entra no painel na hora.</p></details>
-<details><summary>Renova sozinho?</summary><p>Não. Cada pagamento vale 30 dias. Para continuar, pague de novo pelo painel; os dias somam à validade atual.</p></details>
-<details><summary>E se eu não gostar?</summary><p>Peça o reembolso em até 7 dias pelo próprio painel, com um clique. O acesso termina no momento do reembolso.</p></details>
-<details><summary>Quais formas de pagamento?</summary><p>Pix ou cartão de crédito, pelo Mercado Pago. Não aceitamos boleto.</p></details>
-<details><summary>Já sou assinante</summary><p><a href="https://arthcarvalho-blip.github.io/radar-licitacoes/painel/">Entre no painel</a> com seu e-mail e senha.</p></details>
-<script>if(new URLSearchParams(location.search).get('falhou'))document.getElementById('falhou').hidden=false</script></main><footer>Dados públicos do PNCP (Portal Nacional de Contratações Públicas), conferidos com o registro oficial de cada compra.
+<details><summary>Como recebo o acesso?</summary><p>Você cadastra o cartão no Mercado Pago e volta para o nosso site já dentro do painel. Também enviamos um link de acesso para o seu e-mail.</p></details>
+<details><summary>Renova sozinho?</summary><p>Sim. A assinatura é cobrada todo mês no mesmo cartão até você cancelar. Para parar, clique em "Cancelar renovação" no painel: nada mais é cobrado e o acesso continua até o fim do mês já pago.</p></details>
+<details><summary>Preciso de senha?</summary><p>Não. Para entrar, digite seu e-mail no painel e clique no link que enviamos. Sem senha para lembrar.</p></details>
+<details><summary>E se eu não gostar?</summary><p>Peça o reembolso do último pagamento em até 7 dias pelo próprio painel, com um clique. O acesso daquele pagamento termina na hora e a renovação é cancelada.</p></details>
+<details><summary>Quais formas de pagamento?</summary><p>Cartão de crédito, pelo Mercado Pago. Pix e boleto não servem para cobrança automática mensal.</p></details>
+<details><summary>Já sou assinante</summary><p><a href="https://arthcarvalho-blip.github.io/radar-licitacoes/painel/">Entre no painel</a> com seu e-mail.</p></details>
+<script>if(new URLSearchParams(location.search).get('erro'))document.getElementById('erro').hidden=false</script></main><footer>Dados públicos do PNCP (Portal Nacional de Contratações Públicas), conferidos com o registro oficial de cada compra.
 Serviço independente, sem vínculo com o governo. Dúvidas: veja <a href="https://arthcarvalho-blip.github.io/radar-licitacoes/regras.html">regras</a>.</footer></body></html>

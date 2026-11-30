@@ -44,13 +44,18 @@ def main():
     caso("assinatura pede R$ 59,90 por mes, recorrente, com o e-mail do cliente",
          pa["auto_recurring"] == {"frequency": 1, "frequency_type": "months", "transaction_amount": 59.9, "currency_id": "BRL"} and pa["payer_email"] == email, pa)
     st, r = req(f"{API}?acao=ativar&teste=1", {"preapproval_id": pre}, A)
-    s0 = r.get("sessao", "")
-    st2, d = req(f"{API}?acao=dados", None, sess(s0))
-    caso("voltar do MP sem cartao cobrado nao libera os editais", st == 200 and st2 == 402 and d["motivo"] == "sem_acesso", {"ativar": r, "dados": d})
-    st, r = req(f"{API}?acao=ativar&teste=1", {"preapproval_id": pre}, A); caso("a volta do MP entrega sessao uma vez so", st == 200 and r.get("ja_ativado") and "sessao" not in r, r)
+    caso("voltar do MP antes do cartao ser confirmado nao entrega sessao (fica aguardando)", st == 200 and r.get("aguardando") and "sessao" not in r, r)
     # 1a cobranca no cartao (cliente cadastrou o cartao) -> aviso do MP
     c1 = mock("/__cobrar", {"preapproval_id": pre})[1]; pid1 = str(c1["payment"]["id"])
     st, w = webhook("subscription_authorized_payment", c1["authorized_payment_id"]); caso("webhook de cobranca mensal aceito", st == 200 and w["ok"], w)
+    st, r = req(f"{API}?acao=ativar&teste=1", {"preapproval_id": pre}, A); s0 = r.get("sessao", "")
+    caso("volta do MP com cartao autorizado entrega sessao a conta nova", st == 200 and bool(s0), {k: v for k, v in r.items() if k != "sessao"})
+    st, r = req(f"{API}?acao=ativar&teste=1", {"preapproval_id": pre}, A); caso("a volta do MP entrega sessao uma vez so", st == 200 and r.get("ja_ativado") and "sessao" not in r, r)
+    # cartao autorizado mas 1a cobranca recusada: entra, mas sem editais
+    e5 = f"teste-{os.urandom(4).hex()}@exemplo.invalid"; _, _, pre5 = assinar(e5)
+    c0 = mock("/__cobrar", {"preapproval_id": pre5, "status": "rejected"})[1]; webhook("subscription_authorized_payment", c0["authorized_payment_id"])
+    st, r = req(f"{API}?acao=ativar&teste=1", {"preapproval_id": pre5}, A); st2, d = req(f"{API}?acao=dados", None, sess(r.get("sessao", "")))
+    caso("voltar do MP sem cobranca aprovada nao libera os editais", st == 200 and r.get("sessao") and st2 == 402 and d["motivo"] == "sem_acesso", {"dados": d})
     st, d = req(f"{API}?acao=dados", None, sess(s0)); caso("cobranca aprovada libera o painel com editais", st == 200 and d["ok"] and len(d["ramos"]) > 0, {"st": st, "ramos": len(d.get("ramos", []))})
     st, c = req(f"{API}?acao=conta", None, sess(s0))
     caso("minha conta mostra renovacao automatica e proxima cobranca", st == 200 and c["renovacao"]["status"] == "authorized" and c["renovacao"]["proximo_pagamento"], c.get("renovacao"))
@@ -81,6 +86,11 @@ def main():
     st, r = req(f"{API}?acao=cancelar", {}, sess(s2)); st2, d = req(f"{API}?acao=dados", None, sess(s2))
     pa2 = mock(f"/preapproval/{pre2}", None)[1]
     caso("cancelar renovacao para as cobrancas e mantem o acesso ate o fim do mes pago", st == 200 and pa2["status"] == "cancelled" and st2 == 200, {"cancelar": r.get("mensagem"), "dados": st2})
+    # seguranca: alguem assina com o e-mail de um cliente que ja entrou -> nao ganha sessao na conta dele
+    _, _, prx = assinar(email2); c6 = mock("/__cobrar", {"preapproval_id": prx, "status": "rejected"})[1]
+    webhook("subscription_authorized_payment", c6["authorized_payment_id"])
+    st, r = req(f"{API}?acao=ativar&teste=1", {"preapproval_id": prx}, A)
+    caso("e-mail de outra pessoa no checkout nao entra na conta dela (manda link ao dono)", st == 200 and r.get("ja_ativado") and "sessao" not in r, r)
     # disputa (in_mediation) derruba pelo robo de reconciliacao, sem webhook
     email3 = f"teste-{os.urandom(4).hex()}@exemplo.invalid"; _, _, pre3 = assinar(email3)
     c4 = mock("/__cobrar", {"preapproval_id": pre3})[1]; pid4 = str(c4["payment"]["id"])

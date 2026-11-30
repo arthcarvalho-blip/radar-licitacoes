@@ -1,5 +1,5 @@
 {
- "quando": "2026-11-30T17:24:44.978351",
+ "quando": "2026-11-30T17:41:25.477075",
  "resultados": [
   {
    "teste": "e-mail invalido recusado antes de cobrar",
@@ -15,19 +15,19 @@
    "passou": true,
    "evidencia": {
     "ok": true,
-    "link": "https://simulador.invalid/subscriptions/checkout?preapproval_id=preb594f285669248d58685",
-    "preapproval_id": "preb594f285669248d58685"
+    "link": "https://simulador.invalid/subscriptions/checkout?preapproval_id=pref1b63435df42476ba6f3",
+    "preapproval_id": "pref1b63435df42476ba6f3"
    }
   },
   {
    "teste": "assinatura pede R$ 59,90 por mes, recorrente, com o e-mail do cliente",
    "passou": true,
    "evidencia": {
-    "id": "preb594f285669248d58685",
+    "id": "pref1b63435df42476ba6f3",
     "status": "pending",
     "back_url": "https://arthcarvalho-blip.github.io/radar-licitacoes/painel/ativar.html",
-    "init_point": "https://simulador.invalid/subscriptions/checkout?preapproval_id=preb594f285669248d58685",
-    "payer_email": "teste-59055bc4@exemplo.invalid",
+    "init_point": "https://simulador.invalid/subscriptions/checkout?preapproval_id=pref1b63435df42476ba6f3",
+    "payer_email": "teste-88f87fa5@exemplo.invalid",
     "auto_recurring": {
      "frequency": 1,
      "currency_id": "BRL",
@@ -35,24 +35,32 @@
      "transaction_amount": 59.9
     },
     "next_payment_date": null,
-    "external_reference": "radar|mensal|5990|teste|3d3caf0ba0684e37293bfb1987e8320e"
+    "external_reference": "radar|mensal|5990|teste|f54b98c21e765676f896dcd84a430c3c"
    }
   },
   {
-   "teste": "voltar do MP sem cartao cobrado nao libera os editais",
+   "teste": "voltar do MP antes do cartao ser confirmado nao entrega sessao (fica aguardando)",
    "passou": true,
    "evidencia": {
-    "ativar": {
-     "ok": true,
-     "sessao": "5bde0d0deb4221dbf31fbfa523a0330455d14a53f8099fd33f2ed40ffdbfaa39",
-     "ativo": false,
-     "status": "pending"
-    },
-    "dados": {
-     "ok": false,
-     "motivo": "sem_acesso",
-     "mensagem": "Aguardando a aprovação da cobrança no cartão. Atualize em instantes."
-    }
+    "ok": true,
+    "aguardando": true,
+    "mensagem": "Aguardando o Mercado Pago confirmar o cartão…"
+   }
+  },
+  {
+   "teste": "webhook de cobranca mensal aceito",
+   "passou": true,
+   "evidencia": {
+    "ok": true
+   }
+  },
+  {
+   "teste": "volta do MP com cartao autorizado entrega sessao a conta nova",
+   "passou": true,
+   "evidencia": {
+    "ok": true,
+    "ativo": true,
+    "status": "authorized"
    }
   },
   {
@@ -61,15 +69,19 @@
    "evidencia": {
     "ok": true,
     "ja_ativado": true,
-    "ativo": false,
-    "mensagem": "Assinatura já ativada. Entre pelo painel com seu e-mail: enviamos um link de acesso."
+    "ativo": true,
+    "mensagem": "Por segurança, enviamos um link de acesso para o e-mail da assinatura. Confira a caixa de entrada e o spam."
    }
   },
   {
-   "teste": "webhook de cobranca mensal aceito",
+   "teste": "voltar do MP sem cobranca aprovada nao libera os editais",
    "passou": true,
    "evidencia": {
-    "ok": true
+    "dados": {
+     "ok": false,
+     "motivo": "sem_acesso",
+     "mensagem": "Aguardando a aprovação da cobrança no cartão. Atualize em instantes."
+    }
    }
   },
   {
@@ -82,10 +94,10 @@
   },
   {
    "teste": "minha conta mostra renovacao automatica e proxima cobranca",
-   "passou": false,
+   "passou": true,
    "evidencia": {
-    "status": "pending",
-    "proximo_pagamento": null
+    "status": "authorized",
+    "proximo_pagamento": "2026-12-30T20:41:03.226Z"
    }
   },
   {
@@ -126,17 +138,17 @@
    "teste": "renovacao do mes seguinte entra sozinha na conta",
    "passou": true,
    "evidencia": [
-    "1796070275324218",
-    "179607027359672"
+    "179607127096679",
+    "1796071263234153"
    ]
   },
   {
    "teste": "chargeback derruba o pagamento na hora (webhook)",
    "passou": true,
    "evidencia": {
-    "payment_id": "1796070275324218",
-    "criado": "2026-11-30T20:24:36.075Z",
-    "validade": "2027-01-02T20:24:35.324Z",
+    "payment_id": "179607127096679",
+    "criado": "2026-11-30T20:41:11.339Z",
+    "validade": "2027-01-02T20:41:10.966Z",
     "estado": "reembolsado",
     "status_pagamento": "charged_back",
     "valor_centavos": 5990,
@@ -192,15 +204,25 @@
    }
   },
   {
+   "teste": "e-mail de outra pessoa no checkout nao entra na conta dela (manda link ao dono)",
+   "passou": true,
+   "evidencia": {
+    "ok": true,
+    "ja_ativado": true,
+    "ativo": true,
+    "mensagem": "Por segurança, enviamos um link de acesso para o e-mail da assinatura. Confira a caixa de entrada e o spam."
+   }
+  },
+  {
    "teste": "robo de reconciliacao acha cobranca cujo aviso se perdeu",
    "passou": true,
    "evidencia": {
     "reconciliar": {
      "ok": true,
-     "assinaturas": 3,
-     "conferidos": 8,
-     "mudou": 1,
-     "erros": 0
+     "assinaturas": 9,
+     "conferidos": 12,
+     "mudou": 2,
+     "erros": 2
     },
     "dados": 200
    }
@@ -211,10 +233,10 @@
    "evidencia": {
     "reconciliar": {
      "ok": true,
-     "assinaturas": 3,
-     "conferidos": 8,
+     "assinaturas": 9,
+     "conferidos": 12,
      "mudou": 0,
-     "erros": 0
+     "erros": 2
     },
     "dados": 402
    }

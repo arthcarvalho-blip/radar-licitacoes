@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Painel do assinante — Radar de Licitações</title><meta name="description" content="Entre com seu e-mail e senha para ver todas as licitações abertas."><link rel="canonical" href="https://arthcarvalho-blip.github.io/radar-licitacoes/painel/"><meta name="theme-color" content="#0c2b22">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<title>Painel do assinante — Licitações no Radar</title><meta name="description" content="Entre com seu e-mail para ver todas as licitações abertas."><link rel="canonical" href="https://arthcarvalho-blip.github.io/radar-licitacoes/painel/"><meta name="theme-color" content="#0c2b22">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <style>:root{--bg:#f5f7fb;--card:#fff;--tx:#141a26;--mu:#5d6779;--li:#e2e7ef;--ac:#0a6e50;--ac-h:#085a41;--ac2:#e9f6f0;--hd:#0c2b22;--warn:#b4530b;--warn2:#fff2e5}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--ac)}h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.2;margin:0 0 .4em;letter-spacing:-.02em}h2{font-size:1.25rem;margin:1.8em 0 .6em;letter-spacing:-.01em}
@@ -20,68 +20,138 @@ main{max-width:960px;margin:0 auto;padding:28px 16px 64px}.mu{color:var(--mu)}
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;padding:0;list-style:none}.grade li a{display:flex;justify-content:space-between;background:var(--card);border:1px solid var(--li);border-radius:10px;padding:10px 12px;text-decoration:none;color:var(--tx)}.grade li a:hover{border-color:var(--ac)}.grade li a b{color:var(--ac)}
 .borrao{position:relative}.borrao:after{content:"";position:absolute;inset:auto 0 0 0;height:90px;background:linear-gradient(transparent,var(--bg))}
 footer{max-width:960px;margin:0 auto;padding:0 16px 40px;font-size:.85rem;color:var(--mu)}</style></head>
-<body><header><div class=in><a class=logo href="https://arthcarvalho-blip.github.io/radar-licitacoes/"><i>R</i>Radar de Licitações</a><nav><a href="https://arthcarvalho-blip.github.io/radar-licitacoes/como-funciona.html">Como funciona</a><a href="https://arthcarvalho-blip.github.io/radar-licitacoes/regras.html">Regras e reembolso</a></nav></div></header>
+<body><header><div class=in><a class=logo href="https://arthcarvalho-blip.github.io/radar-licitacoes/"><i>R</i>Licitações no Radar</a><nav><a href="https://arthcarvalho-blip.github.io/radar-licitacoes/como-funciona.html">Como funciona</a><a href="https://arthcarvalho-blip.github.io/radar-licitacoes/regras.html">Regras e reembolso</a></nav></div></header>
 <main><style>[hidden]{display:none!important}.f{display:grid;gap:10px;max-width:420px}.f input,.f select,.flt input,.flt select{font:inherit;padding:10px 12px;border:1px solid var(--li);border-radius:10px;background:#fff;width:100%}
+.f label{display:grid;gap:4px;font-weight:600;font-size:.92rem}
 .av{border:1px solid #f1c79b;background:var(--warn2);color:#7a3a06;border-radius:12px;padding:12px 16px;margin:14px 0}
-.pre{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:start}.preco{font-size:2.4rem;font-weight:800;letter-spacing:-.03em}.preco small{font-size:1rem;color:var(--mu);font-weight:600}
+.pre{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:start}.preco{font:800 2.4rem/1.1 Sora,Inter,sans-serif;letter-spacing:-.03em}.preco small{font-size:1rem;color:var(--mu);font-weight:600}
 .inc{list-style:none;padding:0;margin:12px 0}.inc li{padding:4px 0}.inc li:before{content:"✓ ";color:var(--ac);font-weight:800}
-.flt{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:8px;margin:14px 0}.sec{background:none;border:1px solid var(--ac);color:var(--ac);box-shadow:none}.sec:hover{background:var(--ac2)}
+.flt{display:grid;grid-template-columns:1fr 1fr 2fr 1fr;gap:8px;margin:10px 0}.sec{background:#fff;border:1px solid var(--ac);color:var(--ac);box-shadow:none}.sec:hover{background:var(--ac2)}
 details{background:var(--card);border:1px solid var(--li);border-radius:12px;padding:12px 16px;margin:8px 0}summary{font-weight:600;cursor:pointer}
-@media(max-width:720px){.pre,.flt{grid-template-columns:1fr}}</style>
-<section id=entrar hidden><h1>Entrar no painel</h1><form id=fl class=f>
-<label>E-mail<input id=le type=email required autocomplete=email></label><label>Senha<input id=ls type=password required autocomplete=current-password></label>
-<button class=cta>Entrar</button><p id=lm class=mu></p></form>
-<p class=mu>Ainda não assina? <a href="https://arthcarvalho-blip.github.io/radar-licitacoes/assinar.html">Assine por R$ 59/mês</a>.</p></section>
-<section id=inativo hidden><h1>Assinatura inativa</h1><div class=av id=im>Sua assinatura não está ativa. Assine ou renove para ver os editais.</div>
-<a class=cta href="https://arthcarvalho-blip.github.io/radar-licitacoes/assinar.html">Assinar por R$ 59/mês</a></section>
-<section id=painel hidden><h1>Licitações abertas</h1><p class=mu id=info></p>
-<div class=flt><select id=fr><option value="">Todos os ramos</option></select><select id=fu><option value="">Todos os estados</option></select>
-<input id=ft type=search placeholder="Buscar no objeto, órgão ou cidade"><button class="cta sec" id=csv>Baixar Excel</button></div>
-<p id=cont class=mu></p><div class=lista id=lst></div><p id=mais hidden><button class="cta sec" id=bm>Mostrar mais</button></p></section>
-<section id=conta hidden><h2>Minha conta</h2><div class=box style="background:#fff"><p id=cinfo></p><div id=pags></div>
-<p><a class=cta href="https://arthcarvalho-blip.github.io/radar-licitacoes/assinar.html">Renovar (+30 dias)</a> <button class="cta sec" id=sair>Sair</button></p><p id=cm class=mu></p></div></section>
+.tt{font:700 .8rem/1.3 Sora,Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--mu);margin:28px 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--card);border:1px solid var(--li);border-radius:14px;padding:14px 16px}.kpi b{display:block;white-space:nowrap;font:800 1.6rem/1.15 Sora,Inter,sans-serif;letter-spacing:-.02em;color:var(--hd)}.kpi span{font-size:.82rem;color:var(--mu)}
+.kpi.dest{background:var(--hd);border-color:var(--hd)}.kpi.dest b{color:#2fd19a}.kpi.dest span{color:#cfe9df}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pn{background:var(--card);border:1px solid var(--li);border-radius:14px;padding:10px 12px}
+.bar{display:grid;grid-template-columns:minmax(0,9.5rem) 1fr 2.6rem;align-items:center;gap:10px;width:100%;background:none;border:0;padding:6px;font:inherit;font-size:.88rem;color:var(--tx);cursor:pointer;border-radius:8px;text-align:left}
+.bar:hover,.bar.on{background:var(--ac2)}.bar.on span{font-weight:700}.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar i{display:block;height:10px;border-radius:5px;background:var(--ac);min-width:3px}.bar b{text-align:right}
+.urg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.urg a{display:block;background:var(--warn2);border:1px solid #f1c79b;border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--tx);font-size:.88rem}.urg a b{display:block;color:var(--warn)}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 14px}.acoes .cta{padding:10px 16px;font-size:.95rem}
+.kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--li);padding:9px 0}.kv span{color:var(--mu)}.kv b{text-align:right}
+.ed .lk{line-height:1.9}.cab{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+@media(max-width:720px){.pre,.flt,.duas{grid-template-columns:1fr}.kpi b{font-size:1.45rem}}</style>
+<section id=entrar hidden><h1>Entrar no painel</h1><p class=mu>Sem senha: digite o e-mail da assinatura e enviamos um link de acesso.</p>
+<form id=fl class=f><label>E-mail<input id=le type=email required autocomplete=email></label><button class=cta>Receber link de acesso</button><p id=lm class=mu></p></form>
+<p class=mu>Ainda não assina? <a href="https://arthcarvalho-blip.github.io/radar-licitacoes/assinar.html">Assine por R$ 59,90/mês</a>.</p></section>
+<section id=espera hidden><h1>Quase lá</h1><div class=box id=emsg>Aguardando o Mercado Pago aprovar a primeira cobrança no cartão. Esta página atualiza sozinha.</div></section>
+<section id=inativo hidden><h1>Assinatura inativa</h1><div class=av id=im>Sua assinatura não está ativa. Assine para ver os editais.</div>
+<a class=cta href="https://arthcarvalho-blip.github.io/radar-licitacoes/assinar.html">Assinar por R$ 59,90/mês</a></section>
+<section id=painel hidden><div class=cab><div><h1 style="margin:0">Licitações abertas hoje</h1><p class=mu id=info style="margin:0"></p></div>
+<div class=acoes style="margin:0"><button class=cta id=xls>Baixar Excel (.xlsx)</button></div></div>
+<div class=kpis><div class="kpi dest"><b id=k1>0</b><span>editais abertos</span></div><div class=kpi><b id=k2>—</b><span>em valor estimado</span></div>
+<div class=kpi><b id=k3>0</b><span>encerram em até 7 dias</span></div><div class=kpi><b id=k4>0</b><span>estados</span></div><div class=kpi><b id=k5>0</b><span>órgãos compradores</span></div></div>
+<div class=duas><div><div class=tt>Por ramo</div><div class=pn id=br></div></div><div><div class=tt>Estados com mais editais</div><div class=pn id=bu></div></div></div>
+<div class=tt>Encerram primeiro</div><div class=urg id=urg></div>
+<div class=tt>Todos os editais</div>
+<div class=flt><select id=fr aria-label="Ramo"></select><select id=fu aria-label="Estado"></select>
+<input id=ft type=search placeholder="Buscar no objeto, órgão ou cidade" aria-label="Buscar"><select id=fo aria-label="Ordenar"><option value=prazo>Encerra primeiro</option><option value=valor>Maior valor</option><option value=orgao>Órgão (A–Z)</option></select></div>
+<div class=acoes><span id=cont class=mu></span><button class="cta sec" id=limpa hidden>Limpar filtros</button></div>
+<div class=lista id=lst></div><p id=mais hidden><button class="cta sec" id=bm>Mostrar mais</button></p></section>
+<section id=conta hidden><div class=tt>Minha assinatura</div><div class=box style="background:#fff;margin-top:0"><div id=cinfo></div><div id=pags></div>
+<p class=acoes style="margin-top:14px"><button class="cta sec" id=canc hidden>Cancelar renovação</button> <button class="cta sec" id=sair>Sair</button></p><p id=cm class=mu></p></div></section>
 <script>
 const API='https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar', $=i=>document.getElementById(i); let ses=''; try{ses=localStorage.getItem('radar_sessao')||''}catch(e){}
-let L=[], vis=50;
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const brl=v=>v?v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'não informado';
-const dt=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4)+' '+s.slice(11,16):'—', dia=s=>s?new Date(s).toLocaleDateString('pt-BR'):'—';
+let L=[], vis=40, espera=0; const F={r:'',u:'',t:'',o:'prazo'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url=s=>/^https?:\/\//i.test(s||'')?esc(s):'#';
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const brl=v=>v?Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'não informado';
+const curto=v=>{const f=(x,u)=>'R$ '+x.toLocaleString('pt-BR',{maximumFractionDigits:1})+' '+u; return v>=1e9?f(v/1e9,'bi'):v>=1e6?f(v/1e6,'mi'):v>=1e3?f(v/1e3,'mil'):brl(v)};
+const dt=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4)+' '+s.slice(11,16):'—', dia=s=>s?new Date(s).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'}):'—';
+const agoraBR=()=>new Date(Date.now()-3*36e5).toISOString(), dias=f=>Math.round((new Date((f||'9999').slice(0,10))-new Date(agoraBR().slice(0,10)))/864e5);
+const PEQ=new Set(['DE','DA','DO','DAS','DOS','E','EM']);
+const nome=s=>!s||s!==s.toUpperCase()?s||'':s.split(' ').map((w,i)=>PEQ.has(w)&&i?w.toLowerCase():w.length<=3&&!PEQ.has(w)?w:w.charAt(0)+w.slice(1).toLowerCase()).join(' ');
 const chama=(acao,corpo)=>fetch(API+'?acao='+acao,{method:corpo?'POST':'GET',headers:{'content-type':'application/json','x-radar-sessao':ses},body:corpo?JSON.stringify(corpo):undefined}).then(async r=>({st:r.status,...await r.json().catch(()=>({}))})).catch(()=>({st:0,mensagem:'Falha de conexão.'}));
-function tela(id){for(const s of['entrar','inativo','painel','conta'])$(s).hidden=!id.includes(s)}
-function selo(f){const d=Math.round((new Date(f.slice(0,10))-new Date(new Date().toISOString().slice(0,10)))/864e5);return d<=0?'encerra hoje':d===1?'encerra amanhã':d<=7?'em '+d+' dias':''}
-function filtrados(){const r=$('fr').value,u=$('fu').value,t=$('ft').value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),ag=new Date().toISOString();
-  return L.filter(l=>(!r||l.ramo===r)&&(!u||l.uf===u)&&(l.fim_propostas||'')>ag.slice(0,16)&&(!t||l._b.includes(t)))}
-function desenha(){const f=filtrados(); $('cont').textContent=f.length+' editais encontrados';
-  $('lst').innerHTML=f.slice(0,vis).map(l=>{const s=selo(l.fim_propostas);return '<div class=ed><div class=pz>'+dt(l.fim_propostas)+(s?'<small>'+s+'</small>':'')+'</div><div><div class=og>'+esc(l.orgao)+'</div><span class=mu>'+esc(l.municipio)+'/'+esc(l.uf)+' · '+esc(l.nome_ramo)+(l.valor_estimado?' · '+brl(l.valor_estimado):'')+'</span></div><a class=lk href="'+esc(l.link)+'" target=_blank rel="noopener nofollow">Ver no PNCP ↗</a><div class=ob>'+esc(l.objeto)+'</div></div>'}).join('');
-  $('mais').hidden=f.length<=vis}
+function tela(...ids){for(const s of['entrar','espera','inativo','painel','conta'])$(s).hidden=!ids.includes(s)}
+function guarda(){try{ses?localStorage.setItem('radar_sessao',ses):localStorage.removeItem('radar_sessao')}catch(e){}}
+function selo(f){const d=dias(f);return d<=0?'encerra hoje':d===1?'encerra amanhã':d<=7?'em '+d+' dias':''}
+function filtrados(sem){const t=norm(F.t), ag=agoraBR().slice(0,16);
+  const f=L.filter(l=>(sem==='r'||!F.r||l.ramo===F.r)&&(sem==='u'||!F.u||l.uf===F.u)&&(l.fim_propostas||'')>ag&&(!t||l._b.includes(t)));
+  if(F.o==='valor')f.sort((a,b)=>(b.valor_estimado||0)-(a.valor_estimado||0)); else if(F.o==='orgao')f.sort((a,b)=>a._o.localeCompare(b._o,'pt-BR'));
+  return f}
+const somaValor=f=>f.reduce((s,l)=>s+(l.valor_estimado>0&&l.valor_estimado<=1e9?l.valor_estimado:0),0); // ignora erros do PNCP acima de R$ 1 bi
+function conta(f,k){const m=new Map(); for(const l of f)m.set(l[k],(m.get(l[k])||0)+1); return [...m].sort((a,b)=>b[1]-a[1])}
+function barras(id,campo,pares){const max=Math.max(1,...pares.map(p=>p[2]));
+  $(id).innerHTML=pares.map(([k,n,q])=>'<button class="bar'+(F[campo]===k?' on':'')+'" data-c="'+campo+'" data-k="'+esc(k)+'" title="Filtrar por '+esc(n)+'"><span>'+esc(n)+'</span><i style="width:'+(q/max*100).toFixed(1)+'%"></i><b>'+q+'</b></button>').join('')||'<p class=mu>Nada com estes filtros.</p>'}
+const card=l=>{const s=selo(l.fim_propostas);return '<div class=ed><div class=pz>'+dt(l.fim_propostas)+(s?'<small>'+s+'</small>':'')+'</div><div><div class=og>'+esc(l._o)+'</div><span class=mu>'+esc(l.municipio)+'/'+esc(l.uf)+' · '+esc(l.nome_ramo)+(l.valor_estimado?' · '+brl(l.valor_estimado):'')+(l.modalidade?' · '+esc(l.modalidade):'')+'</span></div><div class=lk><a href="'+url(l.link)+'" target=_blank rel="noopener nofollow">Ver no PNCP ↗</a>'+(l.link_sistema_origem?'<br><a href="'+url(l.link_sistema_origem)+'" target=_blank rel="noopener nofollow">Enviar proposta ↗</a>':'')+'</div><div class=ob>'+esc(l.objeto)+'</div></div>'};
+function desenha(){const f=filtrados();
+  $('k1').textContent=f.length.toLocaleString('pt-BR'); $('k2').textContent=curto(somaValor(f)); $('k3').textContent=f.filter(l=>dias(l.fim_propostas)<=7).length;
+  $('k4').textContent=new Set(f.map(l=>l.uf)).size; $('k5').textContent=new Set(f.map(l=>l._o)).size.toLocaleString('pt-BR');
+  const nr=Object.fromEntries(L.map(l=>[l.ramo,l.nome_ramo]));
+  barras('br','r',conta(filtrados('r'),'ramo').map(([k,q])=>[k,nr[k],q])); barras('bu','u',conta(filtrados('u'),'uf').slice(0,10).map(([k,q])=>[k,k,q]));
+  const u=[...f].sort((a,b)=>(a.fim_propostas||'9').localeCompare(b.fim_propostas||'9')).slice(0,4);
+  $('urg').innerHTML=u.map(l=>'<a href="'+url(l.link)+'" target=_blank rel="noopener nofollow"><b>'+(selo(l.fim_propostas)||dt(l.fim_propostas))+'</b>'+esc(l._o)+' — '+esc(l.municipio)+'/'+esc(l.uf)+'<br><span class=mu>'+esc(l.objeto.slice(0,110))+'</span></a>').join('')||'<p class=mu>Nada com estes filtros.</p>';
+  $('cont').textContent=f.length+' editais encontrados'; $('limpa').hidden=!(F.r||F.u||F.t);
+  $('lst').innerHTML=f.slice(0,vis).map(card).join(''); $('mais').hidden=f.length<=vis;
+  $('fr').value=F.r; $('fu').value=F.u}
+function mostraConta(c){const r=c.renovacao, ok=r&&['authorized','pending','paused'].includes(r.status);
+  const st=!r?'Sem renovação ativa':{authorized:'Automática, todo mês no cartão',pending:'Aguardando confirmação do cartão',paused:'Pausada'}[r.status]||r.status;
+  $('cinfo').innerHTML='<div class=kv><span>E-mail</span><b>'+esc(c.email)+'</b></div><div class=kv><span>Acesso</span><b>'+(c.ativo?'Liberado até '+dia(c.validade):'Sem acesso no momento')+'</b></div><div class=kv><span>Renovação</span><b>'+esc(st)+'</b></div>'
+    +(r&&r.status==='authorized'&&r.proximo_pagamento?'<div class=kv><span>Próxima cobrança</span><b>'+dia(r.proximo_pagamento)+' · '+brl(c.preco_centavos/100)+'</b></div>':'');
+  const rot=p=>p.estado==='reembolsado'?'reembolsado':{approved:'aprovado',rejected:'recusado',in_mediation:'em disputa',pending:'em análise'}[p.status_pagamento]||p.status_pagamento;
+  $('pags').innerHTML=(c.pagamentos||[]).length?'<p class=mu style="margin:14px 0 4px">Pagamentos</p>'+(c.pagamentos.map(p=>'<div class=kv><span>'+dia(p.criado)+' · '+brl(p.valor_centavos/100)+'</span><b>'+esc(rot(p))+(p.pode_reembolsar?' <button class="cta sec" style="padding:4px 10px;font-size:.82rem" data-p="'+esc(p.payment_id)+'">Pedir reembolso</button>':'')+'</b></div>').join('')):'';
+  $('canc').hidden=!ok}
 async function carrega(){
   if(!ses){tela('entrar');return}
   const [d,c]=await Promise.all([chama('dados'),chama('conta')]);
-  if(d.st===401||c.st===401){try{localStorage.removeItem('radar_sessao')}catch(e){} ses=''; tela('entrar'); return}
-  if(c.ok){$('cinfo').innerHTML='Conta: <b>'+esc(c.email)+'</b><br>'+(c.ativo?'Acesso válido até <b>'+dia(c.validade)+'</b>.':'Sem assinatura ativa.');
-    $('pags').innerHTML=(c.pagamentos||[]).map(p=>'<p class=mu>Pagamento '+esc(p.payment_id)+' em '+dia(p.criado)+' — '+esc(p.estado)+(p.pode_reembolsar?' <button class="cta sec" data-p="'+esc(p.payment_id)+'">Pedir reembolso</button>':'')+'</p>').join('')}
-  if(d.st===402){$('im').textContent=d.mensagem||$('im').textContent; tela('inativo conta'); return}
-  if(!d.ok){tela('entrar'); $('lm').textContent=d.mensagem||'Erro ao carregar.'; return}
-  L=[]; const rs=new Set(), us=new Set();
-  for(const r of d.ramos){rs.add(r.ramo+'|'+r.nome); for(const l of r.linhas||[]){us.add(l.uf); L.push({...l,ramo:r.ramo,nome_ramo:r.nome,_b:(l.objeto+' '+l.orgao+' '+l.municipio).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')})}}
+  if(d.st===401||c.st===401){ses='';guarda();tela('entrar');return}
+  if(c.ok)mostraConta(c);
+  if(d.st===402){const r=c.renovacao;
+    if(r&&['authorized','pending'].includes(r.status)&&espera++<60){tela('espera','conta');setTimeout(carrega,10000);return}
+    $('im').textContent=d.mensagem||$('im').textContent; tela('inativo','conta'); return}
+  if(!d.ok){tela('entrar'); $('lm').textContent=d.mensagem||'Erro ao carregar. Tente de novo.'; return}
+  L=[]; for(const r of d.ramos)for(const l of r.linhas||[]){const o=nome(l.orgao); L.push({...l,ramo:r.ramo,nome_ramo:r.nome,_o:o,_b:norm(l.objeto+' '+o+' '+l.municipio)})}
   L.sort((a,b)=>(a.fim_propostas||'9').localeCompare(b.fim_propostas||'9'));
-  $('fr').innerHTML='<option value="">Todos os ramos</option>'+[...rs].sort().map(x=>{const[k,n]=x.split('|');return '<option value="'+esc(k)+'">'+esc(n)+'</option>'}).join('');
-  $('fu').innerHTML='<option value="">Todos os estados</option>'+[...us].sort().map(u=>'<option>'+esc(u)+'</option>').join('');
-  const g=d.ramos.map(r=>r.gerado).sort().pop(); $('info').textContent='Atualizado em '+dt(g||'')+'. Acesso válido até '+dia(d.validade)+'.';
-  tela('painel conta'); desenha()}
-$('fl').onsubmit=async ev=>{ev.preventDefault(); $('lm').textContent='Entrando…';
-  const r=await chama('login',{email:$('le').value,senha:$('ls').value});
-  if(r.ok){ses=r.sessao; try{localStorage.setItem('radar_sessao',ses)}catch(e){} $('lm').textContent=''; carrega()} else $('lm').textContent=r.mensagem||'Não foi possível entrar.'};
-for(const i of['fr','fu','ft'])$(i).oninput=()=>{vis=50;desenha()};
-$('bm').onclick=()=>{vis+=50;desenha()};
-$('csv').onclick=()=>{const c=['Ramo','UF','Município','Órgão','Modalidade','Valor estimado','Abertura','Encerramento','Objeto','Link PNCP','Sistema de envio'];
-  const lin=filtrados().map(l=>[l.nome_ramo,l.uf,l.municipio,l.orgao,l.modalidade,l.valor_estimado?String(l.valor_estimado).replace('.',','):'',dt(l.abertura_propostas),dt(l.fim_propostas),l.objeto,l.link,l.link_sistema_origem]);
-  const t='\uFEFF'+[c,...lin].map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
-  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'})); a.download='licitacoes-'+new Date().toISOString().slice(0,10)+'.csv'; a.click()};
+  const rs=[...new Map(L.map(l=>[l.ramo,l.nome_ramo]))].sort((a,b)=>a[1].localeCompare(b[1],'pt-BR')), us=[...new Set(L.map(l=>l.uf))].sort();
+  $('fr').innerHTML='<option value="">Todos os ramos</option>'+rs.map(([k,n])=>'<option value="'+esc(k)+'">'+esc(n)+'</option>').join('');
+  $('fu').innerHTML='<option value="">Todos os estados</option>'+us.map(u=>'<option>'+esc(u)+'</option>').join('');
+  const g=d.ramos.map(r=>r.gerado).sort().pop(); $('info').textContent='Atualizado em '+(g?new Date(g).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'}):'—')+' · acesso até '+dia(d.validade);
+  tela('painel','conta'); desenha()}
+$('fl').onsubmit=async ev=>{ev.preventDefault(); $('lm').textContent='Enviando…'; const r=await chama('entrar',{email:$('le').value}); $('lm').textContent=r.mensagem||'Não foi possível enviar.'};
+$('fr').oninput=()=>{F.r=$('fr').value;vis=40;desenha()}; $('fu').oninput=()=>{F.u=$('fu').value;vis=40;desenha()};
+$('ft').oninput=()=>{F.t=$('ft').value;vis=40;desenha()}; $('fo').oninput=()=>{F.o=$('fo').value;vis=40;desenha()};
+for(const id of['br','bu'])$(id).onclick=ev=>{const b=ev.target.closest('.bar'); if(!b)return; const c=b.dataset.c; F[c]=F[c]===b.dataset.k?'':b.dataset.k; vis=40; desenha()};
+$('limpa').onclick=()=>{F.r=F.u=F.t='';$('ft').value='';vis=40;desenha()};
+$('bm').onclick=()=>{vis+=40;desenha()};
+$('xls').onclick=async()=>{const b=$('xls'); b.disabled=true; b.textContent='Gerando…';
+  try{
+    if(!window.XLSX)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+    const X=XLSX, f=filtrados(), d=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d))?/.exec(s||''); return m?Date.UTC(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0))/864e5+25569:null}; // data/hora do edital como série do Excel, sem fuso
+    const cab=['Encerramento','Ramo','UF','Município','Órgão','Modalidade','Valor estimado (R$)','Abertura','Objeto','Ver no PNCP','Enviar proposta'];
+    const ws=X.utils.aoa_to_sheet([cab,...f.map(l=>[d(l.fim_propostas),l.nome_ramo,l.uf,l.municipio,l._o,l.modalidade,l.valor_estimado||null,d(l.abertura_propostas),l.objeto,l.link?'Abrir':'',l.link_sistema_origem?'Abrir':''])]);
+    f.forEach((l,i)=>{const c=n=>ws[X.utils.encode_cell({r:i+1,c:n})];
+      for(const n of[0,7])if(c(n))c(n).z='dd/mm/yyyy hh:mm'; if(c(6))c(6).z='#,##0.00';
+      if(/^https?:/.test(l.link||''))c(9).l={Target:l.link}; if(/^https?:/.test(l.link_sistema_origem||''))c(10).l={Target:l.link_sistema_origem}});
+    ws['!autofilter']={ref:X.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(f.length,1),c:cab.length-1}})};
+    ws['!cols']=[16,26,5,22,44,22,18,16,90,12,15].map(w=>({wch:w}));
+    const filtro=[F.r&&$('fr').selectedOptions[0].text,F.u,F.t&&'busca: '+F.t].filter(Boolean).join(' · ')||'nenhum (tudo)';
+    const rs=X.utils.aoa_to_sheet([['Licitações no Radar — resumo'],['Gerado em',new Date().toLocaleString('pt-BR')],['Filtros',filtro],['Editais',f.length],['Valor estimado (ignora valores acima de R$ 1 bi)',somaValor(f)],[],['Ramo','Editais'],...conta(f,'nome_ramo'),[],['UF','Editais'],...conta(f,'uf')]);
+    if(rs.B5)rs.B5.z='#,##0.00'; rs['!cols']=[{wch:48},{wch:20}];
+    const cu=X.utils.aoa_to_sheet([['Como usar esta planilha'],['1. Na aba Editais, use as setas do cabeçalho para filtrar por ramo, estado, prazo ou valor.'],['2. Clique em "Abrir" para ver o edital no PNCP ou enviar a proposta no sistema do órgão.'],['3. Antes de enviar proposta, leia o edital oficial: prazos e regras podem mudar.'],['4. A lista é atualizada todo dia de manhã no painel. Baixe de novo para ter a versão mais nova.'],[],['Dados públicos do PNCP. Serviço independente, sem vínculo com o governo.']]);
+    cu['!cols']=[{wch:100}];
+    const wb=X.utils.book_new(); X.utils.book_append_sheet(wb,ws,'Editais'); X.utils.book_append_sheet(wb,rs,'Resumo'); X.utils.book_append_sheet(wb,cu,'Como usar');
+    X.writeFile(wb,'licitacoes-no-radar-'+agoraBR().slice(0,10)+'.xlsx');
+  }catch(e){alert('Não foi possível gerar o Excel agora. Tente de novo.')}
+  b.disabled=false; b.textContent='Baixar Excel (.xlsx)'};
 $('pags').onclick=async ev=>{const p=ev.target.dataset&&ev.target.dataset.p; if(!p)return;
-  if(!confirm('Pedir reembolso deste pagamento? O acesso dele termina na hora.'))return;
+  if(!confirm('Pedir reembolso deste pagamento? O acesso dele termina na hora e a renovação é cancelada.'))return;
   const r=await chama('reembolso_assinatura',{payment_id:p}); $('cm').textContent=r.mensagem||''; carrega()};
-$('sair').onclick=async()=>{await chama('sair',{}); try{localStorage.removeItem('radar_sessao')}catch(e){} ses=''; tela('entrar')};
-carrega();
+$('canc').onclick=async()=>{if(!confirm('Cancelar a renovação automática? Nada mais será cobrado e o acesso continua até o fim do mês já pago.'))return;
+  const r=await chama('cancelar',{}); $('cm').textContent=r.mensagem||''; carrega()};
+$('sair').onclick=async()=>{await chama('sair',{}); ses=''; guarda(); tela('entrar')};
+(async()=>{const k=new URLSearchParams(location.search).get('k');
+  if(k){history.replaceState(null,'',location.pathname); const r=await chama('entrar_link',{k});
+    if(r.ok){ses=r.sessao;guarda()} else if(!ses){tela('entrar'); $('lm').textContent=r.mensagem||'Link inválido. Peça outro.'; return}}
+  carrega()})();
 </script></main><footer>Dados públicos do PNCP (Portal Nacional de Contratações Públicas), conferidos com o registro oficial de cada compra.
 Serviço independente, sem vínculo com o governo. Dúvidas: veja <a href="https://arthcarvalho-blip.github.io/radar-licitacoes/regras.html">regras</a>.</footer></body></html>

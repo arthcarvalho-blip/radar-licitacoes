@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ativar acesso — Radar de Licitações</title><meta name="description" content="Crie sua senha e entre no painel."><link rel="canonical" href="https://arthcarvalho-blip.github.io/radar-licitacoes/painel/ativar.html"><meta name="theme-color" content="#0c2b22">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<title>Ativar assinatura — Licitações no Radar</title><meta name="description" content="Confirmando sua assinatura."><link rel="canonical" href="https://arthcarvalho-blip.github.io/radar-licitacoes/painel/ativar.html"><meta name="theme-color" content="#0c2b22">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <style>:root{--bg:#f5f7fb;--card:#fff;--tx:#141a26;--mu:#5d6779;--li:#e2e7ef;--ac:#0a6e50;--ac-h:#085a41;--ac2:#e9f6f0;--hd:#0c2b22;--warn:#b4530b;--warn2:#fff2e5}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--ac)}h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.2;margin:0 0 .4em;letter-spacing:-.02em}h2{font-size:1.25rem;margin:1.8em 0 .6em;letter-spacing:-.01em}
@@ -20,39 +20,41 @@ main{max-width:960px;margin:0 auto;padding:28px 16px 64px}.mu{color:var(--mu)}
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;padding:0;list-style:none}.grade li a{display:flex;justify-content:space-between;background:var(--card);border:1px solid var(--li);border-radius:10px;padding:10px 12px;text-decoration:none;color:var(--tx)}.grade li a:hover{border-color:var(--ac)}.grade li a b{color:var(--ac)}
 .borrao{position:relative}.borrao:after{content:"";position:absolute;inset:auto 0 0 0;height:90px;background:linear-gradient(transparent,var(--bg))}
 footer{max-width:960px;margin:0 auto;padding:0 16px 40px;font-size:.85rem;color:var(--mu)}</style></head>
-<body><header><div class=in><a class=logo href="https://arthcarvalho-blip.github.io/radar-licitacoes/"><i>R</i>Radar de Licitações</a><nav><a href="https://arthcarvalho-blip.github.io/radar-licitacoes/como-funciona.html">Como funciona</a><a href="https://arthcarvalho-blip.github.io/radar-licitacoes/regras.html">Regras e reembolso</a></nav></div></header>
+<body><header><div class=in><a class=logo href="https://arthcarvalho-blip.github.io/radar-licitacoes/"><i>R</i>Licitações no Radar</a><nav><a href="https://arthcarvalho-blip.github.io/radar-licitacoes/como-funciona.html">Como funciona</a><a href="https://arthcarvalho-blip.github.io/radar-licitacoes/regras.html">Regras e reembolso</a></nav></div></header>
 <main><style>[hidden]{display:none!important}.f{display:grid;gap:10px;max-width:420px}.f input,.f select,.flt input,.flt select{font:inherit;padding:10px 12px;border:1px solid var(--li);border-radius:10px;background:#fff;width:100%}
+.f label{display:grid;gap:4px;font-weight:600;font-size:.92rem}
 .av{border:1px solid #f1c79b;background:var(--warn2);color:#7a3a06;border-radius:12px;padding:12px 16px;margin:14px 0}
-.pre{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:start}.preco{font-size:2.4rem;font-weight:800;letter-spacing:-.03em}.preco small{font-size:1rem;color:var(--mu);font-weight:600}
+.pre{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:start}.preco{font:800 2.4rem/1.1 Sora,Inter,sans-serif;letter-spacing:-.03em}.preco small{font-size:1rem;color:var(--mu);font-weight:600}
 .inc{list-style:none;padding:0;margin:12px 0}.inc li{padding:4px 0}.inc li:before{content:"✓ ";color:var(--ac);font-weight:800}
-.flt{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:8px;margin:14px 0}.sec{background:none;border:1px solid var(--ac);color:var(--ac);box-shadow:none}.sec:hover{background:var(--ac2)}
+.flt{display:grid;grid-template-columns:1fr 1fr 2fr 1fr;gap:8px;margin:10px 0}.sec{background:#fff;border:1px solid var(--ac);color:var(--ac);box-shadow:none}.sec:hover{background:var(--ac2)}
 details{background:var(--card);border:1px solid var(--li);border-radius:12px;padding:12px 16px;margin:8px 0}summary{font-weight:600;cursor:pointer}
-@media(max-width:720px){.pre,.flt{grid-template-columns:1fr}}</style><h1>Ativar seu acesso</h1>
-<div id=st class=box>Conferindo o pagamento no Mercado Pago…</div>
-<form id=fm class=f hidden><p id=dica class=mu></p>
-<label>E-mail de acesso<input id=em type=email required autocomplete=email></label>
-<label>Senha (mínimo 8 caracteres)<input id=s1 type=password minlength=8 required autocomplete=new-password></label>
-<label id=l2>Repita a senha<input id=s2 type=password minlength=8 autocomplete=new-password></label>
-<button class=cta>Entrar no painel</button><p id=msg class=mu></p></form>
+.tt{font:700 .8rem/1.3 Sora,Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--mu);margin:28px 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--card);border:1px solid var(--li);border-radius:14px;padding:14px 16px}.kpi b{display:block;white-space:nowrap;font:800 1.6rem/1.15 Sora,Inter,sans-serif;letter-spacing:-.02em;color:var(--hd)}.kpi span{font-size:.82rem;color:var(--mu)}
+.kpi.dest{background:var(--hd);border-color:var(--hd)}.kpi.dest b{color:#2fd19a}.kpi.dest span{color:#cfe9df}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pn{background:var(--card);border:1px solid var(--li);border-radius:14px;padding:10px 12px}
+.bar{display:grid;grid-template-columns:minmax(0,9.5rem) 1fr 2.6rem;align-items:center;gap:10px;width:100%;background:none;border:0;padding:6px;font:inherit;font-size:.88rem;color:var(--tx);cursor:pointer;border-radius:8px;text-align:left}
+.bar:hover,.bar.on{background:var(--ac2)}.bar.on span{font-weight:700}.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar i{display:block;height:10px;border-radius:5px;background:var(--ac);min-width:3px}.bar b{text-align:right}
+.urg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.urg a{display:block;background:var(--warn2);border:1px solid #f1c79b;border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--tx);font-size:.88rem}.urg a b{display:block;color:var(--warn)}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 14px}.acoes .cta{padding:10px 16px;font-size:.95rem}
+.kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--li);padding:9px 0}.kv span{color:var(--mu)}.kv b{text-align:right}
+.ed .lk{line-height:1.9}.cab{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+@media(max-width:720px){.pre,.flt,.duas{grid-template-columns:1fr}.kpi b{font-size:1.45rem}}</style><h1>Ativando sua assinatura</h1>
+<div id=st class=box>Conferindo sua assinatura no Mercado Pago…</div>
+<form id=fl class=f hidden><label>Seu e-mail<input id=le type=email required autocomplete=email></label>
+<button class=cta>Enviar link de acesso</button><p id=lm class=mu></p></form>
 <script>
-const API='https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar', q=new URLSearchParams(location.search), pid=q.get('payment_id')||q.get('collection_id')||'', ref=q.get('external_reference')||'';
-const $=i=>document.getElementById(i); let tent=0, existe=false;
-async function status(){
-  if(!pid){$('st').innerHTML='Sem número de pagamento. Se você pagou, use o link "Voltar ao site" do Mercado Pago ou <a href="./">entre no painel</a>.';return}
-  const r=await fetch(API+'?acao=ativar_status&payment_id='+encodeURIComponent(pid)+'&external_reference='+encodeURIComponent(ref)).then(r=>r.json()).catch(()=>({motivo:'rede',mensagem:'Falha de conexão, tentando de novo…'}));
-  if(r.ok&&r.ja_ativado){$('st').innerHTML='Este pagamento já ativou o acesso'+(r.email?' de <b>'+r.email.replace(/</g,'')+'</b>':'')+'. <a href="./">Entre no painel</a> com seu e-mail e senha.';return}
-  if(r.ok){existe=r.conta_existe; $('em').value=r.email_sugerido||''; $('st').textContent='Pagamento aprovado! Agora crie sua senha de acesso.';
-    if(existe){$('st').textContent='Pagamento aprovado! Este e-mail já tem conta: digite a senha dela e os 30 dias serão somados.';$('l2').hidden=true}
-    $('fm').hidden=false; return}
+const API='https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar', $=i=>document.getElementById(i), pre=new URLSearchParams(location.search).get('preapproval_id')||''; let tent=0;
+async function vai(){
+  if(!pre){$('st').textContent='Não recebemos o número da assinatura. Se você já assinou, peça um link de acesso abaixo.'; $('fl').hidden=false; return}
+  const r=await fetch(API+'?acao=ativar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({preapproval_id:pre})}).then(r=>r.json()).catch(()=>({rede:1,mensagem:'Falha de conexão, tentando de novo…'}));
+  if(r.ok&&r.sessao){try{localStorage.setItem('radar_sessao',r.sessao)}catch(e){} $('st').textContent='Tudo certo! Abrindo seu painel…'; location.href='./'; return}
+  if(r.ok&&r.ja_ativado){$('st').textContent=r.mensagem; $('fl').hidden=false; return}
   $('st').textContent=r.mensagem||'Aguardando…';
-  if(/pending|in_process|nao_encontrado|rede|erro/.test(r.motivo||'')&&tent++<24) setTimeout(status,5000);
-}
-$('fm').onsubmit=async ev=>{ev.preventDefault();
-  if(!existe&&!$('l2').hidden&&$('s1').value!==$('s2').value){$('msg').textContent='As senhas não são iguais.';return}
-  $('msg').textContent='Ativando…';
-  const r=await fetch(API+'?acao=ativar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({payment_id:pid,external_reference:ref,email:$('em').value,senha:$('s1').value})}).then(r=>r.json()).catch(()=>({mensagem:'Falha de conexão. Tente de novo.'}));
-  if(r.ok){try{localStorage.setItem('radar_sessao',r.sessao)}catch(e){} location.href='./';return}
-  $('msg').textContent=r.mensagem||'Não foi possível ativar.'; if(r.motivo==='senha_errada'){existe=true;$('l2').hidden=true}};
-status();
+  if((r.aguardando||r.rede||r.motivo==='erro_interno')&&tent++<45) setTimeout(vai,4000); else if(!r.ok) $('fl').hidden=false}
+$('fl').onsubmit=async ev=>{ev.preventDefault(); $('lm').textContent='Enviando…';
+  const r=await fetch(API+'?acao=entrar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:$('le').value})}).then(r=>r.json()).catch(()=>({mensagem:'Falha de conexão. Tente de novo.'}));
+  $('lm').textContent=r.mensagem||''};
+vai();
 </script></main><footer>Dados públicos do PNCP (Portal Nacional de Contratações Públicas), conferidos com o registro oficial de cada compra.
 Serviço independente, sem vínculo com o governo. Dúvidas: veja <a href="https://arthcarvalho-blip.github.io/radar-licitacoes/regras.html">regras</a>.</footer></body></html>

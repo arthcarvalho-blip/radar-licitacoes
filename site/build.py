@@ -2,7 +2,7 @@
 Uma página por ramo e por ramo+UF com editais abertos de verdade (prévia grátis útil), sitemap e IndexNow.
 Uso: python site/build.py  -> docs/
 """
-import datetime as dt, html, json, os, shutil, sys
+import datetime as dt, html, json, os, re, shutil, sys
 
 RAIZ = os.path.join(os.path.dirname(__file__), "..")
 CAT = json.load(open(os.path.join(RAIZ, "gerador", "catalogo.json"), encoding="utf-8"))
@@ -52,17 +52,61 @@ def prazo(fim, hoje_iso):
     return "encerra hoje" if d <= 0 else "encerra amanhã" if d == 1 else f"em {d} dias" if d <= 7 else ""
 
 
-def pagina(titulo, desc, corpo, caminho):
+KIT = os.path.join(os.path.dirname(__file__), "kit")
+PRECO_NUM = "59.90"
+# O texto do kit v4 foi escrito para compra avulsa; o produto é assinatura mensal. Corrige só fatos (botões de crescimento ficam como estão).
+CORRECOES = [
+    ("<span>Paga uma vez e recebe a lista completa.</span>", "<span>Assine e veja a lista completa no seu painel.</span>"),
+    ("<strong>Download na hora</strong><span>Logo após o pagamento</span>", "<strong>Acesso na hora</strong><span>Logo após o pagamento</span>"),
+    ("Você recebe tudo num arquivo Excel, já organizado por ramo e por estado.", "Tudo fica no seu painel, com filtro por ramo e estado e download para Excel."),
+    ("O pagamento é único e feito pelo Mercado Pago. Não pedimos cadastro: depois que o pagamento é confirmado, o download da planilha é liberado na hora.",
+     f"É uma assinatura de {PRECO} no cartão de crédito, pelo Mercado Pago, com renovação automática. Cancele quando quiser pelo painel, sem multa. "
+     "Com o pagamento aprovado, o painel é liberado na hora; para voltar depois, você recebe um link de acesso no e-mail (sem senha)."),
+    ("Em planilha Excel (.xlsx), que abre também", "No painel do assinante, com filtros, e em planilha Excel (.xlsx) para baixar, que abre também"),
+    ("Arquivo Excel (.xlsx), sem cadastro e sem mensalidade.", "Painel com todos os ramos e estados e download para Excel (.xlsx)."),
+    ("<small>pagamento único, sem mensalidade</small>", "<small>renovação automática, cancele quando quiser</small>"),
+    ("Download na hora, sem cadastro", "Acesso na hora, todos os ramos e estados"),
+    ("<span>pagamento único · reembolso em 7 dias</span>", "<span>cancele quando quiser · reembolso em 7 dias</span>"),
+    # rodapé/cabeçalho: área do assinante, como funciona e regras precisam ficar a um clique
+    ('<li><a href="{{URL_HOME}}#faq">Perguntas frequentes</a></li></ul>',
+     '<li><a href="{{URL_HOME}}#faq">Perguntas frequentes</a></li><li><a href="{{URL_HOME}}como-funciona.html">Como funciona</a></li>'
+     '<li><a href="{{URL_HOME}}regras.html">Regras e reembolso</a></li><li><a href="{{URL_HOME}}painel/">Área do assinante</a></li></ul>'),
+    ('</nav><a class="btn btn--sm header-cta"', '<a href="{{URL_HOME}}painel/">Área do assinante</a></nav><a class="btn btn--sm header-cta"'),
+    # títulos de bloco: CAIXA ALTA (já no kit) com Sora
+    ("</style>", 'h2,h3,h4{font-family:Sora,"Plus Jakarta Sans",system-ui,sans-serif}</style>'),
+]
+HTML_CRU = {"GRADE_RAMOS", "GRADE_UFS", "LISTA_EDITAIS", "MENSAGEM"}  # já montados aqui, com escape feito
+
+
+def kit(modelo, caminho, extra="", main=None, indexar=None, **v):
+    """Preenche um modelo do kit v4. main= troca o <main> (casca para páginas sem modelo); extra vai antes de </body>."""
+    s = open(os.path.join(KIT, "modelos", modelo), encoding="utf-8").read()
+    for a, b in CORRECOES: s = s.replace(a, b, 1 if a == "</style>" else -1)
+    if main is not None:
+        i, f = s.index('<main id="conteudo"'), s.index("</main>") + 7
+        s = s[:i] + f'<main id="conteudo" class="casca"><div class="wrap">{main}</div></main>' + s[f:]
+    if indexar: s = s.replace('<meta name="robots" content="noindex,nofollow">', '<meta name="robots" content="index,follow">')
     url = f"{BASE}/{caminho}".replace("/index.html", "/")
-    doc = f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(titulo)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{e(url)}"><meta name="theme-color" content="#0c2b22">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
-<style>{CSS}</style></head>
-<body><header><div class=in><a class=logo href="{BASE}/"><i>R</i>Licitações no Radar</a><nav><a href="{BASE}/como-funciona.html">Como funciona</a><a href="{BASE}/regras.html">Regras e reembolso</a></nav></div></header>
-<main>{corpo}</main><footer>Dados públicos do PNCP (Portal Nacional de Contratações Públicas), conferidos com o registro oficial de cada compra.
-Serviço independente, sem vínculo com o governo. Dúvidas: veja <a href="{BASE}/regras.html">regras</a>.</footer></body></html>"""
+    v.update(URL=url, URL_HOME=f"{BASE}/")
+    for k, x in v.items(): s = s.replace("{{" + k + "}}", str(x) if k in HTML_CRU else e(str(x)))
+    falta = set(re.findall(r"\{\{[A-Z_]+\}\}", s))
+    assert not falta, f"{caminho}: placeholders sem valor {falta}"
+    s = s.replace("</body>", extra + "</body>")
     p = os.path.join(DOCS, caminho); os.makedirs(os.path.dirname(p), exist_ok=True)
-    open(p, "w", encoding="utf-8").write(doc); return url
+    open(p, "w", encoding="utf-8").write(s); return url
+
+
+# Páginas sem modelo no kit usam a casca do modelo 04 (cabeçalho, estilo, rodapé) com o conteúdo próprio no meio.
+CASCA_CSS = ("<style>.casca{--mu:var(--mut);--li:var(--line);--ac:var(--bl);--ac-h:var(--bl-d);--ac2:#e8efff;--hd:var(--navy);--warn:#b4530b;--warn2:#fff2e5;padding-block:36px 64px}"
+    ".casca .wrap{max-width:960px}.casca h1{margin:0 0 .5em}.casca h2{font-size:1.05rem;letter-spacing:.06em;margin:1.8em 0 .6em}.casca p,.casca ul,.casca ol{margin:0 0 .8em}.casca li{margin:.3em 0}.mu{color:var(--mu)}"
+    + "".join(l + "\n" for l in CSS.split("\n") if l.startswith((".hero", ".stats", ".cta", ".trust", ".box", ".lista", ".ed", "@media", ".grade", ".borrao")))
+    + ".casca .cta{border-radius:999px;min-height:48px;padding:12px 24px;background:var(--bl);box-shadow:0 8px 20px -10px rgba(31,94,255,.6)}.casca .cta:hover{background:var(--bl-d);color:#fff}</style>")
+FECHADAS = ("painel/", "obrigado", "indisponivel")
+
+
+def pagina(titulo, desc, corpo, caminho):
+    return kit("04-compra-indisponivel.html", caminho, main=CASCA_CSS + corpo, indexar=not caminho.startswith(FECHADAS),
+               TITULO_PAGINA=titulo, DESCRICAO=desc)
 
 
 def fmt_data(s): return f"{s[8:10]}/{s[5:7]}/{s[:4]} {s[11:16]}".strip() if s else "—"
@@ -82,6 +126,42 @@ def tabela(linhas, n=10):
     resto = len(linhas) - n
     return (f"<div class=\"lista{' borrao' if resto > 0 else ''}\">{''.join(card(l) for l in linhas[:n])}</div>"
             + (f"<p class=mu>+ {resto} editais na planilha completa.</p>" if resto > 0 else ""))
+
+
+def soma(linhas): return sum(l["valor_estimado"] for l in linhas if 0 < (l["valor_estimado"] or 0) <= 1e9)  # acima de R$ 1 bi é erro do PNCP
+def curto(v): return next((f"R$ {v / d:.1f} {u}".replace(".", ",") for d, u in ((1e9, "bi"), (1e6, "mi"), (1e3, "mil")) if v >= d), brl(v))
+
+
+def cartoes(linhas, n=10):
+    """Cartões do kit (cartao-edital.html); o próprio modelo desfoca os últimos."""
+    m = open(os.path.join(KIT, "cartao-edital.html"), encoding="utf-8").read()
+    m = m[m.index("<article"):]
+    out = []
+    for l in linhas[:n]:
+        v = {"PRAZO": fmt_data(l["fim_propostas"]), "SELO": prazo(l["fim_propostas"], HOJE_ISO), "ORGAO": nome_proprio(l["orgao"]),
+             "MUNICIPIO_UF": f"{l['municipio'] or ''}/{l['uf']}".lstrip("/"), "VALOR": brl(l["valor_estimado"]), "OBJETO": l["objeto"][:220], "LINK_PNCP": l["link"]}
+        c = m
+        for k, x in v.items(): c = c.replace("{{" + k + "}}", e(x))
+        out.append(c.replace('<span class="seal"></span>', ""))
+    return "".join(out)
+
+
+def item_ramo(ramo, n):
+    u = f'<use href="#i-{ramo}"/>'
+    return (f'<li><a class="card-ramo" href="{BASE}/{ramo}/"><span class="ico-wrap"><span class="i4" style="--dl:-0s" aria-hidden="true"><span class="cube"><span class="tile"></span>'
+            + "".join(f'<svg class="l{i}" viewBox="0 0 24 24">{u}</svg>' for i in (1, 2, 3))
+            + f'</span></span></span><strong>{e(CAT[ramo]["nome"])}</strong><span class="qtd"><b>{n}</b> editais abertos</span></a></li>')
+
+
+def item_uf(ramo, uf, n):
+    return f'<li><a class="card-ramo card-uf" href="{BASE}/{ramo}/{uf.lower()}.html"><span class="uf">{uf}</span><strong>{e(UFN[uf])}</strong><span class="qtd"><b>{n}</b> editais</span></a></li>'
+
+
+def pagina_ramo(modelo, caminho, ramo, uf, linhas, titulo, sub, hoje, titulo_pag, desc, **extra):
+    return kit(modelo, caminho, TITULO_PAGINA=titulo_pag, DESCRICAO=desc, TITULO=titulo, SUBTITULO=sub, DATA=hoje,
+               LINK_COMPRA=f"{BASE}/assinar.html?ramo={ramo}&uf={uf}", LISTA_EDITAIS=cartoes(linhas), N_EDITAIS=len(linhas),
+               N_URGENTES=sum(1 for l in linhas if prazo(l["fim_propostas"], HOJE_ISO)), PRECO=PRECO, PRECO_NUM=PRECO_NUM,
+               VALOR_TOTAL=brl(soma(linhas)), **extra)
 
 
 def botao(ramo, uf): return f'<a class=cta href="{BASE}/assinar.html?ramo={ramo}&uf={uf}">Ver todos os editais — {PRECO}</a>'
@@ -312,33 +392,31 @@ def main():
         if os.path.exists(p):
             d = json.load(open(p, encoding="utf-8"))
             if d["conferencia"].get("vendavel"): dados[ramo] = d["linhas"]
-    itens = []
+    itens, ufs = [], set()
     for ramo, linhas in dados.items():
         nome = CAT[ramo]["nome"]; por_uf = {}
         for l in linhas: por_uf.setdefault(l["uf"], []).append(l)
-        lis = "".join(f'<li><a href="{BASE}/{ramo}/{uf.lower()}.html">{e(UFN.get(uf, uf))} <b>{len(v)}</b></a></li>' for uf, v in sorted(por_uf.items()))
-        corpo = (hero(f"Licitações abertas de {e(nome)} — {hoje}", "Editais recebendo propostas agora em todo o Brasil, atualizados todo dia de manhã.", ramo, "BR", linhas)
-                 + f"<h2>Escolha o estado</h2><ul class=grade>{lis}</ul>"
-                 f"<h2>Encerram primeiro</h2>{tabela(linhas)}{bloco_compra(ramo, 'BR', len(linhas), sum(l['valor_estimado'] for l in linhas))}")
-        urls.append(pagina(f"Licitações abertas de {nome.lower()} hoje ({hoje}) — {len(linhas)} editais",
-                           f"{len(linhas)} editais de {nome.lower()} recebendo propostas no Brasil. Lista grátis dos que encerram primeiro e planilha completa.", corpo, f"{ramo}/index.html"))
-        for uf, v in por_uf.items():
-            if uf not in UFN: continue
-            corpo = (hero(f"Licitações de {e(nome)} em {e(UFN[uf])} — {hoje}", "Editais recebendo propostas, conferidos com o registro oficial do PNCP hoje.", ramo, uf, v)
-                     + f"<h2>Encerram primeiro (grátis)</h2>{tabela(v)}{bloco_compra(ramo, uf, len(v), sum(l['valor_estimado'] for l in v))}"
-                     f"<p><a href=\"{BASE}/{ramo}/\">Ver {e(nome.lower())} em outros estados</a></p>")
-            urls.append(pagina(f"Licitações de {nome.lower()} em {UFN[uf]} abertas hoje ({hoje})",
-                               f"{len(v)} editais de {nome.lower()} em {UFN[uf]} recebendo propostas. Prazo, órgão e link oficial.", corpo, f"{ramo}/{uf.lower()}.html"))
-        itens.append(f'<li><a href="{BASE}/{ramo}/">{e(nome)} <b>{len(linhas)}</b></a></li>')
-    corpo = f"""<section class=hero><h1>Licitações abertas do seu ramo, conferidas e prontas em planilha</h1>
-<p class=mu>Para fornecedores que vendem para prefeituras, estados e órgãos federais. Todo dia de manhã lemos os editais que estão recebendo
-propostas no PNCP, conferimos cada um no registro oficial e montamos a lista por ramo e estado.</p>
-<div class=stats><div class=stat><b>{sum(len(v) for v in dados.values())}</b><span>editais abertos hoje</span></div><div class=stat><b>{hoje}</b><span>última atualização</span></div><div class=stat><b>{PRECO}</b><span>todos os ramos e estados</span></div></div>
-<a class=cta href="{BASE}/assinar.html">Assinar por {PRECO}</a> <a href="{BASE}/painel/" style="margin-left:12px">Já sou assinante</a>{TRUST}</section>
-<h2>Escolha o ramo</h2><ul class=grade>{''.join(itens) or '<li>atualizando…</li>'}</ul>
-<div class=box>Os editais que encerram primeiro ficam grátis em cada página. A lista completa de todos os ramos e estados fica no painel do assinante, por <b>{PRECO}</b>, com acesso na hora.</div>"""
-    urls.insert(0, pagina("Licitações no Radar — editais abertos por ramo e estado, atualizados todo dia",
-                          "Editais recebendo propostas no PNCP por ramo e estado, conferidos com o registro oficial. Lista grátis e planilha completa.", corpo, "index.html"))
+        validas = {uf: v for uf, v in sorted(por_uf.items()) if uf in UFN and uf != "BR"}
+        ufs |= set(validas)
+        urls.append(pagina_ramo("02-ramo.html", f"{ramo}/index.html", ramo, "BR", linhas, f"Licitações abertas de {nome}",
+                                "Editais recebendo propostas agora em todo o Brasil, atualizados todo dia de manhã.", hoje,
+                                f"Licitações abertas de {nome.lower()} hoje ({hoje}) — {len(linhas)} editais",
+                                f"{len(linhas)} editais de {nome.lower()} recebendo propostas no Brasil. Lista grátis dos que encerram primeiro e painel completo.",
+                                GRADE_UFS="".join(item_uf(ramo, uf, len(v)) for uf, v in validas.items())))
+        for uf, v in validas.items():
+            urls.append(pagina_ramo("03-ramo-estado.html", f"{ramo}/{uf.lower()}.html", ramo, uf, v, f"Licitações de {nome} em {UFN[uf]}",
+                                    "Editais recebendo propostas, conferidos com o registro oficial do PNCP hoje.", hoje,
+                                    f"Licitações de {nome.lower()} em {UFN[uf]} abertas hoje ({hoje})",
+                                    f"{len(v)} editais de {nome.lower()} em {UFN[uf]} recebendo propostas. Prazo, órgão e link oficial.",
+                                    LINK_RAMO=f"{BASE}/{ramo}/"))
+        itens.append(item_ramo(ramo, len(linhas)))
+    todas = [l for v in dados.values() for l in v]
+    urls.insert(0, kit("01-inicial.html", "index.html", TITULO_PAGINA="Licitações no Radar — editais abertos por ramo e estado, atualizados todo dia",
+                       DESCRICAO="Editais recebendo propostas no PNCP por ramo e estado, conferidos com o registro oficial. Lista grátis e painel completo.",
+                       GRADE_RAMOS="".join(itens) or "<li>atualizando…</li>", TOTAL_EDITAIS=len(todas), TOTAL_VALOR=curto(soma(todas)), N_ESTADOS=len(ufs)))
+    for a in ("hero.mp4", "hero.jpg", "favicon.svg"):
+        os.makedirs(os.path.join(DOCS, "assets"), exist_ok=True); shutil.copy(os.path.join(KIT, "assets", a), os.path.join(DOCS, "assets", a))
+    shutil.copy(os.path.join(KIT, "assets", "favicon.svg"), os.path.join(DOCS, "favicon.svg"))
     pagina("Como funciona — Licitações no Radar", "Como o relatório é feito, o que vem na planilha e como receber.", f"""<h1>Como funciona</h1>
 <ol><li>Veja grátis, em cada página de ramo e estado, quantos editais estão abertos hoje e os que encerram primeiro.</li>
 <li>Assine por {PRECO} no cartão de crédito, pelo Mercado Pago. A assinatura renova sozinha todo mês até você cancelar.</li>
@@ -375,17 +453,16 @@ document.getElementById('cor').onclick=()=>pede('corrigir'); document.getElement
 if(tok) mostra(tok); else confere();
 </script>""" % API, "obrigado.html")
     # destino do botão "Comprar" quando a função recusa antes de cobrar (vendas fechadas, ramo sem edital etc.)
-    pagina("Compra indisponível — Licitações no Radar", "Compra indisponível no momento. Nada foi cobrado.", f"""<h1>Compra indisponível agora</h1>
-<div class=box><p id=m>Esta compra não pode ser feita agora.</p><p><b>Nada foi cobrado.</b></p></div>
-<p>A lista grátis dos editais continua na página do ramo, atualizada todo dia. <a id=volta class=cta href="{BASE}/">Ver os editais</a></p>
-<p class=mu>Veja também <a href="{BASE}/regras.html">regras, correção e reembolso</a>.</p>
-<script>
+    kit("04-compra-indisponivel.html", "indisponivel.html", TITULO_PAGINA="Compra indisponível — Licitações no Radar",
+        DESCRICAO="Compra indisponível no momento. Nada foi cobrado.", TITULO_MENSAGEM="Compra indisponível agora",
+        MENSAGEM="<span id=m>Esta compra não pode ser feita agora.</span> <b>Nada foi cobrado.</b> A lista grátis dos editais continua na página do ramo.",
+        extra=f"""<script>
 const q=new URLSearchParams(location.search), M={{vendas_ainda_fechadas:'O pagamento online ainda está sendo ativado. Volte em breve: a assinatura do painel estará disponível por {PRECO}.',
  vendas_pausadas:'As vendas estão pausadas por alguns minutos para manutenção. Tente de novo mais tarde.'}};
 const t=M[q.get('motivo')]||q.get('m'); if(t) document.getElementById('m').textContent=t;
-const r=q.get('ramo')||'', u=(q.get('uf')||'').toLowerCase();
-if(/^[a-z]+$/.test(r)) document.getElementById('volta').href='{BASE}/'+r+'/'+(/^[a-z]{{2}}$/.test(u)&&u!=='br'?u+'.html':'');
-</script>""", "indisponivel.html")
+const r=q.get('ramo')||'', u=(q.get('uf')||'').toLowerCase(), volta=document.querySelector('.state-actions a.btn');
+if(/^[a-z]+$/.test(r)&&volta){{volta.href='{BASE}/'+r+'/'+(/^[a-z]{{2}}$/.test(u)&&u!=='br'?u+'.html':'');volta.textContent='Ver os editais'}}
+</script>""")
     paginas_assinatura(dados)
     open(os.path.join(DOCS, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
     open(os.path.join(DOCS, "sitemap.xml"), "w", encoding="utf-8").write(

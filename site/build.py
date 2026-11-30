@@ -7,7 +7,7 @@ import datetime as dt, html, json, os, re, shutil, sys
 RAIZ = os.path.join(os.path.dirname(__file__), "..")
 CAT = json.load(open(os.path.join(RAIZ, "gerador", "catalogo.json"), encoding="utf-8"))
 DOCS = os.path.join(RAIZ, "docs")
-BASE = "https://arthcarvalho-blip.github.io/radar-licitacoes"
+BASE = "https://licitacoesnoradar.com.br"
 API = "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar"
 PRECO = "R$ 59,90/mês"  # assinatura: 30 dias de acesso ao painel, todos os ramos e estados (Arthur, 30/11)
 INDEXNOW = "8d1c2f0a6b7e4c39a5f1e2d3c4b5a697"  # chave pública do IndexNow (Bing/Yandex), não é segredo
@@ -473,6 +473,7 @@ if(/^[a-z]+$/.test(r)&&volta){{volta.href='{BASE}/'+r+'/'+(/^[a-z]{{2}}$/.test(u
         "".join(f"<url><loc>{e(u)}</loc><changefreq>daily</changefreq></url>" for u in urls) + "</urlset>")
     open(os.path.join(DOCS, f"{INDEXNOW}.txt"), "w").write(INDEXNOW)
     open(os.path.join(DOCS, ".nojekyll"), "w").write("")
+    open(os.path.join(DOCS, "CNAME"), "w").write(BASE.split("//")[1] + "\n")  # domínio próprio no GitHub Pages; o build recria docs/
     json.dump(urls, open(os.path.join(RAIZ, "saida", "urls.json"), "w"))
     print(f"{len(urls)} páginas; ramos vendáveis: {list(dados)}")
 

@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://arthcarvalho-blip.github.io/radar-licitacoes/sitemap.xml
+Sitemap: https://licitacoesnoradar.com.br/sitemap.xml

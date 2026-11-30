@@ -105,3 +105,9 @@ Gasto até agora: R$ 0 em serviços (GitHub público, função dentro do plano S
 - Páginas sem modelo (assinar, painel, ativar, como funciona, regras, obrigado) usam a "casca" do modelo 04 com o conteúdo próprio no meio.
 - O texto do kit falava em "pagamento único, sem mensalidade"; `CORRECOES` no `build.py` troca por assinatura mensal. Botões de crescimento ficam como no kit (mudam só com OK do Arthur).
 - O modelo 06-obrigado não é usado: `obrigado.html` continua servindo os links de compras avulsas antigas.
+
+## Domínio próprio (30/11/2026)
+- Site em https://licitacoesnoradar.com.br (GitHub Pages, cadeado Let's Encrypt até 28/02/2027, renova sozinho; "Enforce HTTPS" ligado). `www` e o endereço antigo `arthcarvalho-blip.github.io/radar-licitacoes` redirecionam para o domínio.
+- DNS no Registro.br: 4 registros A → 185.199.108-111.153 e CNAME `www` → `arthcarvalho-blip.github.io`.
+- `site/build.py`: `BASE` é o domínio e o build grava `docs/CNAME` (não apagar: sem ele o GitHub desliga o domínio).
+- Função `radar`: endereço padrão do site (linha `const SITE`) é o domínio; o segredo `RADAR_SITE` não existe e não é necessário.

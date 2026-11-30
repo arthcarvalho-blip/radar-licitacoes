@@ -46,3 +46,51 @@ Respostas do caminho C:
 - **Correção:** 1 por compra; troca para a versão mais nova do dia seguinte. Se a nova vier vazia, estorno automático.
 - **Reembolso:** automático, a pedido, em até 7 dias; automático também se a entrega falhar.
 - **Recusa antes de cobrar:** ramo fora do catálogo, UF inválida, relatório com mais de 36 h, estado sem edital aberto, vendas pausadas.
+
+## 4. Fluxo implementado
+
+1. **Oferta e dúvidas:** páginas por ramo e por ramo+estado (`docs/`, GitHub Pages), com "Como funciona" e "Regras" (perguntas comuns).
+2. **Dados do comprador:** só a escolha da página (ramo + estado). O e-mail vem do Mercado Pago e é guardado só como hash.
+3. **Viabilidade antes de cobrar:** `acao=comprar` recusa ramo fora do catálogo, UF inválida, relatório com mais de 36 h, estado sem edital e vendas pausadas.
+4. **Preço e condições:** na página e no checkout (R$ 29,00).
+5. **Pagamento:** confirmado só pela API do Mercado Pago (`GET /v1/payments/{id}`). A entrega exige o `external_reference` com código aleatório que só volta para quem pagou. Comprovante enviado pelo comprador não vale nada.
+6. **Processamento:** o relatório já está pronto (gerado de manhã), então não há fila de processamento por pedido.
+7. **Qualidade:** conferida na geração; o ramo só entra à venda se passar no critério.
+8. **Entrega:** link de download imediato (CSV); entrega repetida devolve o mesmo link.
+9. **Correções:** 1 por pedido, troca para a versão nova; reembolso automático em até 7 dias.
+10. **Registro:** tabelas `radar.pedidos`, `radar.registro` (vendas, erros, reembolsos, custos), `radar.eventos` (webhooks) e `radar.relatorios`.
+
+Continuidade: fila com estado salvo no Postgres; retomada por ramo no gerador (ramo pronto nas últimas 12 h não é refeito); tentativas limitadas com espera crescente (PNCP 4×, Mercado Pago 3×); `payment_id` único e estorno com chave idempotente; uma rodada por vez (`concurrency` do Actions); 30 pedidos por minuto no máximo; pausa automática com 20 erros reais por hora. Consulta e parada: `python radar.py status | pausar | retomar | rodar`.
+
+Causas da demo anterior corrigidas: perda de trabalho (a feira só gravava no fim; aqui cada ramo é salvo e enviado assim que termina) e processo duplicado (dois processos da feira rodando juntos; aqui o `concurrency` do GitHub impede duas rodadas).
+
+## 5. Provas (30/11/2026)
+
+- **Entrega real:** rodada completa no GitHub Actions ([run 46419653088](https://github.com/arthcarvalho-blip/radar-licitacoes/actions/runs/46419653088)), 2h12 para 8 ramos, custo R$ 0.
+  - À venda: EPI 190 editais (191 achados, 1 sem registro oficial), escritório 120/121, construção 74/77.
+  - Segurados pelo critério de qualidade: limpeza, alimentos, uniformes, mobiliário e informática, por falha de busca no PNCP (conexão cortada) ou >0 erros de busca. Saem à venda quando uma rodada completar sem falha.
+- **Precisão:** 20 linhas sorteadas do relatório de EPI comparadas com o registro oficial do PNCP: 20/20 idênticas em órgão, UF, prazo, valor e objeto (`testes/precisao-epi-20-2026-11-30.json`).
+- **Completude:** 99,5% dos editais achados na busca entram (190/191). Limite: a busca é por termos; um edital escrito com outras palavras não aparece.
+- **Testes do fluxo (ambiente de teste, pagamento simulado):** 22/22 passaram (`testes/evidencias-2026-11-30.json`). Cobrem pagamento aprovado, recusado e pendente; pedido fora do escopo; dados incompletos; número de pagamento sem a referência secreta; falha do provedor com retomada; entrega repetida; webhook válido, repetido e falso; correção; reembolso sem estorno duplo; estorno automático quando não há o que entregar; painel.
+- **Bug achado e corrigido nos testes:** precisão de data (microssegundos) impedia o download; corrigido no banco.
+
+## 6. Dinheiro
+
+`financeiro/modelo.py` (hipóteses nomeadas no arquivo). Margem variável R$ 26,92 por venda (R$ 29 − taxa MP média R$ 0,63 − perda esperada com reembolso R$ 1,45).
+
+| Meta líquida | Base 22 dias úteis | Base 30 dias corridos |
+|---|---|---|
+| R$ 100/dia (MEI) | 85 vendas/mês (3,9 por dia útil) | 115 vendas/mês (3,8 por dia) |
+| R$ 500/dia (MEI) | 412 vendas/mês (18,7 por dia útil) | 561 vendas/mês (18,7 por dia) |
+
+Pessoa física sem CNPJ, no pior caso do carnê-leão (27,5%): R$ 100/dia exige 5,1 vendas por dia nas duas bases.
+
+O painel separa: faturamento, taxas, **retido** (liberação futura), **liberado para saque** e reembolsado. O saque para o banco é manual e não é medido.
+
+Gasto até agora: R$ 0 em serviços (GitHub público, função dentro do plano Supabase já pago). Não está incluído o custo de uso do Claude nesta sessão.
+
+## 7. Situação
+
+- **Funcionamento técnico:** sim (22/22 testes, entrega real medida).
+- **Operação disponível:** **não ainda.** As páginas estão no ar e indexáveis, mas o botão de compra responde "pagamento ainda não ativado" até o token real do Mercado Pago ser configurado.
+- **Validação comercial:** nenhuma venda até agora.

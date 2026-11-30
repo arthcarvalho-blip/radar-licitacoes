@@ -1,0 +1,87 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel do assinante — Radar de Licitações</title><meta name="description" content="Entre com seu e-mail e senha para ver todas as licitações abertas."><link rel="canonical" href="https://arthcarvalho-blip.github.io/radar-licitacoes/painel/"><meta name="theme-color" content="#0c2b22">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>:root{--bg:#f5f7fb;--card:#fff;--tx:#141a26;--mu:#5d6779;--li:#e2e7ef;--ac:#0a6e50;--ac-h:#085a41;--ac2:#e9f6f0;--hd:#0c2b22;--warn:#b4530b;--warn2:#fff2e5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--ac)}h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.2;margin:0 0 .4em;letter-spacing:-.02em}h2{font-size:1.25rem;margin:1.8em 0 .6em;letter-spacing:-.01em}
+header{background:var(--hd);color:#fff}header .in{max-width:960px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{color:#fff;text-decoration:none;font-weight:800;font-size:1.1rem;display:flex;align-items:center;gap:8px}.logo i{width:26px;height:26px;border-radius:7px;background:#2fd19a;display:inline-grid;place-items:center;font-style:normal;color:var(--hd);font-size:.95rem}
+header nav{margin-left:auto;display:flex;gap:16px}header nav a{color:#cfe9df;text-decoration:none;font-size:.92rem}header nav a:hover{color:#fff}
+main{max-width:960px;margin:0 auto;padding:28px 16px 64px}.mu{color:var(--mu)}
+.hero{background:var(--card);border:1px solid var(--li);border-radius:16px;padding:24px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 18px}.stat{background:var(--bg);border:1px solid var(--li);border-radius:10px;padding:8px 14px}.stat b{display:block;font-size:1.2rem}.stat span{font-size:.8rem;color:var(--mu)}
+.cta{display:inline-block;background:var(--ac);color:#fff;padding:13px 22px;border-radius:10px;text-decoration:none;font-weight:700;border:0;cursor:pointer;font-size:1rem;box-shadow:0 2px 6px rgba(10,110,80,.25)}.cta:hover{background:var(--ac-h)}
+.trust{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:.85rem;color:var(--mu)}.trust span:before{content:"✓ ";color:var(--ac);font-weight:700}
+.box{border:1px solid #bfe3d4;border-radius:14px;padding:18px 20px;margin:22px 0;background:var(--ac2)}
+.lista{display:grid;gap:10px}.ed{background:var(--card);border:1px solid var(--li);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:120px 1fr auto;gap:6px 16px;align-items:start}
+.ed .pz{font-weight:700}.ed .pz small{display:block;font-weight:600;font-size:.75rem;color:var(--warn);background:var(--warn2);border-radius:6px;padding:1px 6px;width:max-content;margin-top:3px}
+.ed .og{font-weight:600}.ed .ob{grid-column:2;font-size:.92rem;color:#2c3445}.ed .lk{grid-row:1/3;grid-column:3;font-size:.88rem;white-space:nowrap}
+@media(max-width:640px){.ed{grid-template-columns:1fr}.ed .ob,.ed .lk{grid-column:1;grid-row:auto}}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;padding:0;list-style:none}.grade li a{display:flex;justify-content:space-between;background:var(--card);border:1px solid var(--li);border-radius:10px;padding:10px 12px;text-decoration:none;color:var(--tx)}.grade li a:hover{border-color:var(--ac)}.grade li a b{color:var(--ac)}
+.borrao{position:relative}.borrao:after{content:"";position:absolute;inset:auto 0 0 0;height:90px;background:linear-gradient(transparent,var(--bg))}
+footer{max-width:960px;margin:0 auto;padding:0 16px 40px;font-size:.85rem;color:var(--mu)}</style></head>
+<body><header><div class=in><a class=logo href="https://arthcarvalho-blip.github.io/radar-licitacoes/"><i>R</i>Radar de Licitações</a><nav><a href="https://arthcarvalho-blip.github.io/radar-licitacoes/como-funciona.html">Como funciona</a><a href="https://arthcarvalho-blip.github.io/radar-licitacoes/regras.html">Regras e reembolso</a></nav></div></header>
+<main><style>[hidden]{display:none!important}.f{display:grid;gap:10px;max-width:420px}.f input,.f select,.flt input,.flt select{font:inherit;padding:10px 12px;border:1px solid var(--li);border-radius:10px;background:#fff;width:100%}
+.av{border:1px solid #f1c79b;background:var(--warn2);color:#7a3a06;border-radius:12px;padding:12px 16px;margin:14px 0}
+.pre{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:start}.preco{font-size:2.4rem;font-weight:800;letter-spacing:-.03em}.preco small{font-size:1rem;color:var(--mu);font-weight:600}
+.inc{list-style:none;padding:0;margin:12px 0}.inc li{padding:4px 0}.inc li:before{content:"✓ ";color:var(--ac);font-weight:800}
+.flt{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:8px;margin:14px 0}.sec{background:none;border:1px solid var(--ac);color:var(--ac);box-shadow:none}.sec:hover{background:var(--ac2)}
+details{background:var(--card);border:1px solid var(--li);border-radius:12px;padding:12px 16px;margin:8px 0}summary{font-weight:600;cursor:pointer}
+@media(max-width:720px){.pre,.flt{grid-template-columns:1fr}}</style>
+<section id=entrar hidden><h1>Entrar no painel</h1><form id=fl class=f>
+<label>E-mail<input id=le type=email required autocomplete=email></label><label>Senha<input id=ls type=password required autocomplete=current-password></label>
+<button class=cta>Entrar</button><p id=lm class=mu></p></form>
+<p class=mu>Ainda não assina? <a href="https://arthcarvalho-blip.github.io/radar-licitacoes/assinar.html">Assine por R$ 59/mês</a>.</p></section>
+<section id=inativo hidden><h1>Assinatura inativa</h1><div class=av id=im>Sua assinatura não está ativa. Assine ou renove para ver os editais.</div>
+<a class=cta href="https://arthcarvalho-blip.github.io/radar-licitacoes/assinar.html">Assinar por R$ 59/mês</a></section>
+<section id=painel hidden><h1>Licitações abertas</h1><p class=mu id=info></p>
+<div class=flt><select id=fr><option value="">Todos os ramos</option></select><select id=fu><option value="">Todos os estados</option></select>
+<input id=ft type=search placeholder="Buscar no objeto, órgão ou cidade"><button class="cta sec" id=csv>Baixar Excel</button></div>
+<p id=cont class=mu></p><div class=lista id=lst></div><p id=mais hidden><button class="cta sec" id=bm>Mostrar mais</button></p></section>
+<section id=conta hidden><h2>Minha conta</h2><div class=box style="background:#fff"><p id=cinfo></p><div id=pags></div>
+<p><a class=cta href="https://arthcarvalho-blip.github.io/radar-licitacoes/assinar.html">Renovar (+30 dias)</a> <button class="cta sec" id=sair>Sair</button></p><p id=cm class=mu></p></div></section>
+<script>
+const API='https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar', $=i=>document.getElementById(i); let ses=''; try{ses=localStorage.getItem('radar_sessao')||''}catch(e){}
+let L=[], vis=50;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const brl=v=>v?v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'não informado';
+const dt=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4)+' '+s.slice(11,16):'—', dia=s=>s?new Date(s).toLocaleDateString('pt-BR'):'—';
+const chama=(acao,corpo)=>fetch(API+'?acao='+acao,{method:corpo?'POST':'GET',headers:{'content-type':'application/json','x-radar-sessao':ses},body:corpo?JSON.stringify(corpo):undefined}).then(async r=>({st:r.status,...await r.json().catch(()=>({}))})).catch(()=>({st:0,mensagem:'Falha de conexão.'}));
+function tela(id){for(const s of['entrar','inativo','painel','conta'])$(s).hidden=!id.includes(s)}
+function selo(f){const d=Math.round((new Date(f.slice(0,10))-new Date(new Date().toISOString().slice(0,10)))/864e5);return d<=0?'encerra hoje':d===1?'encerra amanhã':d<=7?'em '+d+' dias':''}
+function filtrados(){const r=$('fr').value,u=$('fu').value,t=$('ft').value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),ag=new Date().toISOString();
+  return L.filter(l=>(!r||l.ramo===r)&&(!u||l.uf===u)&&(l.fim_propostas||'')>ag.slice(0,16)&&(!t||l._b.includes(t)))}
+function desenha(){const f=filtrados(); $('cont').textContent=f.length+' editais encontrados';
+  $('lst').innerHTML=f.slice(0,vis).map(l=>{const s=selo(l.fim_propostas);return '<div class=ed><div class=pz>'+dt(l.fim_propostas)+(s?'<small>'+s+'</small>':'')+'</div><div><div class=og>'+esc(l.orgao)+'</div><span class=mu>'+esc(l.municipio)+'/'+esc(l.uf)+' · '+esc(l.nome_ramo)+(l.valor_estimado?' · '+brl(l.valor_estimado):'')+'</span></div><a class=lk href="'+esc(l.link)+'" target=_blank rel="noopener nofollow">Ver no PNCP ↗</a><div class=ob>'+esc(l.objeto)+'</div></div>'}).join('');
+  $('mais').hidden=f.length<=vis}
+async function carrega(){
+  if(!ses){tela('entrar');return}
+  const [d,c]=await Promise.all([chama('dados'),chama('conta')]);
+  if(d.st===401||c.st===401){try{localStorage.removeItem('radar_sessao')}catch(e){} ses=''; tela('entrar'); return}
+  if(c.ok){$('cinfo').innerHTML='Conta: <b>'+esc(c.email)+'</b><br>'+(c.ativo?'Acesso válido até <b>'+dia(c.validade)+'</b>.':'Sem assinatura ativa.');
+    $('pags').innerHTML=(c.pagamentos||[]).map(p=>'<p class=mu>Pagamento '+esc(p.payment_id)+' em '+dia(p.criado)+' — '+esc(p.estado)+(p.pode_reembolsar?' <button class="cta sec" data-p="'+esc(p.payment_id)+'">Pedir reembolso</button>':'')+'</p>').join('')}
+  if(d.st===402){$('im').textContent=d.mensagem||$('im').textContent; tela('inativo conta'); return}
+  if(!d.ok){tela('entrar'); $('lm').textContent=d.mensagem||'Erro ao carregar.'; return}
+  L=[]; const rs=new Set(), us=new Set();
+  for(const r of d.ramos){rs.add(r.ramo+'|'+r.nome); for(const l of r.linhas||[]){us.add(l.uf); L.push({...l,ramo:r.ramo,nome_ramo:r.nome,_b:(l.objeto+' '+l.orgao+' '+l.municipio).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')})}}
+  L.sort((a,b)=>(a.fim_propostas||'9').localeCompare(b.fim_propostas||'9'));
+  $('fr').innerHTML='<option value="">Todos os ramos</option>'+[...rs].sort().map(x=>{const[k,n]=x.split('|');return '<option value="'+esc(k)+'">'+esc(n)+'</option>'}).join('');
+  $('fu').innerHTML='<option value="">Todos os estados</option>'+[...us].sort().map(u=>'<option>'+esc(u)+'</option>').join('');
+  const g=d.ramos.map(r=>r.gerado).sort().pop(); $('info').textContent='Atualizado em '+dt(g||'')+'. Acesso válido até '+dia(d.validade)+'.';
+  tela('painel conta'); desenha()}
+$('fl').onsubmit=async ev=>{ev.preventDefault(); $('lm').textContent='Entrando…';
+  const r=await chama('login',{email:$('le').value,senha:$('ls').value});
+  if(r.ok){ses=r.sessao; try{localStorage.setItem('radar_sessao',ses)}catch(e){} $('lm').textContent=''; carrega()} else $('lm').textContent=r.mensagem||'Não foi possível entrar.'};
+for(const i of['fr','fu','ft'])$(i).oninput=()=>{vis=50;desenha()};
+$('bm').onclick=()=>{vis+=50;desenha()};
+$('csv').onclick=()=>{const c=['Ramo','UF','Município','Órgão','Modalidade','Valor estimado','Abertura','Encerramento','Objeto','Link PNCP','Sistema de envio'];
+  const lin=filtrados().map(l=>[l.nome_ramo,l.uf,l.municipio,l.orgao,l.modalidade,l.valor_estimado?String(l.valor_estimado).replace('.',','):'',dt(l.abertura_propostas),dt(l.fim_propostas),l.objeto,l.link,l.link_sistema_origem]);
+  const t='\uFEFF'+[c,...lin].map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'})); a.download='licitacoes-'+new Date().toISOString().slice(0,10)+'.csv'; a.click()};
+$('pags').onclick=async ev=>{const p=ev.target.dataset&&ev.target.dataset.p; if(!p)return;
+  if(!confirm('Pedir reembolso deste pagamento? O acesso dele termina na hora.'))return;
+  const r=await chama('reembolso_assinatura',{payment_id:p}); $('cm').textContent=r.mensagem||''; carrega()};
+$('sair').onclick=async()=>{await chama('sair',{}); try{localStorage.removeItem('radar_sessao')}catch(e){} ses=''; tela('entrar')};
+carrega();
+</script></main><footer>Dados públicos do PNCP (Portal Nacional de Contratações Públicas), conferidos com o registro oficial de cada compra.
+Serviço independente, sem vínculo com o governo. Dúvidas: veja <a href="https://arthcarvalho-blip.github.io/radar-licitacoes/regras.html">regras</a>.</footer></body></html>

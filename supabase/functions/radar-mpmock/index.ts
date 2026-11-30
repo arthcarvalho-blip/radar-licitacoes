@@ -28,6 +28,11 @@ Deno.serve(async (req) => {
     await sql`insert into radar.mp_mock values (${"pay-" + id}, ${sql.json(pay)})`;
     return j(pay, 201);
   }
+  if (req.method === "POST" && p === "/__status") { // simula chargeback/disputa: muda o status de um pagamento já feito
+    const b = await req.json();
+    await sql`update radar.mp_mock set corpo = corpo || ${sql.json({ status: String(b.status) })} where id=${"pay-" + String(b.id)}`;
+    return j({ ok: true });
+  }
   if (req.method === "POST" && p === "/__falhar") { const b = await req.json(); await sql`insert into radar.mp_mock values ('__falhar', ${sql.json({ vezes: b.vezes })}) on conflict (id) do update set corpo=excluded.corpo`; return j({ ok: true }); }
   let m = p.match(/^\/v1\/payments\/(\d+)$/);
   if (req.method === "GET" && m) { const [r] = await sql`select corpo from radar.mp_mock where id=${"pay-" + m[1]}`; return r ? j(r.corpo) : j({ message: "Payment not found" }, 404); }

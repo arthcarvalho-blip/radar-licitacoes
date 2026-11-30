@@ -26,7 +26,7 @@ footer{max-width:960px;margin:0 auto;padding:0 16px 40px;font-size:.85rem;color:
 <p>A lista grátis dos editais continua na página do ramo, atualizada todo dia. <a id=volta class=cta href="https://arthcarvalho-blip.github.io/radar-licitacoes/">Ver os editais</a></p>
 <p class=mu>Veja também <a href="https://arthcarvalho-blip.github.io/radar-licitacoes/regras.html">regras, correção e reembolso</a>.</p>
 <script>
-const q=new URLSearchParams(location.search), M={vendas_ainda_fechadas:'O pagamento online ainda está sendo ativado. Volte em breve: a planilha completa estará à venda por R$ 49,00.',
+const q=new URLSearchParams(location.search), M={vendas_ainda_fechadas:'O pagamento online ainda está sendo ativado. Volte em breve: a assinatura do painel estará disponível por R$ 59/mês.',
  vendas_pausadas:'As vendas estão pausadas por alguns minutos para manutenção. Tente de novo mais tarde.'};
 const t=M[q.get('motivo')]||q.get('m'); if(t) document.getElementById('m').textContent=t;
 const r=q.get('ramo')||'', u=(q.get('uf')||'').toLowerCase();

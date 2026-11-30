@@ -6,7 +6,8 @@ const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { max: 2, prepare: false 
 const j = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
-  if (req.headers.get("authorization") !== "Bearer teste") return j({ message: "unauthorized" }, 401);
+  const [tk] = await sql`select valor #>> '{}' v from radar.config where chave='mock_token'`; // token aleatório só no banco
+  if (!tk?.v || req.headers.get("authorization") !== `Bearer ${tk.v}`) return j({ message: "unauthorized" }, 401);
   const p = new URL(req.url).pathname.replace(/^.*radar-mpmock/, "");
   const [falha] = await sql`select corpo from radar.mp_mock where id='__falhar'`;
   if (falha && falha.corpo.vezes > 0 && !p.startsWith("/__")) { // falha de provedor injetada

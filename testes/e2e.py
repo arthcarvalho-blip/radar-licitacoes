@@ -2,11 +2,12 @@
 Não cria compra real nem receita: o simulador não movimenta dinheiro e o painel separa 'teste' de 'real'.
 Uso: RADAR_ADMIN=... python testes/e2e.py [ramo_com_relatorio]  -> testes/evidencias-<data>.json
 """
-import datetime as dt, hashlib, hmac, json, os, random, sys, time, urllib.error, urllib.request
+import datetime as dt, hashlib, hmac, json, os, random, sys, time, urllib.error, urllib.parse, urllib.request
 
 API = "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar"
 MOCK = "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar-mpmock"
 ADM = os.environ["RADAR_ADMIN"]
+SEG = json.load(open(os.path.expanduser("~/.radar/teste.json")))  # token do simulador e segredo do webhook de teste (fora do repositório)
 RAMO = sys.argv[1] if len(sys.argv) > 1 else "mobiliario"
 res = []
 
@@ -22,8 +23,11 @@ def req(url, corpo=None, h=None, metodo=None):
 
 A = {"x-radar-admin": ADM}
 api = lambda q, corpo=None: req(f"{API}?{q}&teste=1", corpo, A)
-mock = lambda p, corpo=None: req(MOCK + p, corpo, {"authorization": "Bearer teste"})
-pagar = lambda ramo, uf, status="approved", valor=29.0, preco=2900: mock("/__pagar", {"ref": f"radar|{ramo}|{uf}|{preco}|teste", "valor": valor, "status": status})[1]["id"]
+mock = lambda p, corpo=None: req(MOCK + p, corpo, {"authorization": "Bearer " + SEG["mock_token"]})
+REF = {}
+def pagar(ramo, uf, status="approved", valor=29.0, preco=2900):
+    ref = f"radar|{ramo}|{uf}|{preco}|teste|{os.urandom(16).hex()}"; pid = mock("/__pagar", {"ref": ref, "valor": valor, "status": status})[1]["id"]; REF[pid] = ref; return pid
+ent = lambda pid, ref=None: api(f"acao=entrega&payment_id={pid}&external_reference={urllib.parse.quote(ref or REF[pid])}")
 
 
 def caso(nome, ok, evid):
@@ -38,24 +42,26 @@ def main():
     st, r = req(f"{API}?acao=comprar&ramo=pneus&uf=SP"); caso("ramo fora do catalogo recusado antes de cobrar", st == 422 and r["motivo"] == "ramo_fora_do_catalogo", r)
     st, r = req(f"{API}?acao=comprar&ramo={RAMO}&uf=XX"); caso("UF invalida recusada", st == 422 and r["motivo"] == "uf_invalida", r)
     st, r = req(f"{API}?acao=entrega&payment_id="); caso("entrega sem numero de pagamento recusada", st == 422 and r["motivo"] == "pagamento_invalido", r)
+    pidx = pagar(RAMO, "SP"); st, r = ent(pidx, f"radar|{RAMO}|SP|2900|teste|chutada")
+    caso("numero de pagamento sem a referencia secreta nao libera entrega (anti-IDOR)", st == 403 and r["motivo"] == "referencia_nao_confere", r)
     st, r = req(f"{API}?acao=comprar&ramo={RAMO}&uf={uf}&teste=1"); caso("modo teste exige chave de admin", st == 403, r)
     # checkout cria preferência com referência correta
     st, r = api(f"acao=comprar&ramo={RAMO}&uf={uf}&redir=0"); caso("checkout cria preferencia no provedor (simulado)", st == 200 and r["preference"].startswith("pref-teste"), r)
     # pagamento recusado: nada entregue, nenhum pedido criado
-    pid = pagar(RAMO, uf, "rejected"); st, r = api(f"acao=entrega&payment_id={pid}")
+    pid = pagar(RAMO, uf, "rejected"); st, r = ent(pid)
     caso("pagamento recusado nao entrega", st == 402 and r["motivo"] == "pagamento_rejected", r)
-    pid = pagar(RAMO, uf, "pending"); st, r = api(f"acao=entrega&payment_id={pid}")
+    pid = pagar(RAMO, uf, "pending"); st, r = ent(pid)
     caso("pagamento pendente aguarda sem entregar", st == 402 and r["motivo"] == "pagamento_pending", r)
-    pid = pagar("outro", uf); st, r = api(f"acao=entrega&payment_id={pid}"); caso("pagamento de outro produto recusado", st == 422, r)
-    pid = pagar(RAMO, uf, valor=1.0); st, r = api(f"acao=entrega&payment_id={pid}"); caso("valor pago diferente do preco recusado", st == 409, r)
+    pid = pagar("outro", uf); st, r = ent(pid); caso("pagamento de outro produto recusado", st == 422, r)
+    pid = pagar(RAMO, uf, valor=1.0); st, r = ent(pid); caso("valor pago diferente do preco recusado", st == 409, r)
     # falha do provedor durante o processamento e retomada
     mock("/__falhar", {"vezes": 3}); pid = pagar(RAMO, uf)
-    st1, r1 = api(f"acao=entrega&payment_id={pid}")
-    st2, r2 = api(f"acao=entrega&payment_id={pid}")
+    st1, r1 = ent(pid)
+    st2, r2 = ent(pid)
     caso("falha do provedor: 1a tentativa falha sem criar pedido, 2a retoma e entrega", st1 == 422 and r1["motivo"] == "pagamento_nao_encontrado" and st2 == 200 and r2["ok"], {"1": r1, "2": r2})
     # pagamento confirmado + entrega duplicada
-    pid = pagar(RAMO, uf); st, r = api(f"acao=entrega&payment_id={pid}")
-    st_b, r_b = api(f"acao=entrega&payment_id={pid}")
+    pid = pagar(RAMO, uf); st, r = ent(pid)
+    st_b, r_b = ent(pid)
     caso("pagamento confirmado entrega link", st == 200 and r["ok"] and r["editais"] > 0, r)
     caso("entrega repetida devolve o mesmo pedido, sem duplicar", st_b == 200 and r_b.get("repetido") and r_b["token"] == r["token"], r_b)
     tok = r["token"]
@@ -79,11 +85,11 @@ def main():
     caso("amostra do CSV igual ao registro oficial do PNCP", medidos and all(all(c[k] for k in ("orgao", "uf", "fim_propostas", "valor")) for c in medidos), conf)
     # notificação de pagamento: assinatura válida, repetida, inválida
     rid = f"req-{pid}-{int(time.time())}"; ts = str(int(time.time()))
-    sig = hmac.new(b"segredo-de-teste", f"id:{pid};request-id:{rid};ts:{ts};".encode(), hashlib.sha256).hexdigest()
+    sig = hmac.new(SEG["segredo_teste"].encode(), f"id:{pid};request-id:{rid};ts:{ts};".encode(), hashlib.sha256).hexdigest()
     h = {"x-signature": f"ts={ts},v1={sig}", "x-request-id": rid}
-    s1, w1 = req(f"{API}?acao=webhook&teste=1&data.id={pid}&type=payment", {"type": "payment", "data": {"id": pid}}, h)
-    s2, w2 = req(f"{API}?acao=webhook&teste=1&data.id={pid}&type=payment", {"type": "payment", "data": {"id": pid}}, h)
-    s3, w3 = req(f"{API}?acao=webhook&teste=1&data.id={pid}&type=payment", {}, {"x-signature": f"ts={ts},v1=00", "x-request-id": rid + "x"})
+    s1, w1 = req(f"{API}?acao=webhook&teste=1&data.id={pid}&type=payment", {"type": "payment", "data": {"id": pid}}, {**h, **A})
+    s2, w2 = req(f"{API}?acao=webhook&teste=1&data.id={pid}&type=payment", {"type": "payment", "data": {"id": pid}}, {**h, **A})
+    s3, w3 = req(f"{API}?acao=webhook&teste=1&data.id={pid}&type=payment", {}, {"x-signature": f"ts={ts},v1=00", "x-request-id": rid + "x", **A})
     caso("webhook valido processado, repetido ignorado, assinatura falsa rejeitada", s1 == 200 and w1.get("ok") and not w1.get("repetido") and w2.get("repetido") and s3 == 401, [w1, w2, w3])
     # correção: sem versão nova -> recusa; com versão nova -> troca; segunda -> limite
     s, c1 = api("acao=corrigir", {"t": tok, "motivo": "teste: edital encerrado"})
@@ -101,7 +107,7 @@ def main():
     # falha sem relatório para entregar: estorno automático
     sem = next((r for r in ("uniformes", "mobiliario", "construcao") if r != RAMO and req(f"{API}?acao=previa&ramo={r}&uf=BR")[1].get("motivo") == "relatorio_desatualizado"), None)
     if sem:
-        pid2 = pagar(sem, "SP"); st, r = api(f"acao=entrega&payment_id={pid2}"); _, p2 = mock(f"/v1/payments/{pid2}")
+        pid2 = pagar(sem, "SP"); st, r = ent(pid2); _, p2 = mock(f"/v1/payments/{pid2}")
         caso("entrega impossivel gera estorno automatico", st == 503 and r["motivo"] == "sem_relatorio" and p2["status"] == "refunded", [r, p2["status"]])
     # painel separa teste de real
     st, pn = req(f"{API}?acao=painel", None, A)

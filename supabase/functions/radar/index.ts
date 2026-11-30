@@ -7,7 +7,7 @@ const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { max: 3, prepare: false 
 const SITE = Deno.env.get("RADAR_SITE") ?? "https://arthcarvalho-blip.github.io/radar-licitacoes";
 const SELF = "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar";
 const MP = { real: { base: "https://api.mercadopago.com", token: Deno.env.get("MP_ACCESS_TOKEN") ?? "", segredo: Deno.env.get("MP_WEBHOOK_SECRET") ?? "" },
-             teste: { base: "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar-mpmock", token: "teste", segredo: "segredo-de-teste" } }; // simulador, só ambiente teste
+             teste: { base: "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar-mpmock", token: "", segredo: "" } }; // simulador; token e segredo vêm do banco
 const RAMOS: Record<string, string> = { limpeza: "Material de limpeza", epi: "EPI", escritorio: "Material de escritório e expediente",
   alimentos: "Gêneros alimentícios", construcao: "Material de construção", informatica: "Equipamentos e material de informática",
   uniformes: "Uniformes e fardamento", mobiliario: "Mobiliário" };
@@ -51,7 +51,7 @@ async function viavel(ramo: string, uf: string) {
 }
 
 async function mp(amb: Amb, metodo: string, caminho: string, corpo?: unknown, idem?: string) {
-  const c = MP[amb];
+  const c = amb === "teste" ? { base: MP.teste.base, token: String(await cfg("mock_token") ?? "") } : MP.real;
   if (!c.base || !c.token) throw new Error(`mp_${amb}_nao_configurado`);
   const h: Record<string, string> = { Authorization: `Bearer ${c.token}`, "Content-Type": "application/json" };
   if (idem) h["X-Idempotency-Key"] = idem;
@@ -76,7 +76,7 @@ async function sincronizar(amb: Amb, pid: string) {
   const liquido = Math.round((p.transaction_details?.net_received_amount ?? (p.transaction_amount - taxa / 100)) * 100);
   await sql`update radar.pedidos set status_pagamento=${p.status}, taxa_centavos=${taxa}, liquido_centavos=${liquido},
             liberacao=${p.money_release_date ?? null}, estado = case when ${p.status} in ('refunded','charged_back') then 'reembolsado' else estado end,
-            atualizado=now() where payment_id=${String(p.id)}`;
+            atualizado=now() where payment_id=${String(p.id)} and ambiente=${amb}`;
   return p;
 }
 
@@ -85,7 +85,7 @@ async function rota(req: Request, url: URL) {
   const chaveAdm = req.headers.get("x-radar-admin") ?? "";
   const admin = chaveAdm.length >= 32 && (await sha(chaveAdm)) === (await cfg("admin_sha")); // só o hash fica no banco
   const amb: Amb = url.searchParams.get("teste") === "1" ? "teste" : "real";
-  if (amb === "teste" && !admin && acao !== "webhook") return recusa("so_admin", "Modo de teste exige chave.", 403);
+  if (amb === "teste" && !admin) return recusa("so_admin", "Modo de teste exige chave.", 403);
 
   if (acao === "previa") {
     const ramo = url.searchParams.get("ramo") ?? "", uf = (url.searchParams.get("uf") ?? "BR").toUpperCase();
@@ -103,7 +103,7 @@ async function rota(req: Request, url: URL) {
     const preco = Number(await cfg("preco_centavos"));
     const pref = await mp(amb, "POST", "/checkout/preferences", {
       items: [{ id: `${ramo}-${uf}`, title: `Radar de Licitações: ${RAMOS[ramo]} (${uf}) — ${v.n} editais abertos`, quantity: 1, unit_price: preco / 100, currency_id: "BRL" }],
-      external_reference: `radar|${ramo}|${uf}|${preco}|${amb}`,
+      external_reference: `radar|${ramo}|${uf}|${preco}|${amb}|${crypto.randomUUID().replaceAll("-", "")}`, // código aleatório: prova de quem pagou
       back_urls: { success: `${SITE}/obrigado.html`, pending: `${SITE}/obrigado.html`, failure: `${SITE}/obrigado.html` }, auto_return: "approved",
       notification_url: SELF ? `${SELF}?acao=webhook${amb === "teste" ? "&teste=1" : ""}` : undefined,
       statement_descriptor: "RADARLICIT", expires: true, expiration_date_to: new Date(Date.now() + 2 * 3.6e6).toISOString(),
@@ -113,9 +113,10 @@ async function rota(req: Request, url: URL) {
   }
 
   if (acao === "entrega") { // o comprador volta do MP com payment_id; conferimos no MP e liberamos o arquivo
-    const pid = url.searchParams.get("payment_id") ?? "";
-    if (!/^[\w-]{1,40}$/.test(pid)) return recusa("pagamento_invalido", "Número de pagamento inválido.");
-    const [ja] = await sql`select * from radar.pedidos where payment_id=${pid}`;
+    const pid = url.searchParams.get("payment_id") ?? "", ref = url.searchParams.get("external_reference") ?? "";
+    if (!/^[\w-]{1,40}$/.test(pid) || !/^radar\|/.test(ref)) return recusa("pagamento_invalido", "Número de pagamento ou referência ausente. Use o link de volta do Mercado Pago.");
+    const [ja] = await sql`select * from radar.pedidos where payment_id=${pid} and ambiente=${amb}`;
+    if (ja && ja.ref !== ref) return recusa("referencia_nao_confere", "Referência não confere com o pagamento.", 403);
     if (ja) { // entrega repetida: mesmo pedido, mesmo link, sem cobrar nem gerar de novo
       if (ja.estado === "reembolsado") return recusa("reembolsado", "Este pedido foi reembolsado.");
       return json({ ok: true, repetido: true, estado: ja.estado, link: `${SELF}?acao=baixar&t=${ja.token}`, token: ja.token });
@@ -125,14 +126,15 @@ async function rota(req: Request, url: URL) {
     let p: any;
     try { p = await mp(amb, "GET", `/v1/payments/${encodeURIComponent(pid)}`); }
     catch (e) { await registrar("erro", { etapa: "entrega_consulta_mp", pid, e: String(e) }, amb); return recusa("pagamento_nao_encontrado", "Não achamos esse pagamento no Mercado Pago. Se acabou de pagar, recarregue em 1 minuto."); }
-    const [pre, ramo, uf, preco, ambRef] = String(p.external_reference ?? "").split("|");
+    if (String(p.external_reference ?? "") !== ref) return recusa("referencia_nao_confere", "Referência não confere com o pagamento.", 403);
+    const [pre, ramo, uf, preco, ambRef] = ref.split("|");
     if (pre !== "radar" || !RAMOS[ramo] || ambRef !== amb) return recusa("pagamento_de_outro_produto", "Esse pagamento não é de um relatório do Radar.");
     if (p.status !== "approved") return json({ ok: false, motivo: `pagamento_${p.status}`, mensagem: p.status === "pending" || p.status === "in_process" ? "Pagamento ainda não aprovado. Esta página tenta de novo sozinha." : "Pagamento não aprovado. Nada foi entregue nem cobrado." }, 402);
     if (Math.round(p.transaction_amount * 100) !== Number(preco)) { await registrar("erro", { etapa: "valor_divergente", pid, valor: p.transaction_amount, preco }, amb); return recusa("valor_divergente", "Valor pago diferente do preço. Vamos estornar.", 409); }
     const r = await relatorio(ramo);
     const ok = fresco(r) && daUf(r, uf).length > 0;
-    const [ped] = await sql`insert into radar.pedidos (ambiente, payment_id, ramo, uf, valor_centavos, status_pagamento, payer_email_hash, relatorio_gerado, estado)
-      values (${amb}, ${String(p.id)}, ${ramo}, ${uf}, ${Number(preco)}, ${p.status}, ${p.payer?.email ? await sha(p.payer.email.toLowerCase()) : null}, ${ok ? r.gerado : null}, ${ok ? "entregue" : "falhou"})
+    const [ped] = await sql`insert into radar.pedidos (ref, ambiente, payment_id, ramo, uf, valor_centavos, status_pagamento, payer_email_hash, relatorio_gerado, estado)
+      values (${ref}, ${amb}, ${String(p.id)}, ${ramo}, ${uf}, ${Number(preco)}, ${p.status}, ${p.payer?.email ? await sha(p.payer.email.toLowerCase()) : null}, ${ok ? r.gerado : null}, ${ok ? "entregue" : "falhou"})
       on conflict (payment_id) do update set atualizado=now() returning *`;
     await sincronizar(amb, String(p.id)).catch((e) => registrar("erro", { etapa: "sincronizar", pid, e: String(e) }, amb));
     if (!ok) { // não há o que entregar: estorno automático, sem fila para humano
@@ -178,8 +180,9 @@ async function rota(req: Request, url: URL) {
   if (acao === "webhook") { // notificação do MP: assinatura conferida, evento gravado uma vez só, estado relido na API
     const dataId = (url.searchParams.get("data.id") ?? "").toLowerCase(), xs = req.headers.get("x-signature") ?? "", rid = req.headers.get("x-request-id") ?? "";
     const parts = Object.fromEntries(xs.split(",").map((p) => p.trim().split("=", 2)));
-    const esperado = await hmac(MP[amb].segredo, `id:${dataId};request-id:${rid};ts:${parts.ts};`);
-    if (!MP[amb].segredo || !parts.v1 || parts.v1 !== esperado) { await registrar("webhook_rejeitado", { dataId }, amb); return json({ ok: false }, 401); }
+    const segredo = amb === "teste" ? String(await cfg("segredo_teste") ?? "") : MP.real.segredo;
+    const esperado = await hmac(segredo, `id:${dataId};request-id:${rid};ts:${parts.ts};`);
+    if (!segredo || !parts.v1 || parts.v1 !== esperado) { await registrar("webhook_rejeitado", { dataId }, amb); return json({ ok: false }, 401); }
     const corpo = await req.json().catch(() => ({}));
     const evId = `${amb}:${rid || corpo.id || dataId}`;
     const ins = await sql`insert into radar.eventos (id, tipo, corpo) values (${evId}, ${corpo.type ?? url.searchParams.get("type") ?? ""}, ${sql.json(corpo)}) on conflict do nothing returning id`;

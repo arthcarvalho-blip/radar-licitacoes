@@ -1,0 +1,10 @@
+{
+  "limpeza": {"nome": "Material de limpeza", "termos": ["material de limpeza", "produtos de limpeza"]},
+  "epi": {"nome": "EPI (equipamento de proteção individual)", "termos": ["equipamento de proteção individual", "equipamentos de proteção individual"]},
+  "escritorio": {"nome": "Material de escritório e expediente", "termos": ["material de expediente", "material de escritório"]},
+  "alimentos": {"nome": "Gêneros alimentícios", "termos": ["gêneros alimentícios"]},
+  "construcao": {"nome": "Material de construção", "termos": ["material de construção"]},
+  "informatica": {"nome": "Equipamentos e material de informática", "termos": ["equipamentos de informática", "material de informática"]},
+  "uniformes": {"nome": "Uniformes e fardamento", "termos": ["uniformes", "fardamento"]},
+  "mobiliario": {"nome": "Mobiliário", "termos": ["mobiliário"]}
+}

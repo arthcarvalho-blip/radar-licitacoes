@@ -50,6 +50,8 @@ wz = wb.create_sheet("WhatsApp")
 aba(wz, ["Empresa", "Ramo · UF · editais", "Telefone", "Tipo", "Abrir WhatsApp", "Enviado? (marque X)", "Linha (Bird)"], [34, 34, 17, 22, 18, 18, 20])
 itens = re.findall(r'<b>(.*?)</b><span>(.*?)</span></div><a [^>]*href="https://wa\.me/(\d+)\?text=([^"]*)"', open(os.path.join(PASTA, "whatsapp.html"), encoding="utf-8").read())
 invalidos = 0
+ordem = {"ativa": 0, "": 1}  # linha ativa no Bird primeiro, depois não consultados, por último sem resposta
+itens.sort(key=lambda it: ordem.get(linha.get(fone.get(it[2][2:], (it[2][2:],))[0], ""), 2))  # sort estável: mantém mais editais primeiro
 for nome, info, num, txt in itens:
     corr, tipo, legivel = fone.get(num[2:], (num[2:], "não verificado", num[2:]))
     if tipo.startswith("INVALIDO"): invalidos += 1; continue

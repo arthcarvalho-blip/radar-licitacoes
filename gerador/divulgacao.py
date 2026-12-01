@@ -25,6 +25,16 @@ def col(linha, *nomes):
     return ""
 
 
+def ramo_chave(r):
+    """Aceita a chave (limpeza) ou o nome longo da lista de pesquisa ("Material de limpeza")."""
+    r = r.lower()
+    if r in RAMO_NOME: return r
+    for k, pal in (("limpeza", "limpeza"), ("epi", "epi"), ("escritorio", "escrit"), ("alimentos", "aliment"),
+                   ("construcao", "constru"), ("informatica", "inform"), ("uniformes", "uniforme"), ("mobiliario", "mobili")):
+        if pal in r: return k
+    return ""
+
+
 def contagens():
     """{(ramo, UF): (abertos, encerram_em_7_dias)} a partir de saida/<ramo>.json."""
     c = {}
@@ -66,14 +76,14 @@ def nome_bonito(s):
 def mensagens(empresa, ramo, uf, n, m):
     link = f"{SITE}/{ramo}/{uf.lower()}.html"
     r = RAMO_NOME[ramo]
-    urg = f", {m} fecham nos próximos 7 dias" if m else ""
+    urg = (", 1 fecha nos próximos 7 dias" if m == 1 else f", {m} fecham nos próximos 7 dias") if m else ""
     zap = (f"Bom dia! Aqui é o Arthur, do Licitações no Radar. Vi que a {empresa} já fornece {r} para órgãos públicos.\n"
            f"Hoje tem {n} editais de {r} abertos em {uf}{urg}. Separei aqui: {link}\n"
            f"Se fizer sentido, o painel completo com todos os estados sai R$ 59,90/mês, cancela quando quiser. "
            f"Se não tiver interesse, é só me avisar que não mando mais.")
     assunto = f"{n} editais de {r} abertos em {uf} hoje"
     corpo = (f"Olá, equipe da {empresa}.\n\nVi no Portal Nacional de Contratações Públicas que vocês já fornecem {r} para o governo. "
-             f"Hoje há {n} editais de {r} abertos em {uf}{urg.replace('fecham', 'encerram')}:\n{link}\n\n"
+             f"Hoje há {n} editais de {r} abertos em {uf}{urg.replace('fecha', 'encerra')}:\n{link}\n\n"
              f"O Licitações no Radar confere todo dia de manhã os editais novos do PNCP e coloca num painel com filtro por ramo, estado e palavra, "
              f"e download em Excel. R$ 59,90/mês, cancela quando quiser, reembolso em 7 dias.\n\nArthur — Licitações no Radar")
     return zap, assunto, corpo
@@ -84,10 +94,15 @@ def main(entrada):
     cpath = os.path.join(PASTA, "cnpj_cache.json")
     cache = json.load(open(cpath, encoding="utf-8")) if os.path.exists(cpath) else {}
     cont = contagens()
-    linhas = list(csv.DictReader(open(entrada, encoding="utf-8-sig")))
+    # quem pediu para sair, e-mail de terceiro (contador etc.) ou com erro: 1 por linha, e-mail ou domínio
+    bp = os.path.join(PASTA, "bloqueio.txt")
+    bloq = {x.strip().lower() for x in open(bp, encoding="utf-8")} if os.path.exists(bp) else set()
+    txt = open(entrada, encoding="utf-8-sig").read()
+    cab = txt.splitlines()[0]
+    linhas = list(csv.DictReader(txt.splitlines(), delimiter=";" if cab.count(";") > cab.count(",") else ","))
     vistos, zaps, mails, sem, sem_edital = set(), [], [], 0, 0
     for l in linhas:
-        ramo = col(l, "ramo").lower()
+        ramo = ramo_chave(col(l, "ramo"))
         uf = col(l, "uf", "estado").upper()
         if ramo not in RAMO_NOME or len(uf) != 2: continue
         n, m = cont.get((ramo, uf), (0, 0))
@@ -100,10 +115,10 @@ def main(entrada):
         if not email and "@" in contato: email = contato.lower()
         if not tel and re.search(r"\d{8}", re.sub(r"\D", "", contato)): tel = contato
         nome = col(l, "nomefantasia", "fantasia", "nome", "empresa", "razaosocial", "razao")
-        if len(cnpj) == 14 and (not tel or not email or not nome):
+        if len(cnpj) == 14 and (not tel or not nome):
             r = receita(cnpj, cache)
             tel = tel or next((t for t in r["tel"] if t), "")
-            email = email or r["email"]
+            # e-mail da Receita não entra: costuma ser do contador ou pessoal (Gmail etc.); só o da lista, já filtrado
             nome = nome or r["fantasia"] or r["razao"]
         nome = nome_bonito(nome or "sua empresa")
         chave = cnpj or nome.lower()
@@ -112,7 +127,8 @@ def main(entrada):
         zap, assunto, corpo = mensagens(nome, ramo, uf, n, m)
         fone = celular(tel)
         if fone: zaps.append((nome, ramo, uf, n, fone, zap))
-        if "@" in email: mails.append({"email": email, "empresa": nome, "ramo": ramo, "uf": uf, "assunto": assunto, "texto": corpo})
+        if "@" in email and email not in bloq and email.split("@")[1] not in bloq and email not in {x["email"] for x in mails}:  # mesmo e-mail em várias empresas: 1 só
+            mails.append({"email": email, "empresa": nome, "ramo": ramo, "uf": uf, "assunto": assunto, "texto": corpo})
         if not fone and "@" not in email: sem += 1
     json.dump(cache, open(cpath, "w", encoding="utf-8"), ensure_ascii=False)
 
@@ -167,5 +183,6 @@ def agenda(mails, inicio=None):
 
 if __name__ == "__main__":
     assert celular("(11) 98765-4321") == "5511987654321" and celular("1133334444") == "551133334444" and celular("123") == ""
+    assert ramo_chave("Material de escritório e expediente") == "escritorio" and ramo_chave("Assessoria em licitações") == ""
     assert nome_bonito("LIMPA TUDO COMERCIO LTDA") == "Limpa Tudo Comercio"
     main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(PASTA, "empresas-radar.csv"))

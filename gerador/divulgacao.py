@@ -88,10 +88,10 @@ def mensagens(empresa, ramo, uf, n, m):
     link = f"{SITE}/{ramo}/{uf.lower()}.html"
     r = RAMO_NOME[ramo]
     urg = (", 1 fecha nos próximos 7 dias" if m == 1 else f", {m} fecham nos próximos 7 dias") if m else ""
-    zap = (f"Bom dia! Aqui é o Arthur, do Licitações no Radar. Vi que a {empresa} já fornece {r} para órgãos públicos.\n"
-           f"Hoje tem {n} editais de {r} abertos em {uf}{urg}. Separei aqui: {link}\n"
+    zap = (f"Bom dia! Aqui é a equipe do Licitações no Radar. Vimos que a {empresa} já fornece {r} para órgãos públicos.\n"
+           f"Hoje tem {n} editais de {r} abertos em {uf}{urg}. Separamos aqui: {link}\n"
            f"Se fizer sentido, o painel completo com todos os estados sai R$ 59,90/mês, cancela quando quiser. "
-           f"Se não tiver interesse, é só me avisar que não mando mais.")
+           f"Se não tiver interesse, é só avisar que não mandamos mais.\n\nEquipe Licitações no Radar")
     e = nome_curto(empresa)
     pl = lambda k, um, varios: um if k == 1 else varios
     if m:
@@ -104,7 +104,7 @@ def mensagens(empresa, ramo, uf, n, m):
              f"Edital bom raramente se perde por preço. Se perde porque alguém viu tarde.\n\n"
              f"O Licitações no Radar confere o PNCP toda manhã e mostra só o seu ramo e o seu estado, com prazo, link do edital e planilha em Excel. "
              f"R$ 59,90/mês, cancela quando quiser, e devolvemos o valor em até 7 dias se não servir.\n\n"
-             f"Vale 2 minutos olhar a lista de hoje?\n\nArthur\nLicitações no Radar")
+             f"Vale 2 minutos olhar a lista de hoje?\n\nEquipe Licitações no Radar")
     params = {"assunto": assunto, "empresa": e, "ramo": r, "uf": uf, "n": f"{n} {pl(n, 'edital', 'editais')}",
               "aberto": pl(n, 'aberto', 'abertos'), "urg": urg_txt, "link": link}  # campos do modelo radar-frio-2 no Bird
     return zap, assunto, corpo, params
@@ -192,7 +192,7 @@ def agenda(mails, inicio=None):
         cota = RAMPA[n] if n < len(RAMPA) else 40
         for i, m in enumerate(fila[:cota]):
             quando = dt.datetime(dia.year, dia.month, dia.day, 12, 0, tzinfo=dt.timezone.utc) + dt.timedelta(minutes=4 * i)  # 12h UTC = 9h BRT
-            out.append({"from": {"email": "contato@editaisnoradar.com.br", "name": "Arthur — Licitações no Radar"},
+            out.append({"from": {"email": "contato@editaisnoradar.com.br", "name": "Licitações no Radar"},
                         "to": [m["email"]], "reply_to": ["contato@editaisnoradar.com.br"], "category": "marketing",
                         "template": {"slug": "radar-frio-2", "language": "pt-BR", "parameters": m["params"]},
                         "idempotency_key": f"radar-frio-2/{m['email']}",

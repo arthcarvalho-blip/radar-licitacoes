@@ -12,6 +12,10 @@ so_dig = lambda s: re.sub(r"\D", "", s or "")
 ver = list(csv.DictReader(open(os.path.join(PASTA, "verificacao.csv"), encoding="utf-8-sig"), delimiter=";"))
 status_mail = {v["email"].lower(): v["email_status"] for v in ver if v["email"]}
 fone = {so_dig(v["telefone"]): (so_dig(v["telefone_corrigido"]), v["telefone_tipo"], v["telefone_corrigido"]) for v in ver if v["telefone"]}
+# consulta Bird (lookup presence): diz se a linha está ativa na operadora, NÃO se tem WhatsApp
+lp = os.path.join(PASTA, "fones-lookup.csv")
+linha = {r["numero"][2:]: ("ativa" if r["reachable"] == "true" else "sem resposta") + (" (fixo)" if r["line_type"] == "fixed_line" else "")
+         for r in csv.DictReader(open(lp, encoding="utf-8-sig"), delimiter=";")} if os.path.exists(lp) else {}
 
 LEGENDA = {"ativo": "OK - caixa confirmada", "aceita qualquer": "OK - domínio aceita tudo",
            "dominio ok": "OK - servidor não deixa conferir", "incerto": "OK - servidor pediu espera"}
@@ -43,14 +47,14 @@ n_mail = ws.max_row - 1
 
 # --- WhatsApp: mesma ordem do whatsapp.html (mais editais primeiro), número corrigido
 wz = wb.create_sheet("WhatsApp")
-aba(wz, ["Empresa", "Ramo · UF · editais", "Telefone", "Tipo", "Abrir WhatsApp", "Enviado? (marque X)"], [34, 34, 17, 22, 18, 18])
+aba(wz, ["Empresa", "Ramo · UF · editais", "Telefone", "Tipo", "Abrir WhatsApp", "Enviado? (marque X)", "Linha (Bird)"], [34, 34, 17, 22, 18, 18, 20])
 itens = re.findall(r'<b>(.*?)</b><span>(.*?)</span></div><a [^>]*href="https://wa\.me/(\d+)\?text=([^"]*)"', open(os.path.join(PASTA, "whatsapp.html"), encoding="utf-8").read())
 invalidos = 0
 for nome, info, num, txt in itens:
     corr, tipo, legivel = fone.get(num[2:], (num[2:], "não verificado", num[2:]))
     if tipo.startswith("INVALIDO"): invalidos += 1; continue
     url = f"https://wa.me/55{corr}?text={txt}"
-    wz.append([html.unescape(nome), html.unescape(info), legivel, tipo, "Abrir", ""])
+    wz.append([html.unescape(nome), html.unescape(info), legivel, tipo, "Abrir", "", linha.get(corr, "")])
     c = wz.cell(row=wz.max_row, column=5); c.hyperlink, c.font = url, Font(color="0563C1", underline="single")
 wz.auto_filter.ref = wz.dimensions
 

@@ -139,7 +139,30 @@ a.addEventListener('click',()=>{{ok[id]=Date.now();li.classList.add('ok');try{{l
     with open(os.path.join(PASTA, "emails.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["email", "empresa", "ramo", "uf", "assunto", "texto"])
         w.writeheader(); w.writerows(mails)
+    json.dump(agenda(mails), open(os.path.join(PASTA, "agenda.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"{len(linhas)} empresas | {len(zaps)} com WhatsApp | {len(mails)} com e-mail | {sem} sem contato | {sem_edital} sem edital aberto na UF hoje")
+
+
+RAMPA = [10, 15, 20, 25, 30]  # aquecimento do domínio novo; depois 40/dia (Bird grátis: 50/dia, 1.000/mês)
+
+
+def agenda(mails, inicio=None):
+    """Mensagens no formato do Bird (email_send_batch), em dias úteis a partir de amanhã, 9h BRT, 1 a cada 4 min."""
+    dia, fila, out = inicio or HOJE + dt.timedelta(days=1), list(mails), []
+    n = 0
+    while fila:
+        while dia.weekday() >= 5: dia += dt.timedelta(days=1)
+        cota = RAMPA[n] if n < len(RAMPA) else 40
+        for i, m in enumerate(fila[:cota]):
+            quando = dt.datetime(dia.year, dia.month, dia.day, 12, 0, tzinfo=dt.timezone.utc) + dt.timedelta(minutes=4 * i)  # 12h UTC = 9h BRT
+            corpo_html = "".join(f"<p>{html.escape(p).replace(chr(10), '<br>')}</p>" for p in m["texto"].split("\n\n"))
+            corpo_html = re.sub(r"(https://[^\s<]+)", r'<a href="\1">\1</a>', corpo_html)
+            out.append({"from": {"email": "arthur@editaisnoradar.com.br", "name": "Arthur — Licitações no Radar"},
+                        "to": [m["email"]], "reply_to": ["contato@carvalhomarketing.com.br"], "category": "marketing",
+                        "subject": m["assunto"], "text": m["texto"], "html": corpo_html, "track_opens": True, "track_clicks": True,
+                        "tags": {"campanha": "radar-frio-1", "ramo": m["ramo"]}, "scheduled_at": quando.isoformat().replace("+00:00", "Z")})
+        fila, dia, n = fila[cota:], dia + dt.timedelta(days=1), n + 1
+    return out
 
 
 if __name__ == "__main__":

@@ -85,11 +85,11 @@ def nome_curto(s):
 
 
 def mensagens(empresa, ramo, uf, n, m):
-    link = f"{SITE}/{ramo}/{uf.lower()}.html"
+    link = f"{SITE}/{ramo}/{uf.lower()}.html?utm_source=email"  # painel de acessos separa a origem
     r = RAMO_NOME[ramo]
     urg = (", 1 fecha nos próximos 7 dias" if m == 1 else f", {m} fecham nos próximos 7 dias") if m else ""
     zap = (f"Bom dia! Aqui é a equipe do Licitações no Radar. Vimos que a {empresa} já fornece {r} para órgãos públicos.\n"
-           f"Hoje tem {n} editais de {r} abertos em {uf}{urg}. Separamos aqui: {link}\n"
+           f"Hoje tem {n} editais de {r} abertos em {uf}{urg}. Separamos aqui: {link.replace('=email', '=whatsapp')}\n"
            f"Se fizer sentido, o painel completo com todos os estados sai R$ 59,90/mês, cancela quando quiser. "
            f"Se não tiver interesse, é só avisar que não mandamos mais.\n\nEquipe Licitações no Radar")
     e = nome_curto(empresa)

@@ -1,4 +1,6 @@
 saida/urls.json
 __pycache__/
 .claude/launch.json
+.claude/settings.json
 prospeccao/
+supabase/.temp/

@@ -450,7 +450,13 @@ async function rota(req: Request, url: URL) {
       from (select d from v union select d from r) x order by d`;
     const origens = await sql`select origem, count(*)::int visitas, count(distinct visitante)::int visitantes from radar.visitas where quando > now() - interval '30 days' group by 1 order by 2 desc`;
     const paginas = await sql`select pagina, count(*)::int visitas, count(distinct visitante)::int visitantes from radar.visitas where quando > now() - interval '30 days' group by 1 order by 2 desc limit 15`;
-    return json({ atualizado: new Date().toISOString(), dias, origens, paginas });
+    // e-mails frios do Bird (robô gerador/cliques_bird.py): enviado = saiu do agendamento; aberto/clicado = ao menos 1 vez
+    const em = sql`from radar.emails_bird where status not in ('scheduled','canceled') and enviado > now() - interval '30 days'`;
+    const conta = sql`count(*)::int enviados, count(*) filter (where entregues>0)::int entregues, count(*) filter (where aberturas>0)::int abertos, count(*) filter (where cliques>0)::int clicados`;
+    const email_dias = await sql`select (enviado at time zone 'America/Sao_Paulo')::date::text dia, ${conta} ${em} group by 1 order by 1 desc`;
+    const email_ramos = await sql`select ramo, uf, ${conta} ${em} group by 1,2 order by clicados desc, abertos desc, enviados desc limit 30`;
+    const [email_lido] = await sql`select max(atualizado) quando from radar.emails_bird`;
+    return json({ atualizado: new Date().toISOString(), dias, origens, paginas, email: { dias: email_dias, ramos: email_ramos, lido: email_lido?.quando ?? null } });
   }
 
   if (!admin) return recusa("acao_desconhecida", "Ação desconhecida.", 404);
@@ -464,6 +470,17 @@ async function rota(req: Request, url: URL) {
       pagador_e_vendedor: !!r.payer?.id && String(r.payer.id) === String(r.collector_id), origem: r.operation_type, descricao: r.description });
   }
 
+  if (acao === "emails_bird") { // robô sem IA grava o estado de cada e-mail frio lido no Bird (contagens, sem o endereço: só hash)
+    const lista = await req.json().catch(() => null);
+    if (!Array.isArray(lista) || lista.length > 1000) return recusa("corpo_invalido", "lista");
+    const n = (x: unknown) => Math.max(0, Math.trunc(Number(x) || 0)), t = (x: unknown, k: number) => x == null ? null : String(x).slice(0, k);
+    const linhas = lista.filter((e: any) => /^em_\w{10,40}$/.test(String(e?.id))).map((e: any) => ({ id: String(e.id), campanha: t(e.campanha, 40), ramo: t(e.ramo, 40), uf: t(e.uf, 2),
+      link: t(e.link, 200), para_hash: t(e.para_hash, 64), enviado: e.enviado ? new Date(e.enviado) : null, status: t(e.status, 30),
+      entregues: n(e.entregues), aberturas: n(e.aberturas), cliques: n(e.cliques), atualizado: new Date() }));
+    if (linhas.length) await sql`insert into radar.emails_bird ${sql(linhas)} on conflict (id) do update set status=excluded.status, enviado=excluded.enviado,
+      entregues=excluded.entregues, aberturas=excluded.aberturas, cliques=excluded.cliques, atualizado=now()`;
+    return json({ ok: true, gravados: linhas.length });
+  }
   if (acao === "salvar") { // gerador diário (GitHub Actions) entrega o relatório conferido
     const { ramo, linhas, chamadas, conferencia } = await req.json();
     if (!RAMOS[ramo] || !Array.isArray(linhas)) return recusa("corpo_invalido", "ramo/linhas");

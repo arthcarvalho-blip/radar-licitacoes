@@ -19,6 +19,9 @@ main{max-width:1000px;margin:0 auto;padding:20px 16px 48px}h1{font-size:1.4rem;m
 <div class="kpis" id="kpis"></div>
 <h2>Por dia (horário de Brasília)</h2><div class="wrap"><table class="t" id="dias"></table></div>
 <h2>De onde vieram (30 dias)</h2><div class="wrap"><table class="t" id="origens"></table></div>
+<h2>E-mail (Bird)</h2><div class="mu" id="emlido"></div>
+<div class="wrap"><table class="t" id="emdias"></table></div>
+<h2>E-mail por ramo e UF (30 dias)</h2><div class="wrap"><table class="t" id="emramos"></table></div>
 <h2>Páginas mais vistas (30 dias)</h2><div class="wrap"><table class="t" id="paginas"></table></div>
 <p class="mu">Visitas = páginas abertas. Visitantes = pessoas diferentes no dia (contagem sem guardar IP). Origem: <b>email</b> e <b>whatsapp</b> vêm da marca no link enviado;
 <b>direto</b> = sem marca nem site de origem (inclui e-mails enviados antes da marca e quem digitou o endereço). Quem abre este painel neste navegador deixa de ser contado.
@@ -52,7 +55,14 @@ async function carregar() {
       : "<tr><td colspan=7 class=mu>Nenhuma visita registrada ainda.</td></tr>");
   const tab = (id, cab, linhas) => document.getElementById(id).innerHTML = cab + (linhas.length ? linhas.join("") : "<tr><td colspan=3 class=mu>Sem dados ainda.</td></tr>");
   tab("origens", "<tr><th>Origem</th><th class=n>Visitantes</th><th class=n>Visitas</th></tr>", d.origens.map((o) => `<tr><td>${esc(o.origem)}</td><td class=n>${o.visitantes}</td><td class=n>${o.visitas}</td></tr>`));
-  tab("paginas", "<tr><th>Página</th><th class=n>Visitantes</th><th class=n>Visitas</th></tr>", d.paginas.map((o) => `<tr><td>${esc(o.pagina)}</td><td class=n>${o.visitantes}</td><td class=n>${o.visitas}</td></tr>`));
+  const em = d.email || { dias: [], ramos: [] };
+  const pc = (a, b) => b ? ` <span class=mu>(${Math.round(100 * a / b)}%)</span>` : "";
+  const cols = (x) => `<td class=n>${x.enviados}</td><td class=n>${x.entregues}</td><td class=n>${x.abertos}${pc(x.abertos, x.entregues)}</td><td class=n>${x.clicados}${pc(x.clicados, x.entregues)}</td>`;
+  const cabE = "<th class=n>Enviados</th><th class=n>Entregues</th><th class=n>Abertos</th><th class=n>Clicados</th></tr>";
+  document.getElementById("emlido").textContent = em.lido ? "Lido do Bird em " + new Date(em.lido).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }) + " (robô de hora em hora). Aberto/clicado = pessoa abriu/clicou ao menos 1 vez." : "O robô ainda não leu o Bird.";
+  document.getElementById("emdias").innerHTML = "<tr><th>Dia do envio</th>" + cabE + (em.dias.length ? em.dias.map((x) => `<tr><td>${dataBR(x.dia)}</td>${cols(x)}</tr>`).join("") : "<tr><td colspan=5 class=mu>Sem dados ainda.</td></tr>");
+  document.getElementById("emramos").innerHTML = "<tr><th>Ramo</th><th>UF</th>" + cabE + (em.ramos.length ? em.ramos.map((x) => `<tr><td>${esc(x.ramo || "")}</td><td>${esc(x.uf || "")}</td>${cols(x)}</tr>`).join("") : "<tr><td colspan=6 class=mu>Sem dados ainda.</td></tr>");
+  tab("paginas","<tr><th>Página</th><th class=n>Visitantes</th><th class=n>Visitas</th></tr>", d.paginas.map((o) => `<tr><td>${esc(o.pagina)}</td><td class=n>${o.visitantes}</td><td class=n>${o.visitas}</td></tr>`));
 }
 carregar().catch((e) => document.getElementById("erro").textContent = "Erro ao carregar: " + e);
 setInterval(() => carregar().catch(() => {}), 300000);

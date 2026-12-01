@@ -32,3 +32,6 @@ Começar a vender a assinatura (R$ 59,90/mês no cartão, Mercado Pago preapprov
 - Deploy de função pelo MCP exige o arquivo inteiro (verify_jwt=false).
 - Tradução automática do Chrome quebra o painel do Supabase (pedir "Mostrar original").
 - A chave do Brevo vence em 1 ano ou após 90 dias sem uso.
+
+## Divulgação
+- Estratégia em `ESTRATEGIA-DIVULGACAO.md`: WhatsApp e e-mail manuais para empresas que já vendem ao governo (lista da sessão "Pesquisa de empresas para o Radar"), com o link da página do ramo+UF delas. Próximo: montar a planilha de envio quando a lista sair.

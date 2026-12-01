@@ -125,7 +125,7 @@ def main(entrada):
         if chave in vistos: continue
         vistos.add(chave)
         zap, assunto, corpo = mensagens(nome, ramo, uf, n, m)
-        fone = celular(tel)
+        fone = "" if "repetido" in col(l, "fontecontato").lower() else celular(tel)  # telefone repetido = provável contador, não manda WhatsApp
         if fone: zaps.append((nome, ramo, uf, n, fone, zap))
         if "@" in email and email not in bloq and email.split("@")[1] not in bloq and email not in {x["email"] for x in mails}:  # mesmo e-mail em várias empresas: 1 só
             mails.append({"email": email, "empresa": nome, "ramo": ramo, "uf": uf, "assunto": assunto, "texto": corpo})

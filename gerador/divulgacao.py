@@ -173,8 +173,8 @@ def agenda(mails, inicio=None):
             quando = dt.datetime(dia.year, dia.month, dia.day, 12, 0, tzinfo=dt.timezone.utc) + dt.timedelta(minutes=4 * i)  # 12h UTC = 9h BRT
             corpo_html = "".join(f"<p>{html.escape(p).replace(chr(10), '<br>')}</p>" for p in m["texto"].split("\n\n"))
             corpo_html = re.sub(r"(https://[^\s<]+)", r'<a href="\1">\1</a>', corpo_html)
-            out.append({"from": {"email": "arthur@editaisnoradar.com.br", "name": "Arthur — Licitações no Radar"},
-                        "to": [m["email"]], "reply_to": ["contato@carvalhomarketing.com.br"], "category": "marketing",
+            out.append({"from": {"email": "contato@editaisnoradar.com.br", "name": "Arthur — Licitações no Radar"},
+                        "to": [m["email"]], "reply_to": ["contato@editaisnoradar.com.br"], "category": "marketing",
                         "subject": m["assunto"], "text": m["texto"], "html": corpo_html, "track_opens": True, "track_clicks": True,
                         "tags": {"campanha": "radar-frio-1", "ramo": m["ramo"]}, "scheduled_at": quando.isoformat().replace("+00:00", "Z")})
         fila, dia, n = fila[cota:], dia + dt.timedelta(days=1), n + 1

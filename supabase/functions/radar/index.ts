@@ -428,7 +428,41 @@ async function rota(req: Request, url: URL) {
     return json({ ok: true });
   }
 
+  if (acao === "visita") { // contador próprio do site (sem IP cru: só hash do IP+navegador+dia com sal secreto)
+    const b = await req.json().catch(() => ({}));
+    const t = (x: unknown, n: number) => String(x ?? "").slice(0, n);
+    const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
+    const vis = (await sha(`${ip}|${req.headers.get("user-agent") ?? ""}|${new Date().toISOString().slice(0, 10)}|${await cfg("admin_sha")}`)).slice(0, 16);
+    const p = t(b.p, 120);
+    if (!p.startsWith("/")) return recusa("corpo_invalido", "p");
+    await sql`insert into radar.visitas (pagina, origem, ref, visitante) values (${p}, ${t(b.o, 30) || "direto"}, ${t(b.r, 120) || null}, ${vis})`;
+    return json({ ok: true });
+  }
+  if (acao === "acessos") { // painel de acessos: chave só de leitura (hash em radar.config painel_sha)
+    const k = url.searchParams.get("k") ?? "";
+    if (!admin && !(k.length >= 32 && (await sha(k)) === (await cfg("painel_sha")))) return recusa("so_admin", "Chave inválida.", 403);
+    const dia = sql`(quando at time zone 'America/Sao_Paulo')::date`;
+    const dias = await sql`with v as (select ${dia} d, origem, visitante from radar.visitas where quando > now() - interval '30 days'),
+      r as (select ${dia} d, tipo from radar.registro where ambiente='real' and quando > now() - interval '30 days' and tipo in ('checkout','checkout_assinatura','venda','venda_assinatura'))
+      select d::text dia, (select count(*) from v where v.d=x.d)::int visitas, (select count(distinct visitante) from v where v.d=x.d)::int visitantes,
+        coalesce((select jsonb_object_agg(origem, n) from (select origem, count(*)::int n from v where v.d=x.d group by 1) o), '{}') por_origem,
+        (select count(*) from r where r.d=x.d and tipo like 'checkout%')::int cliques_comprar, (select count(*) from r where r.d=x.d and tipo like 'venda%')::int vendas
+      from (select d from v union select d from r) x order by d`;
+    const origens = await sql`select origem, count(*)::int visitas, count(distinct visitante)::int visitantes from radar.visitas where quando > now() - interval '30 days' group by 1 order by 2 desc`;
+    const paginas = await sql`select pagina, count(*)::int visitas, count(distinct visitante)::int visitantes from radar.visitas where quando > now() - interval '30 days' group by 1 order by 2 desc limit 15`;
+    return json({ atualizado: new Date().toISOString(), dias, origens, paginas });
+  }
+
   if (!admin) return recusa("acao_desconhecida", "Ação desconhecida.", 404);
+
+  if (acao === "consultar_mp") { // diagnóstico de recusa: só campos sem dado pessoal (nunca o token)
+    const id = (url.searchParams.get("id") ?? "").replace(/[^\w-]/g, ""), tipo = url.searchParams.get("tipo") ?? "payment";
+    if (tipo === "preapproval") { const r = await mp(amb, "GET", `/preapproval/${id}`); return json({ status: r.status, criado: r.date_created, ultima: r.last_modified, resumo: r.summarized }); }
+    if (tipo === "authorized_payment") { const r = await mp(amb, "GET", `/authorized_payments/${id}`); return json({ status: r.status, motivo: r.rejection_code ?? null, tentativa: r.retry_attempt, pagamento: r.payment ?? null }); }
+    const r = await mp(amb, "GET", `/v1/payments/${id}`);
+    return json({ status: r.status, status_detail: r.status_detail, metodo: r.payment_method_id, tipo: r.payment_type_id, valor: r.transaction_amount, criado: r.date_created,
+      pagador_e_vendedor: !!r.payer?.id && String(r.payer.id) === String(r.collector_id), origem: r.operation_type, descricao: r.description });
+  }
 
   if (acao === "salvar") { // gerador diário (GitHub Actions) entrega o relatório conferido
     const { ramo, linhas, chamadas, conferencia } = await req.json();

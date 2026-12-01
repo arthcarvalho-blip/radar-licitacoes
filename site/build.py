@@ -93,7 +93,7 @@ def kit(modelo, caminho, extra="", main=None, indexar=None, **v):
     assert not falta, f"{caminho}: placeholders sem valor {falta}"
     # o ícone embutido do kit tem aspas cruas dentro do href e o navegador o ignora: usa o arquivo publicado
     s = re.sub(r'<link rel="icon"[^\n]*>', f'<link rel="icon" type="image/svg+xml" href="{BASE}/favicon.svg">', s)
-    s = s.replace("</body>", extra + "</body>")
+    s = s.replace("</body>", RASTRO + extra + "</body>")
     p = os.path.join(DOCS, caminho); os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, "w", encoding="utf-8").write(s); return url
 
@@ -103,6 +103,13 @@ CASCA_CSS = ("<style>.casca{--mu:var(--mut);--li:var(--line);--ac:var(--bl);--ac
     ".casca .wrap{max-width:960px}.casca h1{margin:0 0 .5em}.casca h2{font-size:1.05rem;letter-spacing:.06em;margin:1.8em 0 .6em}.casca p,.casca ul,.casca ol{margin:0 0 .8em}.casca li{margin:.3em 0}.mu{color:var(--mu)}"
     + "".join(l.replace(".hero", ".caixa") + "\n" for l in CSS.split("\n") if l.startswith((".hero", ".stats", ".cta", ".trust", ".box", ".lista", ".ed", "@media", ".grade", ".borrao")))
     + ".casca .cta{border-radius:999px;min-height:48px;padding:12px 24px;background:var(--bl);box-shadow:0 8px 20px -10px rgba(31,94,255,.6)}.casca .cta:hover{background:var(--bl-d);color:#fff}</style>")
+# Contador próprio de visitas (painel acessos.html): origem = utm_source ou site de onde veio, guardada na aba para as páginas seguintes.
+# Quem abriu o painel neste navegador (o dono) não é contado.
+RASTRO = ("<script>(function(){try{if(localStorage.getItem('radar_eu'))return;var q=new URLSearchParams(location.search),h='';"
+    "try{h=document.referrer?new URL(document.referrer).hostname:''}catch(e){}"
+    "var x=h&&h!==location.hostname?(/google|bing|duckduckgo|yahoo/.test(h)?'busca':/whatsapp/.test(h)?'whatsapp':/facebook|instagram|linkedin|t\\.co/.test(h)?'social':/mail|outlook|live\\.com/.test(h)?'email':'outro site'):'';"
+    "var o=q.get('utm_source')||x||sessionStorage.getItem('radar_o')||'direto';sessionStorage.setItem('radar_o',o);"
+    f"navigator.sendBeacon('{API}?acao=visita',new Blob([JSON.stringify({{p:location.pathname,o:o,r:h}})],{{type:'text/plain'}}))}}catch(e){{}}}})()</script>")
 FECHADAS = ("painel/", "obrigado", "indisponivel")
 
 
@@ -508,6 +515,7 @@ const r=q.get('ramo')||'', u=(q.get('uf')||'').toLowerCase(), volta=document.que
 if(/^[a-z]+$/.test(r)&&volta){{volta.href='{BASE}/'+r+'/'+(/^[a-z]{{2}}$/.test(u)&&u!=='br'?u+'.html':'');volta.textContent='Ver os editais'}}
 </script>""")
     paginas_assinatura(dados)
+    shutil.copy(os.path.join(RAIZ, "site", "acessos.html"), os.path.join(DOCS, "acessos.html"))  # painel de acessos (fora do sitemap, noindex)
     open(os.path.join(DOCS, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
     open(os.path.join(DOCS, "sitemap.xml"), "w", encoding="utf-8").write(
         '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +

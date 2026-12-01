@@ -27,7 +27,8 @@ def log(msg):
 
 def enviar(chave, item):
     regiao = chave.split("_")[1] if chave.count("_") >= 2 else "us1"  # bk_us1_... -> us1
-    corpo = {"to": item["to"], "from": DE, "template": {"slug": MODELO, "language": "pt-BR", "parameters": item["parameters"]}}
+    par = dict(item["parameters"], button_url=item["parameters"]["button_url"].split("?")[0] + "?utm_source=whatsapp")  # painel de acessos separa a origem
+    corpo = {"to": item["to"], "from": DE, "template": {"slug": MODELO, "language": "pt-BR", "parameters": par}}
     req = urllib.request.Request(f"https://{regiao}.platform.bird.com/v1/whatsapp/messages", data=json.dumps(corpo).encode(),
                                  method="POST", headers={"Authorization": f"Bearer {chave}", "Content-Type": "application/json",
                                                          "Idempotency-Key": f"radar-wa/{item['to']}"})

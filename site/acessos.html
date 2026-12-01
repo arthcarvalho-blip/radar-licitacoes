@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Acessos — Licitações no Radar</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#14203a;--mu:#5b6478;--ln:#e3e6ee;--ac:#1f5eff;--em:#7a4bff}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1320;--card:#161d2e;--tx:#e8ecf5;--mu:#9aa3b8;--ln:#273049}}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 48px}h1{font-size:1.4rem;margin:0 0 4px}h2{font-size:1rem;margin:28px 0 8px}
+.mu{color:var(--mu);font-size:.88rem}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+.k{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px 14px}.k b{display:block;font-size:1.6rem}
+.t{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--ln)}
+.t th,.t td{padding:7px 10px;border-bottom:1px solid var(--ln);text-align:left;font-variant-numeric:tabular-nums}.t th{font-size:.8rem;color:var(--mu);font-weight:600}
+.n{text-align:right!important}.bar{height:8px;border-radius:4px;background:var(--ac);min-width:2px}.wrap{overflow-x:auto}
+.tag{display:inline-block;font-size:.78rem;padding:1px 7px;border-radius:999px;background:var(--ln);margin:1px 2px 1px 0}
+.marco{font-size:.8rem;color:var(--em)}#erro{color:#c0392b}
+</style></head><body><main>
+<h1>Acessos ao site</h1>
+<div class="mu" id="sub">Carregando…</div>
+<div class="kpis" id="kpis"></div>
+<h2>Por dia (horário de Brasília)</h2><div class="wrap"><table class="t" id="dias"></table></div>
+<h2>De onde vieram (30 dias)</h2><div class="wrap"><table class="t" id="origens"></table></div>
+<h2>Páginas mais vistas (30 dias)</h2><div class="wrap"><table class="t" id="paginas"></table></div>
+<p class="mu">Visitas = páginas abertas. Visitantes = pessoas diferentes no dia (contagem sem guardar IP). Origem: <b>email</b> e <b>whatsapp</b> vêm da marca no link enviado;
+<b>direto</b> = sem marca nem site de origem (inclui e-mails enviados antes da marca e quem digitou o endereço). Quem abre este painel neste navegador deixa de ser contado.
+Cliques em comprar/assinar e vendas vêm do registro do Mercado Pago.</p>
+<p id="erro"></p>
+</main>
+<script>
+// Envios de divulgação (marcos). WhatsApp entra quando a Meta aprovar o modelo e o robô começar (30 por dia).
+const MARCOS = {"2026-12-01":"10 e-mails","2026-12-02":"50 e-mails","2026-12-03":"50 e-mails","2026-12-04":"50 e-mails","2026-12-07":"9 e-mails"};
+const API = "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar";
+try { localStorage.setItem("radar_eu", "1"); } catch (e) {}
+const k = new URLSearchParams(location.hash.slice(1)).get("k") || "";
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const dataBR = (d) => d.split("-").reverse().slice(0, 2).join("/");
+async function carregar() {
+  const r = await fetch(`${API}?acao=acessos&k=${encodeURIComponent(k)}`);
+  const d = await r.json();
+  if (!r.ok) { document.getElementById("erro").textContent = d.mensagem || "Erro ao carregar."; document.getElementById("sub").textContent = ""; return; }
+  const soma = (f) => d.dias.reduce((s, x) => s + x[f], 0);
+  const hoje = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
+  const h = d.dias.find((x) => x.dia === hoje) || { visitas: 0, visitantes: 0 };
+  document.getElementById("sub").textContent = "Atualizado " + new Date(d.atualizado).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }) + " · recarrega sozinho a cada 5 min";
+  document.getElementById("kpis").innerHTML = [["Visitantes hoje", h.visitantes], ["Visitas hoje", h.visitas], ["Visitas (30 dias)", soma("visitas")],
+    ["Cliques comprar/assinar", soma("cliques_comprar")], ["Vendas", soma("vendas")]].map(([a, b]) => `<div class="k"><span class="mu">${a}</span><b>${b}</b></div>`).join("");
+  const dias = [...d.dias].reverse();
+  const max = Math.max(1, ...dias.map((x) => x.visitas));
+  document.getElementById("dias").innerHTML = "<tr><th>Dia</th><th class=n>Visitantes</th><th class=n>Visitas</th><th>Origem</th><th class=n>Cliques comprar</th><th class=n>Vendas</th><th style='width:20%'></th></tr>" +
+    (dias.length ? dias.map((x) => `<tr><td>${dataBR(x.dia)}${MARCOS[x.dia] ? `<div class=marco>${MARCOS[x.dia]}</div>` : ""}</td><td class=n>${x.visitantes}</td><td class=n>${x.visitas}</td>
+      <td>${Object.entries(x.por_origem).sort((a, b) => b[1] - a[1]).map(([o, n]) => `<span class=tag>${esc(o)} ${n}</span>`).join("")}</td>
+      <td class=n>${x.cliques_comprar}</td><td class=n>${x.vendas}</td><td><div class=bar style="width:${(100 * x.visitas / max).toFixed(0)}%"></div></td></tr>`).join("")
+      : "<tr><td colspan=7 class=mu>Nenhuma visita registrada ainda.</td></tr>");
+  const tab = (id, cab, linhas) => document.getElementById(id).innerHTML = cab + (linhas.length ? linhas.join("") : "<tr><td colspan=3 class=mu>Sem dados ainda.</td></tr>");
+  tab("origens", "<tr><th>Origem</th><th class=n>Visitantes</th><th class=n>Visitas</th></tr>", d.origens.map((o) => `<tr><td>${esc(o.origem)}</td><td class=n>${o.visitantes}</td><td class=n>${o.visitas}</td></tr>`));
+  tab("paginas", "<tr><th>Página</th><th class=n>Visitantes</th><th class=n>Visitas</th></tr>", d.paginas.map((o) => `<tr><td>${esc(o.pagina)}</td><td class=n>${o.visitantes}</td><td class=n>${o.visitas}</td></tr>`));
+}
+carregar().catch((e) => document.getElementById("erro").textContent = "Erro ao carregar: " + e);
+setInterval(() => carregar().catch(() => {}), 300000);
+</script></body></html>

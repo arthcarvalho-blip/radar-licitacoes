@@ -718,5 +718,5 @@ h2,h3,h4{font-family:Sora,"Plus Jakarta Sans",system-ui,sans-serif}</style>
   $('[data-back]').forEach(function(b){b.addEventListener('click',function(){if(history.length>1)history.back();else location.reload()})});
 })();
 </script>
-</body>
+<script>(function(){try{if(localStorage.getItem('radar_eu'))return;var q=new URLSearchParams(location.search),h='';try{h=document.referrer?new URL(document.referrer).hostname:''}catch(e){}var x=h&&h!==location.hostname?(/google|bing|duckduckgo|yahoo/.test(h)?'busca':/whatsapp/.test(h)?'whatsapp':/facebook|instagram|linkedin|t\.co/.test(h)?'social':/mail|outlook|live\.com/.test(h)?'email':'outro site'):'';var o=q.get('utm_source')||x||sessionStorage.getItem('radar_o')||'direto';sessionStorage.setItem('radar_o',o);navigator.sendBeacon('https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar?acao=visita',new Blob([JSON.stringify({p:location.pathname,o:o,r:h})],{type:'text/plain'}))}catch(e){}})()</script></body>
 </html>

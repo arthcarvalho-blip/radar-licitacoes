@@ -41,28 +41,24 @@ def main():
     if agora.weekday() >= 5: return log("fim de semana: nada enviado")
     kp = os.path.expanduser("~/.radar/bird.key")
     if not os.path.exists(kp): return log("sem chave em ~/.radar/bird.key: nada enviado")
-    chave = open(kp, encoding="utf-8").read().strip()
+    chave = open(kp, encoding="utf-8-sig").read().strip()  # Bloco de Notas pode gravar BOM
     lista = json.load(open(os.path.join(PASTA, "whatsapp-envio.json"), encoding="utf-8"))
     ep = os.path.join(PASTA, "whatsapp-enviados.json")
     enviados = json.load(open(ep, encoding="utf-8")) if os.path.exists(ep) else {}
     hoje = agora.date().isoformat()
     fila = faltam(lista, enviados, hoje)
-    erros = 0
     for i, item in enumerate(fila):
         try:
             mid = enviar(chave, item)
             enviados[item["to"]] = {"dia": hoje, "id": mid, "empresa": item["parameters"]["empresa"]}
             json.dump(enviados, open(ep, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
             log(f"ok {item['to']} {item['parameters']['empresa']}")
-            erros = 0
         except urllib.error.HTTPError as e:
             txt = e.read().decode(errors="replace")[:200]
             log(f"ERRO {e.code} {item['to']}: {txt}")
-            if e.code in (401, 403) or "template" in txt.lower(): return log("parado: chave ou modelo com problema")
-            enviados[item["to"]] = {"dia": hoje, "erro": f"{e.code}"}  # número sem WhatsApp etc.: conta no limite, não repete
-            json.dump(enviados, open(ep, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-            erros += 1
-            if erros >= 3: return log("parado: 3 erros seguidos")
+            # modelo ainda não aprovado, chave, limite: para a rodada sem marcar o contato; a próxima hora tenta de novo
+            # (número sem WhatsApp não dá erro aqui: a falha chega depois, na entrega)
+            return log("parado: envio recusado, tenta na próxima rodada")
         except Exception as e:  # rede fora: tenta na próxima rodada
             return log(f"parado: {e}")
         if i < len(fila) - 1: time.sleep(random.randint(60, 150))  # espaçado, parece envio humano

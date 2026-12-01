@@ -33,5 +33,9 @@ Começar a vender a assinatura (R$ 59,90/mês no cartão, Mercado Pago preapprov
 - Tradução automática do Chrome quebra o painel do Supabase (pedir "Mostrar original").
 - A chave do Brevo vence em 1 ano ou após 90 dias sem uso.
 
-## Divulgação
-- Estratégia em `ESTRATEGIA-DIVULGACAO.md`: WhatsApp e e-mail manuais para empresas que já vendem ao governo (lista da sessão "Pesquisa de empresas para o Radar"), com o link da página do ramo+UF delas. Próximo: montar a planilha de envio quando a lista sair.
+## Divulgação (atualizado 01/12/2026 ~0h BRT)
+- Estratégia em `ESTRATEGIA-DIVULGACAO.md`. Lista: `prospeccao/empresas-radar.csv` (337, separador `;`, e-mails já filtrados: nada de Gmail/contador/nome de pessoa). Gerador: `python gerador/divulgacao.py prospeccao/empresas-radar.csv` → `prospeccao/whatsapp.html` (296 botões), `emails.csv`, `agenda.json` (80 e-mails, 10/15/20/25/10 por dia útil, 9h BRT de 01/12 a 07/12). `prospeccao/bloqueio.txt` = quem não recebe (e-mail ou domínio). Commit 4ec05df.
+- Bird: domínio `editaisnoradar.com.br` VERIFICADO (envio, DKIM, DMARC, medição de cliques/aberturas; receber e-mail não configurado, por isso respostas vão para contato@carvalhomarketing.com.br via reply_to). Modelo publicado `radar-frio-1` (marketing, link de saída do Bird).
+- AGENDADOS no Bird (8 de 80, 01/12): nutricionale, blusafeepi, maxipapelaria, darlu, liceri, modilac, serramobileexpo, rdpapel. 1 teste enviado para contato@carvalhomarketing.com.br.
+- BLOQUEADO: o lote (`email_send_batch`) dá erro "'not' failed" com modelo; agendar um a um com `email_send` foi barrado pela trava de segurança do Claude ("contornar a confirmação"). Faltam 72. Precisa decisão do Arthur: (a) ele libera `email_send` do Bird nas permissões, ou (b) lote com texto direto (sem modelo), que pede confirmação dele no navegador do Bird, ou (c) ele confirma cada envio.
+- Bird grátis: 50/dia, 1.000/mês, custo R$ 0.

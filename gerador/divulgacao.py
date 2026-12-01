@@ -1,0 +1,148 @@
+"""Monta os arquivos de envio da divulgação a partir da lista de empresas.
+
+Uso: python gerador/divulgacao.py prospeccao/empresas-radar.csv
+Saída (pasta prospeccao/, fora do git porque tem contatos):
+  whatsapp.html  1 botão por empresa: abre o WhatsApp com a mensagem pronta; marca "enviado" no navegador.
+  emails.csv     e-mail, empresa, assunto e texto já preenchidos (para o disparo pelo Bird).
+Telefone/e-mail que faltarem são buscados pelo CNPJ no cadastro público da Receita (BrasilAPI), com cache.
+"""
+import csv, datetime as dt, html, json, os, re, sys, time, urllib.parse, urllib.request
+
+RAIZ = os.path.join(os.path.dirname(__file__), "..")
+PASTA = os.path.join(RAIZ, "prospeccao")
+SITE = "https://licitacoesnoradar.com.br"
+RAMO_NOME = {"limpeza": "material de limpeza", "epi": "EPI", "escritorio": "material de escritório", "alimentos": "alimentos",
+             "construcao": "material de construção", "informatica": "informática", "uniformes": "uniformes", "mobiliario": "mobiliário"}
+HOJE = dt.datetime.now(dt.timezone(dt.timedelta(hours=-3))).date()
+
+
+def col(linha, *nomes):
+    """Pega a 1ª coluna que existir, aceitando variações de nome (Nome/nome/razao_social...)."""
+    chaves = {re.sub(r"[^a-z]", "", k.lower()): k for k in linha}
+    for n in nomes:
+        k = chaves.get(n)
+        if k and (linha[k] or "").strip(): return linha[k].strip()
+    return ""
+
+
+def contagens():
+    """{(ramo, UF): (abertos, encerram_em_7_dias)} a partir de saida/<ramo>.json."""
+    c = {}
+    for ramo in RAMO_NOME:
+        p = os.path.join(RAIZ, "saida", f"{ramo}.json")
+        if not os.path.exists(p): continue
+        for l in json.load(open(p, encoding="utf-8"))["linhas"]:
+            a, m = c.get((ramo, l["uf"]), (0, 0))
+            try: perto = 0 <= (dt.date.fromisoformat(l["fim_propostas"][:10]) - HOJE).days <= 7
+            except (ValueError, TypeError): perto = False
+            c[(ramo, l["uf"])] = (a + 1, m + perto)
+    return c
+
+
+def receita(cnpj, cache):
+    if cnpj in cache: return cache[cnpj]
+    try:
+        r = json.load(urllib.request.urlopen(f"https://brasilapi.com.br/api/cnpj/v1/{cnpj}", timeout=20))
+        cache[cnpj] = {"tel": [r.get("ddd_telefone_1") or "", r.get("ddd_telefone_2") or ""], "email": (r.get("email") or "").lower(),
+                       "fantasia": r.get("nome_fantasia") or "", "razao": r.get("razao_social") or ""}
+    except Exception as e:  # CNPJ inexistente ou API fora: segue sem contato, não trava a lista
+        cache[cnpj] = {"tel": [], "email": "", "fantasia": "", "razao": "", "erro": str(e)[:80]}
+    time.sleep(0.4)  # BrasilAPI limita requisições; ~2/s é seguro
+    return cache[cnpj]
+
+
+def celular(tel):
+    """'11987654321' -> '5511987654321'; fixo também vale (muita empresa usa WhatsApp Business no fixo)."""
+    d = re.sub(r"\D", "", tel or "")
+    if d.startswith("55") and len(d) in (12, 13): d = d[2:]
+    return "55" + d if len(d) in (10, 11) else ""
+
+
+def nome_bonito(s):
+    s = re.sub(r"\s+(LTDA|EIRELI|ME|EPP|S/?A|S\.A\.?)\.?$", "", s.strip(), flags=re.I)
+    return s.title() if s.isupper() else s
+
+
+def mensagens(empresa, ramo, uf, n, m):
+    link = f"{SITE}/{ramo}/{uf.lower()}.html"
+    r = RAMO_NOME[ramo]
+    urg = f", {m} fecham nos próximos 7 dias" if m else ""
+    zap = (f"Bom dia! Aqui é o Arthur, do Licitações no Radar. Vi que a {empresa} já fornece {r} para órgãos públicos.\n"
+           f"Hoje tem {n} editais de {r} abertos em {uf}{urg}. Separei aqui: {link}\n"
+           f"Se fizer sentido, o painel completo com todos os estados sai R$ 59,90/mês, cancela quando quiser. "
+           f"Se não tiver interesse, é só me avisar que não mando mais.")
+    assunto = f"{n} editais de {r} abertos em {uf} hoje"
+    corpo = (f"Olá, equipe da {empresa}.\n\nVi no Portal Nacional de Contratações Públicas que vocês já fornecem {r} para o governo. "
+             f"Hoje há {n} editais de {r} abertos em {uf}{urg.replace('fecham', 'encerram')}:\n{link}\n\n"
+             f"O Licitações no Radar confere todo dia de manhã os editais novos do PNCP e coloca num painel com filtro por ramo, estado e palavra, "
+             f"e download em Excel. R$ 59,90/mês, cancela quando quiser, reembolso em 7 dias.\n\nArthur — Licitações no Radar")
+    return zap, assunto, corpo
+
+
+def main(entrada):
+    os.makedirs(PASTA, exist_ok=True)
+    cpath = os.path.join(PASTA, "cnpj_cache.json")
+    cache = json.load(open(cpath, encoding="utf-8")) if os.path.exists(cpath) else {}
+    cont = contagens()
+    linhas = list(csv.DictReader(open(entrada, encoding="utf-8-sig")))
+    vistos, zaps, mails, sem, sem_edital = set(), [], [], 0, 0
+    for l in linhas:
+        ramo = col(l, "ramo").lower()
+        uf = col(l, "uf", "estado").upper()
+        if ramo not in RAMO_NOME or len(uf) != 2: continue
+        n, m = cont.get((ramo, uf), (0, 0))
+        if not n:  # sem edital aberto no estado dela hoje: a mensagem não tem gancho, fica para outro dia
+            sem_edital += 1; continue
+        cnpj = re.sub(r"\D", "", col(l, "cnpj"))
+        tel = col(l, "telefone", "whatsapp", "celular", "fone")
+        email = col(l, "email", "contatoemail").lower()
+        contato = col(l, "contato", "contatopublico")
+        if not email and "@" in contato: email = contato.lower()
+        if not tel and re.search(r"\d{8}", re.sub(r"\D", "", contato)): tel = contato
+        nome = col(l, "nomefantasia", "fantasia", "nome", "empresa", "razaosocial", "razao")
+        if len(cnpj) == 14 and (not tel or not email or not nome):
+            r = receita(cnpj, cache)
+            tel = tel or next((t for t in r["tel"] if t), "")
+            email = email or r["email"]
+            nome = nome or r["fantasia"] or r["razao"]
+        nome = nome_bonito(nome or "sua empresa")
+        chave = cnpj or nome.lower()
+        if chave in vistos: continue
+        vistos.add(chave)
+        zap, assunto, corpo = mensagens(nome, ramo, uf, n, m)
+        fone = celular(tel)
+        if fone: zaps.append((nome, ramo, uf, n, fone, zap))
+        if "@" in email: mails.append({"email": email, "empresa": nome, "ramo": ramo, "uf": uf, "assunto": assunto, "texto": corpo})
+        if not fone and "@" not in email: sem += 1
+    json.dump(cache, open(cpath, "w", encoding="utf-8"), ensure_ascii=False)
+
+    zaps.sort(key=lambda z: -z[3])  # mais editais abertos primeiro
+    itens = "".join(
+        f'<li><div><b>{html.escape(z[0])}</b><span>{RAMO_NOME[z[1]]} · {z[2]} · {z[3]} editais</span></div>'
+        f'<a target="_blank" rel="noopener" href="https://wa.me/{z[4]}?text={urllib.parse.quote(z[5])}">Abrir WhatsApp</a></li>'
+        for z in zaps)
+    open(os.path.join(PASTA, "whatsapp.html"), "w", encoding="utf-8").write(f"""<!doctype html><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1"><title>Envio WhatsApp — Radar</title>
+<style>body{{font:16px system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#141a26;background:#f6f7fb}}
+h1{{font-size:1.3rem}}ul{{list-style:none;padding:0}}li{{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border:1px solid #dde2ec;border-radius:12px;padding:12px 14px;margin:8px 0}}
+li span{{display:block;color:#5d6779;font-size:.85rem}}a{{background:#1fa855;color:#fff;text-decoration:none;font-weight:700;padding:10px 14px;border-radius:10px;white-space:nowrap}}
+li.ok{{opacity:.45}}li.ok a{{background:#8a93a5}}#p{{color:#5d6779}}</style>
+<h1>Envio pelo WhatsApp — {HOJE.strftime('%d/%m/%Y')}</h1>
+<p id=p></p><p>Clique em <b>Abrir WhatsApp</b>, confira e aperte <b>Enviar</b>. A linha fica cinza sozinha. Meta: 20 a 30 por dia.</p>
+<ul>{itens}</ul>
+<script>const K='radar-zap-ok';let ok={{}};try{{ok=JSON.parse(localStorage.getItem(K)||'{{}}')}}catch(e){{}}
+const T=document.querySelectorAll('li'),P=document.getElementById('p');
+function conta(){{P.textContent=Object.keys(ok).length+' de '+T.length+' enviados'}}
+T.forEach(li=>{{const a=li.querySelector('a'),id=a.href.split('?')[0];if(ok[id])li.classList.add('ok');
+a.addEventListener('click',()=>{{ok[id]=Date.now();li.classList.add('ok');try{{localStorage.setItem(K,JSON.stringify(ok))}}catch(e){{}};conta()}})}});conta()</script>""")
+
+    with open(os.path.join(PASTA, "emails.csv"), "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["email", "empresa", "ramo", "uf", "assunto", "texto"])
+        w.writeheader(); w.writerows(mails)
+    print(f"{len(linhas)} empresas | {len(zaps)} com WhatsApp | {len(mails)} com e-mail | {sem} sem contato | {sem_edital} sem edital aberto na UF hoje")
+
+
+if __name__ == "__main__":
+    assert celular("(11) 98765-4321") == "5511987654321" and celular("1133334444") == "551133334444" and celular("123") == ""
+    assert nome_bonito("LIMPA TUDO COMERCIO LTDA") == "Limpa Tudo Comercio"
+    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(PASTA, "empresas-radar.csv"))

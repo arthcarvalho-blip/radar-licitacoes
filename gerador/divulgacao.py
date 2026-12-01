@@ -70,7 +70,18 @@ def celular(tel):
 
 def nome_bonito(s):
     s = re.sub(r"\s+(LTDA|EIRELI|ME|EPP|S/?A|S\.A\.?)\.?$", "", s.strip(), flags=re.I)
-    return s.title() if s.isupper() else s
+    s = s.title() if s.isupper() else s
+    return re.sub(r"\b(De|Da|Do|Das|Dos|E)\b", lambda x: x.group(1).lower(), s)
+
+
+GENERICO = r"\b(com[eé]rcio|ind[uú]stria|distribui[cç][aã]o|distribuidora|servi[cç]os|atacad\w*|importa[cç][aã]o|representa[cç]\w*|empresa|grupo|equipamentos|materiais|produtos|solu[cç][oõ]es|assessoria|m[aá]quinas|tecnologia|eletr[oô]nicos)\b"
+
+
+def nome_curto(s):
+    """'Nutricionale Comercio de Alimentos' -> 'Nutricionale' (soa humano no assunto); se começar pelo genérico, fica inteiro."""
+    m = re.search(GENERICO, s, flags=re.I)
+    curto = s[:m.start()].strip(" -&,.") if m else s
+    return curto if len(curto) >= 3 else s
 
 
 def mensagens(empresa, ramo, uf, n, m):
@@ -81,12 +92,22 @@ def mensagens(empresa, ramo, uf, n, m):
            f"Hoje tem {n} editais de {r} abertos em {uf}{urg}. Separei aqui: {link}\n"
            f"Se fizer sentido, o painel completo com todos os estados sai R$ 59,90/mês, cancela quando quiser. "
            f"Se não tiver interesse, é só me avisar que não mando mais.")
-    assunto = f"{n} editais de {r} abertos em {uf} hoje"
-    corpo = (f"Olá, equipe da {empresa}.\n\nVi no Portal Nacional de Contratações Públicas que vocês já fornecem {r} para o governo. "
-             f"Hoje há {n} editais de {r} abertos em {uf}{urg.replace('fecha', 'encerra')}:\n{link}\n\n"
-             f"O Licitações no Radar confere todo dia de manhã os editais novos do PNCP e coloca num painel com filtro por ramo, estado e palavra, "
-             f"e download em Excel. R$ 59,90/mês, cancela quando quiser, reembolso em 7 dias.\n\nArthur — Licitações no Radar")
-    return zap, assunto, corpo
+    e = nome_curto(empresa)
+    pl = lambda k, um, varios: um if k == 1 else varios
+    if m:
+        assunto = f"{e}: {m} {pl(m, 'edital', 'editais')} de {r} {pl(m, 'fecha', 'fecham')} esta semana em {uf}"
+        urg_txt = f", e {m} {pl(m, 'fecha', 'fecham')} nos próximos 7 dias"
+    else:
+        assunto, urg_txt = f"{e}: {n} {pl(n, 'edital', 'editais')} de {r} {pl(n, 'aberto', 'abertos')} hoje em {uf}", ""
+    corpo = (f"Olá, equipe da {e}.\n\nVocês já vendem {r} para o governo, então vou direto: hoje há {n} {pl(n, 'edital', 'editais')} "
+             f"de {r} {pl(n, 'aberto', 'abertos')} em {uf}{urg_txt}.\n\nA lista de hoje está aqui, aberta e sem cadastro:\n{link}\n\n"
+             f"Edital bom raramente se perde por preço. Se perde porque alguém viu tarde.\n\n"
+             f"O Licitações no Radar confere o PNCP toda manhã e mostra só o seu ramo e o seu estado, com prazo, link do edital e planilha em Excel. "
+             f"R$ 59,90/mês, cancela quando quiser, e devolvemos o valor em até 7 dias se não servir.\n\n"
+             f"Vale 2 minutos olhar a lista de hoje?\n\nArthur\nLicitações no Radar")
+    params = {"assunto": assunto, "empresa": e, "ramo": r, "uf": uf, "n": f"{n} {pl(n, 'edital', 'editais')}",
+              "aberto": pl(n, 'aberto', 'abertos'), "urg": urg_txt, "link": link}  # campos do modelo radar-frio-2 no Bird
+    return zap, assunto, corpo, params
 
 
 def main(entrada):
@@ -124,11 +145,11 @@ def main(entrada):
         chave = cnpj or nome.lower()
         if chave in vistos: continue
         vistos.add(chave)
-        zap, assunto, corpo = mensagens(nome, ramo, uf, n, m)
+        zap, assunto, corpo, params = mensagens(nome, ramo, uf, n, m)
         fone = "" if "repetido" in col(l, "fontecontato").lower() else celular(tel)  # telefone repetido = provável contador, não manda WhatsApp
         if fone: zaps.append((nome, ramo, uf, n, fone, zap))
         if "@" in email and email not in bloq and email.split("@")[1] not in bloq and email not in {x["email"] for x in mails}:  # mesmo e-mail em várias empresas: 1 só
-            mails.append({"email": email, "empresa": nome, "ramo": ramo, "uf": uf, "assunto": assunto, "texto": corpo})
+            mails.append({"email": email, "empresa": nome, "ramo": ramo, "uf": uf, "assunto": assunto, "texto": corpo, "params": params})
         if not fone and "@" not in email: sem += 1
     json.dump(cache, open(cpath, "w", encoding="utf-8"), ensure_ascii=False)
 
@@ -153,7 +174,7 @@ T.forEach(li=>{{const a=li.querySelector('a'),id=a.href.split('?')[0];if(ok[id])
 a.addEventListener('click',()=>{{ok[id]=Date.now();li.classList.add('ok');try{{localStorage.setItem(K,JSON.stringify(ok))}}catch(e){{}};conta()}})}});conta()</script>""")
 
     with open(os.path.join(PASTA, "emails.csv"), "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["email", "empresa", "ramo", "uf", "assunto", "texto"])
+        w = csv.DictWriter(f, fieldnames=["email", "empresa", "ramo", "uf", "assunto", "texto"], extrasaction="ignore")
         w.writeheader(); w.writerows(mails)
     json.dump(agenda(mails), open(os.path.join(PASTA, "agenda.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"{len(linhas)} empresas | {len(zaps)} com WhatsApp | {len(mails)} com e-mail | {sem} sem contato | {sem_edital} sem edital aberto na UF hoje")
@@ -171,12 +192,11 @@ def agenda(mails, inicio=None):
         cota = RAMPA[n] if n < len(RAMPA) else 40
         for i, m in enumerate(fila[:cota]):
             quando = dt.datetime(dia.year, dia.month, dia.day, 12, 0, tzinfo=dt.timezone.utc) + dt.timedelta(minutes=4 * i)  # 12h UTC = 9h BRT
-            corpo_html = "".join(f"<p>{html.escape(p).replace(chr(10), '<br>')}</p>" for p in m["texto"].split("\n\n"))
-            corpo_html = re.sub(r"(https://[^\s<]+)", r'<a href="\1">\1</a>', corpo_html)
             out.append({"from": {"email": "contato@editaisnoradar.com.br", "name": "Arthur — Licitações no Radar"},
                         "to": [m["email"]], "reply_to": ["contato@editaisnoradar.com.br"], "category": "marketing",
-                        "subject": m["assunto"], "text": m["texto"], "html": corpo_html, "track_opens": True, "track_clicks": True,
-                        "tags": {"campanha": "radar-frio-1", "ramo": m["ramo"]}, "scheduled_at": quando.isoformat().replace("+00:00", "Z")})
+                        "template": {"slug": "radar-frio-2", "language": "pt-BR", "parameters": m["params"]},
+                        "idempotency_key": f"radar-frio-2/{m['email']}",
+                        "tags": {"campanha": "radar-frio-2", "ramo": m["ramo"]}, "scheduled_at": quando.isoformat().replace("+00:00", "Z")})
         fila, dia, n = fila[cota:], dia + dt.timedelta(days=1), n + 1
     return out
 
@@ -184,5 +204,6 @@ def agenda(mails, inicio=None):
 if __name__ == "__main__":
     assert celular("(11) 98765-4321") == "5511987654321" and celular("1133334444") == "551133334444" and celular("123") == ""
     assert ramo_chave("Material de escritório e expediente") == "escritorio" and ramo_chave("Assessoria em licitações") == ""
-    assert nome_bonito("LIMPA TUDO COMERCIO LTDA") == "Limpa Tudo Comercio"
+    assert nome_bonito("LIMPA TUDO COMERCIO LTDA") == "Limpa Tudo Comercio" and nome_curto("Limpa Tudo Comercio") == "Limpa Tudo"
+    assert nome_curto("Distribuidora Sol") == "Distribuidora Sol" and nome_bonito("CASA DE PAO") == "Casa de Pao"
     main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(PASTA, "empresas-radar.csv"))

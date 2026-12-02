@@ -39,6 +39,7 @@ def main():
     nome = next((n for n in ("bird-email.key", "bird.key") if os.path.exists(os.path.join(RADAR, n))), None)
     if not nome: return log("parado: falta a chave do Bird em ~/.radar")
     chave = open(os.path.join(RADAR, nome)).read().strip()
+    if not (chave.isascii() and chave.startswith("bk_") and not any(c.isspace() for c in chave)): return log(f"parado: {nome} não tem só a chave")  # senão o erro do urllib mostra a chave
     adm = open(os.path.join(RADAR, "admin.key")).read().strip()
     linhas = []
     try:

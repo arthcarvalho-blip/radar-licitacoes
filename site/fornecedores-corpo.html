@@ -1,0 +1,108 @@
+<style>
+.forn [hidden]{display:none!important}
+.forn{--g:linear-gradient(110deg,#1f5eff,#00a9c9)}
+.forn .topo{background:linear-gradient(135deg,#0a1f3d 0%,#12315c 60%,#0b4a7a 100%);color:#fff;border-radius:22px;padding:34px 26px;position:relative;overflow:hidden;box-shadow:0 30px 60px -28px rgba(10,31,61,.45)}
+.forn .topo::after{content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(0,169,201,.45),transparent 70%)}
+.forn .topo h1{color:#fff;font-size:clamp(1.6rem,6vw,2.5rem);margin:.3em 0 .4em;max-width:18ch}
+.forn .topo .tag{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#7fe3f5}
+.forn .topo p{color:#d7e3f5;max-width:52ch;font-size:1.04rem}
+.forn .hl{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.forn .topo .hl{background:linear-gradient(110deg,#7fb0ff,#7fe3f5);-webkit-background-clip:text;background-clip:text}
+.forn .cta2{display:inline-block;margin-top:18px;background:var(--g);color:#fff;font-weight:800;text-transform:uppercase;letter-spacing:.05em;text-decoration:none;border-radius:999px;padding:14px 24px}
+.forn .cta2:hover{color:#fff;filter:brightness(1.08)}
+.forn .num{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0 0}
+.forn .num div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 14px}
+.forn .num b{display:block;font-size:1.6rem;font-family:Sora,system-ui,sans-serif;color:#fff}
+.forn .num span{font-size:.82rem;color:#b9cbe6}
+.forn .passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:10px;padding:0;list-style:none;counter-reset:p}
+.forn .passos li{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;counter-increment:p;position:relative}
+.forn .passos li::before{content:counter(p);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--g);color:#fff;font-weight:800;margin-bottom:10px}
+.forn .passos b{display:block;color:var(--navy);margin-bottom:4px}
+.forn .ramos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;padding:0;list-style:none}
+.forn .ramos li{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.forn .ramos b{color:var(--navy);display:block}
+.forn .ramos .q{font-size:.86rem;color:var(--mut)}
+.forn .garante{background:#e9f7f1;border:1px solid #bfe6d4;border-radius:16px;padding:16px 18px;color:#0b5a3e}
+.forn form{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;display:grid;gap:14px;box-shadow:0 12px 32px -14px rgba(10,31,61,.18)}
+.forn form label{font-weight:600;font-size:.92rem;display:grid;gap:6px}
+.forn input[type=text],.forn input[type=email],.forn input[type=tel]{font:inherit;padding:12px;border:1px solid #c4d2e6;border-radius:12px;width:100%}
+.forn fieldset{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0}
+.forn legend{font-weight:600;font-size:.92rem;padding:0 6px}
+.forn .chk{display:flex;flex-wrap:wrap;gap:8px 14px}
+.forn .chk label{display:flex;align-items:center;gap:6px;font-weight:400}
+.forn .hp{position:absolute;left:-9999px}
+.forn button{font:inherit;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:var(--g);color:#fff;border:0;border-radius:999px;padding:15px 22px;cursor:pointer}
+.forn button[disabled]{opacity:.6}
+.forn #msg{font-weight:600;margin:0}.forn .ok{color:#0d8a5f}.forn .err{color:#b3261e}
+.forn .mu{color:var(--mut);font-size:.88rem}
+</style>
+<div class="forn">
+<section class="topo" style="padding-block:34px">
+<span class="tag">Para fornecedores do Nordeste</span>
+<h1>Pedidos de compra <span class="hl">chegando até você</span></h1>
+<p>Prefeituras, órgãos e instituições abrem pedidos de compra todos os dias. Eu acompanho tudo e mando para a sua empresa só os pedidos do seu ramo e da sua região, assim que saem. Sem mensalidade: você só paga se fechar.</p>
+<a class="cta2" href="#cadastro">Cadastrar minha empresa grátis</a>
+<div class="num" id="num" hidden>
+<div><b id="n-total">–</b><span>pedidos abertos agora</span></div>
+<div><b id="n-uf">9</b><span>estados acompanhados</span></div>
+<div><b>2x</b><span>atualização por dia</span></div>
+</div>
+</section>
+
+<h2>Como funciona</h2>
+<ol class="passos">
+<li><b>Cadastre sua empresa</b>Escolha seu ramo e os estados que você atende. Leva 1 minuto.</li>
+<li><b>Receba os pedidos</b>Os pedidos abertos que servem para você chegam no seu e-mail, com prazo, valor estimado e link oficial.</li>
+<li><b>Proponha e feche</b>Você manda a proposta em nome da sua empresa. Fechou e recebeu? Paga 5% de êxito. Não fechou? Não paga nada.</li>
+</ol>
+
+<h2>Ramos atendidos</h2>
+<ul class="ramos">
+<li><b>Locação de veículos</b><span class="q" data-cat="locacao_veiculos">Com ou sem motorista, vans, ônibus</span></li>
+<li><b>Eventos e coffee break</b><span class="q" data-cat="eventos_coffee">Buffet, auditório, hospedagem, estrutura</span></li>
+<li><b>Gráfica</b><span class="q" data-cat="grafica">Impressos, banners, material gráfico</span></li>
+<li><b>Outro ramo?</b><span class="q">Cadastre também. Novos ramos entram conforme a procura.</span></li>
+</ul>
+
+<h2>Sem risco para você</h2>
+<p class="garante"><b>Sem mensalidade e sem custo antecipado.</b> A taxa de êxito é de 5% sobre o valor que você efetivamente receber, paga em até 10 dias depois de cada recebimento, e vale também para renovações e aditivos do mesmo contrato. Pedido que não virar contrato não custa nada. Para sair, basta responder "remover" a qualquer e-mail.</p>
+
+<h2 id="cadastro">Cadastre sua empresa</h2>
+<form id="f" novalidate>
+<label>Nome da empresa<input type="text" name="empresa" required maxlength="200" autocomplete="organization"></label>
+<label>E-mail de quem cuida das propostas<input type="email" name="email" required maxlength="120" autocomplete="email"></label>
+<label>Nome de quem cuida das propostas<input type="text" name="contato" maxlength="120" autocomplete="name"></label>
+<label>WhatsApp<input type="tel" name="whatsapp" maxlength="30" placeholder="(86) 99999-9999" autocomplete="tel"></label>
+<label>CNPJ<input type="text" name="cnpj" maxlength="20"></label>
+<fieldset><legend>Seu ramo</legend><div class="chk">
+<label><input type="checkbox" name="categorias" value="locacao_veiculos">Locação de veículos</label>
+<label><input type="checkbox" name="categorias" value="eventos_coffee">Eventos, coffee break, hospedagem</label>
+<label><input type="checkbox" name="categorias" value="grafica">Gráfica</label>
+<label><input type="checkbox" name="categorias" value="outros" id="c-outros">Outro</label>
+</div>
+<label id="l-outro" hidden style="margin-top:10px">Qual o seu ramo?<input type="text" name="ramo_outro" maxlength="120" placeholder="Ex.: material de limpeza, uniformes, informática"></label>
+</fieldset>
+<fieldset><legend>Estados que você atende</legend><div class="chk">
+<label><input type="checkbox" name="ufs" value="PI">PI</label><label><input type="checkbox" name="ufs" value="MA">MA</label><label><input type="checkbox" name="ufs" value="CE">CE</label><label><input type="checkbox" name="ufs" value="PE">PE</label><label><input type="checkbox" name="ufs" value="RN">RN</label><label><input type="checkbox" name="ufs" value="PB">PB</label><label><input type="checkbox" name="ufs" value="AL">AL</label><label><input type="checkbox" name="ufs" value="SE">SE</label><label><input type="checkbox" name="ufs" value="BA">BA</label>
+</div></fieldset>
+<input class="hp" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input type="checkbox" name="aceite"> <span>Li e aceito as condições (taxa de êxito de 5% só se fechar) e quero receber os pedidos por e-mail.</span></label>
+<button type="submit">Quero receber os pedidos</button>
+<p id="msg" role="status"></p>
+<p class="mu">Arthur Carvalho · intermediação comercial no Nordeste · holisticacarvalho@gmail.com</p>
+</form>
+</div>
+<script>
+(function(){const API='https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/elo-cadastro';
+const f=document.getElementById('f'),m=document.getElementById('msg'),co=document.getElementById('c-outros'),lo=document.getElementById('l-outro');
+co.addEventListener('change',()=>{lo.hidden=!co.checked});
+fetch(API).then(r=>r.json()).then(j=>{if(!j||!j.total)return;document.getElementById('n-total').textContent=j.total;document.getElementById('num').hidden=false;
+(j.por_categoria||[]).forEach(c=>{const e=document.querySelector('[data-cat="'+c.categoria+'"]');if(e)e.textContent=c.pedidos+' pedidos abertos agora';});}).catch(()=>{});
+f.addEventListener('submit',async e=>{e.preventDefault();const d=new FormData(f);
+const body={empresa:d.get('empresa'),email:d.get('email'),contato:d.get('contato'),whatsapp:d.get('whatsapp'),cnpj:d.get('cnpj'),site:d.get('site'),ramo_outro:d.get('ramo_outro'),categorias:d.getAll('categorias'),ufs:d.getAll('ufs'),aceite:!!d.get('aceite')};
+const b=f.querySelector('button');b.disabled=true;m.className='';m.textContent='Enviando...';
+try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const j=await r.json();
+if(j.ok){m.className='ok';m.textContent=j.pedidos_abertos?('Cadastro feito! Agora há '+j.pedidos_abertos+' pedidos abertos no seu ramo e região. Eles chegam no seu e-mail em breve.'):'Cadastro feito! Os pedidos do seu ramo e região chegam no seu e-mail assim que forem publicados.';f.reset();lo.hidden=true;}
+else{m.className='err';m.textContent=j.erro||'Não deu certo, tente de novo.';}}catch(_){m.className='err';m.textContent='Sem conexão. Tente de novo.';}
+b.disabled=false;});})();
+</script>

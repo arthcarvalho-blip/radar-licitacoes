@@ -70,8 +70,8 @@ CORRECOES = [
     # rodapé/cabeçalho: área do assinante, como funciona e regras precisam ficar a um clique
     ('<li><a href="{{URL_HOME}}#faq">Perguntas frequentes</a></li></ul>',
      '<li><a href="{{URL_HOME}}#faq">Perguntas frequentes</a></li><li><a href="{{URL_HOME}}como-funciona.html">Como funciona</a></li>'
-     '<li><a href="{{URL_HOME}}regras.html">Regras e reembolso</a></li><li><a href="{{URL_HOME}}painel/">Área do assinante</a></li></ul>'),
-    ('</nav><a class="btn btn--sm header-cta"', '<a href="{{URL_HOME}}painel/">Área do assinante</a></nav><a class="btn btn--sm header-cta"'),
+     '<li><a href="{{URL_HOME}}regras.html">Regras e reembolso</a></li><li><a href="{{URL_HOME}}fornecedores.html">Para fornecedores</a></li><li><a href="{{URL_HOME}}painel/">Área do assinante</a></li></ul>'),
+    ('</nav><a class="btn btn--sm header-cta"', '<a href="{{URL_HOME}}fornecedores.html">Para fornecedores</a><a href="{{URL_HOME}}painel/">Área do assinante</a></nav><a class="btn btn--sm header-cta"'),
     # títulos de bloco: CAIXA ALTA (já no kit) com Sora
     ("</style>", 'h2,h3,h4{font-family:Sora,"Plus Jakarta Sans",system-ui,sans-serif}</style>'),
 ]
@@ -485,6 +485,9 @@ Entra só o que tem órgão, UF, objeto, link e prazo de propostas ainda aberto 
 <li><b>Reembolso:</b> a pedido, em até 7 dias de cada pagamento, pelo próprio painel. <b>O acesso daquele pagamento termina no momento do reembolso</b> e a renovação é cancelada.</li>
 <li><b>Contestação no cartão (chargeback) ou disputa:</b> o acesso é suspenso automaticamente enquanto o pagamento não estiver aprovado.</li>
 <li><b>Dados:</b> públicos, do PNCP. Da sua conta guardamos o e-mail de acesso e os números da assinatura e dos pagamentos. Não há senha: o acesso é por link enviado ao seu e-mail. Os dados do cartão ficam só no Mercado Pago.</li></ul>""", "regras.html")
+    urls.append(pagina("Receba pedidos de compra da sua região — Licitações no Radar",
+                       "Fornecedor do Nordeste: receba pedidos de compra do seu ramo e região. Sem mensalidade, você só paga 5% se fechar.",
+                       open(os.path.join(RAIZ, "site", "fornecedores-corpo.html"), encoding="utf-8").read(), "fornecedores.html"))
     pagina("Seu pedido — Licitações no Radar", "Download e pedido.", """<h1>Seu pedido</h1><div id=st class=box>Conferindo o pagamento no Mercado Pago…</div>
 <div id=acoes hidden><p><a id=dl class=cta href=#>Baixar planilha</a></p><p class=mu>Guarde esta página: o link vale para baixar de novo.</p>
 <p><button class=cta id=cor>Pedir correção</button> <button class=cta id=ree>Pedir reembolso</button></p><p id=msg></p></div>

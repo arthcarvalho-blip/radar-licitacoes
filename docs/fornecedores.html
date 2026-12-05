@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Receba pedidos de compra da sua região — Licitações no Radar</title>
+<meta name="description" content="Fornecedor do Nordeste: receba pedidos de compra de locação de veículos, eventos e gráfica. Sem mensalidade. Você só paga 5% se fechar.">
+<link rel="canonical" href="https://licitacoesnoradar.com.br/fornecedores.html">
+<meta name="theme-color" content="#0a1f3d">
+<meta property="og:title" content="Receba pedidos de compra da sua região">
+<meta property="og:description" content="Sem mensalidade. Você só paga 5% se fechar.">
+<meta property="og:url" content="https://licitacoesnoradar.com.br/fornecedores.html">
+<link rel="icon" type="image/svg+xml" href="https://licitacoesnoradar.com.br/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--navy:#0a1f3d;--tx:#0b1b33;--tx2:#41536e;--line:#dbe4f0;--bl:#1f5eff;--gr:#0d8a5f;--grad:linear-gradient(110deg,#1f5eff,#00a9c9)}
+*{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans",system-ui,Arial,sans-serif;background:var(--bg);color:var(--tx);line-height:1.6}
+.wrap{max-width:760px;margin:auto;padding:28px 20px 60px}
+header a{font-weight:800;color:var(--navy);text-decoration:none;letter-spacing:.04em}
+h1{font-size:clamp(1.6rem,6vw,2.4rem);text-transform:uppercase;line-height:1.15;color:var(--navy);margin:28px 0 12px}
+.hl{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--tx2);font-size:1.05rem}
+.pts{display:grid;gap:10px;margin:24px 0;padding:0;list-style:none}
+.pts li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.pts b{color:var(--navy)}
+form{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:14px;box-shadow:0 12px 32px -14px rgba(10,31,61,.18)}
+label{font-weight:600;font-size:.92rem;display:grid;gap:6px}
+input[type=text],input[type=email],input[type=tel]{font:inherit;padding:12px;border:1px solid #c4d2e6;border-radius:12px}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+legend{font-weight:600;font-size:.92rem;padding:0 6px}
+.chk{display:flex;flex-wrap:wrap;gap:8px 14px}
+.chk label{display:flex;align-items:center;gap:6px;font-weight:400}
+.hp{position:absolute;left:-9999px}
+button{font:inherit;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:var(--grad);color:#fff;border:0;border-radius:999px;padding:14px 22px;cursor:pointer}
+button[disabled]{opacity:.6}
+#msg{font-weight:600}
+.ok{color:var(--gr)}.err{color:#b3261e}
+small{color:var(--tx2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a href="https://licitacoesnoradar.com.br/">LICITAÇÕES NO RADAR</a></header>
+
+<h1>Receba pedidos de compra <span class="hl">da sua região</span></h1>
+<p class="lead">Eu acompanho todo dia os pedidos de compra abertos no Nordeste e mando para você só os que servem para a sua empresa, assim que são publicados.</p>
+
+<ul class="pts">
+<li><b>Sem mensalidade e sem custo antecipado.</b> Cadastro grátis.</li>
+<li><b>Você manda a proposta em nome próprio</b>, com o CNPJ da sua empresa.</li>
+<li><b>Só paga se fechar:</b> taxa de êxito de 5% sobre o valor que você receber, em até 10 dias depois de cada recebimento. Vale também para renovações e aditivos do mesmo contrato.</li>
+<li><b>Ramos atendidos hoje:</b> locação de veículos (com ou sem motorista), eventos/coffee break/hospedagem e gráfica.</li>
+</ul>
+
+<form id="f" novalidate>
+<label>Nome da empresa<input type="text" name="empresa" required maxlength="200"></label>
+<label>E-mail de quem cuida das propostas<input type="email" name="email" required maxlength="120"></label>
+<label>Nome de quem cuida das propostas<input type="text" name="contato" maxlength="120"></label>
+<label>WhatsApp<input type="tel" name="whatsapp" maxlength="30" placeholder="(86) 99999-9999"></label>
+<label>CNPJ<input type="text" name="cnpj" maxlength="20"></label>
+<fieldset><legend>Ramo</legend><div class="chk">
+<label><input type="checkbox" name="categorias" value="locacao_veiculos">Locação de veículos</label>
+<label><input type="checkbox" name="categorias" value="eventos_coffee">Eventos, coffee break, hospedagem</label>
+<label><input type="checkbox" name="categorias" value="grafica">Gráfica</label>
+</div></fieldset>
+<fieldset><legend>Estados que você atende</legend><div class="chk">
+<label><input type="checkbox" name="ufs" value="PI">PI</label><label><input type="checkbox" name="ufs" value="MA">MA</label><label><input type="checkbox" name="ufs" value="CE">CE</label><label><input type="checkbox" name="ufs" value="PE">PE</label><label><input type="checkbox" name="ufs" value="RN">RN</label><label><input type="checkbox" name="ufs" value="PB">PB</label><label><input type="checkbox" name="ufs" value="AL">AL</label><label><input type="checkbox" name="ufs" value="SE">SE</label><label><input type="checkbox" name="ufs" value="BA">BA</label>
+</div></fieldset>
+<input class="hp" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input type="checkbox" name="aceite"> <span>Li e aceito as condições acima (taxa de êxito de 5% só se fechar) e quero receber os pedidos por e-mail. Posso pedir para sair a qualquer momento.</span></label>
+<button type="submit">Quero receber os pedidos</button>
+<p id="msg" role="status"></p>
+<small>Arthur Carvalho · intermediação comercial no Nordeste · holisticacarvalho@gmail.com</small>
+</form>
+</div>
+<script>
+const f=document.getElementById('f'),m=document.getElementById('msg');
+f.addEventListener('submit',async e=>{e.preventDefault();const d=new FormData(f);
+const body={empresa:d.get('empresa'),email:d.get('email'),contato:d.get('contato'),whatsapp:d.get('whatsapp'),cnpj:d.get('cnpj'),site:d.get('site'),categorias:d.getAll('categorias'),ufs:d.getAll('ufs'),aceite:!!d.get('aceite')};
+const b=f.querySelector('button');b.disabled=true;m.className='';m.textContent='Enviando...';
+try{const r=await fetch('https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/elo-cadastro',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const j=await r.json();
+if(j.ok){m.className='ok';m.textContent=j.pedidos_abertos?`Cadastro feito! Agora há ${j.pedidos_abertos} pedidos abertos no seu ramo e região. Eles chegam no seu e-mail em breve.`:'Cadastro feito! Os pedidos do seu ramo e região chegam no seu e-mail assim que forem publicados.';f.reset();}
+else{m.className='err';m.textContent=j.erro||'Não deu certo, tente de novo.';}}catch(_){m.className='err';m.textContent='Sem conexão. Tente de novo.';}
+b.disabled=false;});
+</script>
+</body>
+</html>

@@ -52,10 +52,15 @@ def main():
                 if not cursor or not pag.get("data"): break
     except urllib.error.HTTPError as e:
         return log(f"parado: Bird {e.code} {e.read()[:200]!r} (chave {nome})")
+    except (urllib.error.URLError, OSError) as e:  # rede fora do ar (06/12 22:14): registra e tenta na próxima hora
+        return log(f"parado: rede ao falar com o Bird ({type(e).__name__})")
     req = urllib.request.Request(f"{API}?acao=emails_bird", data=json.dumps(linhas).encode(), method="POST",
                                  headers={"x-radar-admin": adm, "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        res = json.load(r)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            res = json.load(r)
+    except (urllib.error.URLError, OSError) as e:
+        return log(f"parado: rede ao falar com o Radar ({type(e).__name__})")
     soma = lambda k: sum(1 for x in linhas if x[k])
     log(f"ok {res.get('gravados')} enviados; entregues {soma('entregues')}, abertos {soma('aberturas')}, clicados {soma('cliques')}")
 

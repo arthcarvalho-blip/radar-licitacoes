@@ -2,7 +2,7 @@
 Cada linha é conferida com o registro oficial da compra (API de consulta do PNCP) antes de entrar.
 Uso: python gerador/gerar.py [ramo ...]  -> saida/<ramo>.json  (+ envia ao servidor se RADAR_URL e RADAR_ADMIN existirem)
 """
-import datetime as dt, json, os, re, sys, time, urllib.parse, urllib.request
+import concurrent.futures, datetime as dt, json, os, re, sys, time, urllib.parse, urllib.request
 
 CATALOGO = json.load(open(os.path.join(os.path.dirname(__file__), "catalogo.json"), encoding="utf-8"))
 UA = {"User-Agent": "radar-licitacoes/1.0 (dados abertos PNCP)", "Accept": "application/json"}
@@ -97,12 +97,19 @@ def gerar(ramo):
             time.sleep(max(PAUSA, 5))  # ritmo mais lento só na busca
             if len(its) < 100: break
     rows, divergencias = [], 0
-    for ncp, item in achados.items():
+
+    def um(par):  # PNCP lento (~19 s/consulta em 06/12): consultas em paralelo, cada thread mantém a PAUSA
+        ncp, item = par
         try:
-            det = oficial(ncp); chamadas += 1
+            det = oficial(ncp)
         except Exception as e:
-            falhas_det += 1; log.append(f"sem registro oficial {ncp}: {str(e)[:60]}"); time.sleep(PAUSA); continue
-        time.sleep(PAUSA)
+            time.sleep(PAUSA); return item, None, f"sem registro oficial {ncp}: {str(e)[:60]}"
+        time.sleep(PAUSA); return item, det, None
+    with concurrent.futures.ThreadPoolExecutor(max_workers=int(os.environ.get("PNCP_THREADS", "4"))) as ex:
+        resultados = list(ex.map(um, achados.items()))  # map mantém a ordem
+    for item, det, erro in resultados:
+        chamadas += 1
+        if erro: falhas_det += 1; log.append(erro); continue
         if not det: falhas_det += 1; continue
         r = montar(item, det)
         if item.get("uf") and r["uf"] != item.get("uf"): divergencias += 1  # busca x registro oficial

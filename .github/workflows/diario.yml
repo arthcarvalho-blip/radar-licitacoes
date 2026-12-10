@@ -25,6 +25,7 @@ jobs:
         run: |
           git config user.name radar-robo; git config user.email radar-robo@users.noreply.github.com
           git add -A docs saida; git commit -qm "radar: atualização $(date -u +%F)" || exit 0
-          git pull --rebase -q && git push
+          # docs/ e saida/ são regerados a cada rodada: em conflito vale a versão desta rodada (-X theirs no rebase = commit local); 3 tentativas
+          for i in 1 2 3; do git pull --rebase -q -X theirs && git push && exit 0; git rebase --abort 2>/dev/null; sleep 10; done; exit 1
       - name: Avisar buscadores (IndexNow)
         run: python site/indexnow.py || true

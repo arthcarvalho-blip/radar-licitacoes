@@ -1,8 +1,8 @@
 name: radar-diario
 on:
-  schedule: [{cron: "15 9 * * *"}, {cron: "15 11 * * *"}]  # 06h15 e 08h15 BRT; a 2a só completa o que faltou (retomada)
+  schedule: [{cron: "15 9 * * *"}, {cron: "15 11 * * *"}]  # reserva: o cron do GitHub atrasa até 16 h; quem dá a hora certa é o robô radar_pontual (PC, 6h10), por workflow_dispatch
   workflow_dispatch:
-concurrency: {group: radar-diario, cancel-in-progress: false}  # nunca duas rodadas ao mesmo tempo
+concurrency: {group: "radar-diario-${{ github.ref_name }}", cancel-in-progress: false}  # nunca duas rodadas ao mesmo tempo
 permissions: {contents: write}
 jobs:
   gerar:
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - name: Gerar relatórios (PNCP, conferidos no registro oficial)
-        env: {RADAR_URL: "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar", RADAR_ADMIN: "${{ secrets.RADAR_ADMIN }}"}
+        env: {RADAR_URL: "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar", RADAR_ADMIN: "${{ secrets.RADAR_ADMIN }}", RETOMADA_H: "${{ github.event_name == 'workflow_dispatch' && '4' || '18' }}"}  # cron atrasado não refaz o que saiu de manhã
         run: python gerador/gerar.py
       - name: Reconciliar assinaturas (chargeback/reembolso feitos fora do painel cortam o acesso)
         env: {RADAR_URL: "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar", RADAR_ADMIN: "${{ secrets.RADAR_ADMIN }}"}

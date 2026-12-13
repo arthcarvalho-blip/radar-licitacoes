@@ -2,23 +2,41 @@
 Cada linha é conferida com o registro oficial da compra (API de consulta do PNCP) antes de entrar.
 Uso: python gerador/gerar.py [ramo ...]  -> saida/<ramo>.json  (+ envia ao servidor se RADAR_URL e RADAR_ADMIN existirem)
 """
-import concurrent.futures, datetime as dt, json, os, re, sys, time, urllib.parse, urllib.request
+import concurrent.futures, datetime as dt, json, os, re, sys, threading, time, urllib.error, urllib.parse, urllib.request
 
 CATALOGO = json.load(open(os.path.join(os.path.dirname(__file__), "catalogo.json"), encoding="utf-8"))
 UA = {"User-Agent": "radar-licitacoes/1.0 (dados abertos PNCP)", "Accept": "application/json"}
 SAIDA = os.path.join(os.path.dirname(__file__), "..", "saida")
-PAUSA = float(os.environ.get("PNCP_PAUSA", "1.5"))  # PNCP derruba conexões com ritmo alto (30/11)
+# Medido em 13/12: a consulta do PNCP aceita ~12 pedidos em rajada e depois responde 429; 1 pedido a cada 2 s passou sem recusa.
+PAUSA = float(os.environ.get("PNCP_PAUSA", "2"))
+FREIO_429 = 45  # segundos que TODAS as threads esperam depois de um 429
+_trava, _proximo = threading.Lock(), 0.0
 
 
-def get(url, tentativas=4):
+def vez():
+    """Fila única: as threads só absorvem a lentidão do PNCP; o ritmo dos pedidos é um só."""
+    global _proximo
+    with _trava:
+        agora = time.monotonic(); espera = max(0.0, _proximo - agora); _proximo = agora + espera + PAUSA
+    time.sleep(espera)
+
+
+def frear():
+    global _proximo
+    with _trava: _proximo = max(_proximo, time.monotonic() + FREIO_429)
+
+
+def get(url, tentativas=4, fila=False):
     erro = None
     for t in range(tentativas):  # limite de tentativas com espera crescente
+        if fila: vez()
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40) as r:
                 return json.load(r)
         except urllib.error.HTTPError as e:
             if e.code in (404, 422): raise
             erro = e
+            if fila and e.code == 429: frear(); continue
         except Exception as e:
             erro = e
         time.sleep(5 * 2 ** t)
@@ -41,7 +59,7 @@ def chave(ncp):
 def oficial(ncp):
     k = chave(ncp)
     if not k: return None
-    return get(f"https://pncp.gov.br/api/consulta/v1/orgaos/{k[0]}/compras/{k[1]}/{k[2]}")
+    return get(f"https://pncp.gov.br/api/consulta/v1/orgaos/{k[0]}/compras/{k[1]}/{k[2]}", tentativas=8, fila=True)
 
 
 def montar(item, det):
@@ -84,6 +102,17 @@ def recente(conf, horas=12):
     return dt.datetime.now(BRT) - dt.datetime.fromisoformat(g).replace(tzinfo=BRT) < dt.timedelta(hours=horas)
 
 
+def manter_bom(antes, horas=72):
+    """Rodada reprovada não apaga o último relatório bom: ele continua (sem os prazos vencidos, com a hora original) por até 72 h."""
+    if not antes or not recente(antes["conferencia"], horas): return None
+    linhas, _ = conferir(antes["linhas"], agora_brt())
+    return {**antes, "linhas": linhas, "conferencia": {**antes["conferencia"], "aprovados": len(linhas), "mantido_de_rodada_anterior": True}} if linhas else None
+
+
+def gravar(nome, dado):
+    json.dump(dado, open(os.path.join(SAIDA, nome), "w", encoding="utf-8"), ensure_ascii=False)
+
+
 def gerar(ramo):
     cfg = CATALOGO[ramo]; t0 = time.time(); achados, log, chamadas, falhas_det = {}, [], 0, 0
     for termo in cfg["termos"]:
@@ -98,13 +127,13 @@ def gerar(ramo):
             if len(its) < 100: break
     rows, divergencias = [], 0
 
-    def um(par):  # PNCP lento (~19 s/consulta em 06/12): consultas em paralelo, cada thread mantém a PAUSA
+    def um(par):  # PNCP lento (~19 s/consulta em 06/12): consultas em paralelo, no ritmo da fila única
         ncp, item = par
         try:
             det = oficial(ncp)
         except Exception as e:
-            time.sleep(PAUSA); return item, None, f"sem registro oficial {ncp}: {str(e)[:60]}"
-        time.sleep(PAUSA); return item, det, None
+            return item, None, f"sem registro oficial {ncp}: {str(e)[:60]}"
+        return item, det, None
     with concurrent.futures.ThreadPoolExecutor(max_workers=int(os.environ.get("PNCP_THREADS", "4"))) as ex:
         resultados = list(ex.map(um, achados.items()))  # map mantém a ordem
     for item, det, erro in resultados:
@@ -124,7 +153,7 @@ def gerar(ramo):
             "vendavel": bool(rows) and taxa_falha <= 0.2, "busca_incompleta": any(l.startswith("ERRO") for l in log),
             "problemas": prob[:50], "log": log[:50], "gerado_brt": agora}
     os.makedirs(SAIDA, exist_ok=True)
-    json.dump({"ramo": ramo, "linhas": rows, "conferencia": conf}, open(os.path.join(SAIDA, f"{ramo}.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    gravar(f"{ramo}.json", {"ramo": ramo, "linhas": rows, "conferencia": conf})
     return rows, conf
 
 
@@ -146,9 +175,18 @@ if __name__ == "__main__":
     assert [r["id"] for r in ok] == ["b"] and len(prob) == 2
     assert not recente({"vendavel": True, "gerado_brt": "2020-01-01T00:00"}) and recente({"vendavel": True, "gerado_brt": agora_brt()})
     for ramo in (sys.argv[1:] or list(CATALOGO)):
-        feito = os.path.join(SAIDA, f"{ramo}.json")  # retomada: ramo já gerado nas últimas 12 h não é refeito
-        if not os.environ.get("FORCAR") and os.path.exists(feito) and recente(json.load(open(feito, encoding="utf-8"))["conferencia"]):
+        feito = os.path.join(SAIDA, f"{ramo}.json")  # retomada: ramo já gerado há pouco não é refeito
+        antes = json.load(open(feito, encoding="utf-8")) if os.path.exists(feito) else None
+        if not os.environ.get("FORCAR") and antes and recente(antes["conferencia"], float(os.environ.get("RETOMADA_H") or 12)):
             print(ramo, "já gerado, pulando", flush=True); continue
         rows, conf = gerar(ramo)
         print(ramo, {k: conf[k] for k in ("achados_na_busca", "aprovados", "sem_registro_oficial", "chamadas", "tempo_s", "vendavel")}, flush=True)
+        velho = None if conf["vendavel"] else manter_bom(antes)
+        if velho: gravar(f"{ramo}.json", velho); print("  reprovado; mantido o relatório de", velho["conferencia"]["gerado_brt"], flush=True)
         if conf["vendavel"] or os.environ.get("ENVIAR_MESMO_FALHO"): print("  servidor:", enviar(ramo, rows, conf), flush=True)
+    saude = {}
+    for ramo in CATALOGO:
+        p = os.path.join(SAIDA, f"{ramo}.json")
+        c = json.load(open(p, encoding="utf-8"))["conferencia"] if os.path.exists(p) else {}
+        saude[ramo] = {"gerado_brt": c.get("gerado_brt"), "vendavel": bool(c.get("vendavel")), "editais": c.get("aprovados", 0)}
+    gravar("saude.json", saude)

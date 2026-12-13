@@ -269,10 +269,12 @@ def paginas_assinatura(dados):
     todas = sorted((l for v in dados.values() for l in v), key=lambda l: l["fim_propostas"] or "9")
     amostra = [l for l in todas if l["fim_propostas"][:10] > HOJE_ISO][:3] or todas[:3]
     n_ufs = len({l["uf"] for l in todas})
+    g = max((json.load(open(os.path.join(RAIZ, "saida", f"{r}.json"), encoding="utf-8"))["conferencia"]["gerado_brt"] for r in dados), default="")
+    selo = f"Atualizado em {g[8:10]}/{g[5:7]}, às {g[11:13]}h{g[14:16]}" if g else "Editais conferidos no PNCP"  # hora real da coleta
     pagina(f"Assinar — Licitações no Radar — {PRECO}", "Todos os ramos e estados, atualizados todo dia, num painel com filtros e Excel. Renovação automática no cartão, cancele quando quiser.", FORM_CSS + f"""
 <div id=erro class=av hidden>Digite um e-mail válido para continuar. <b>Nada foi cobrado.</b></div>
 <section class=ck><div class=ck-l>
-<span class=ck-tag><i></i>Atualizado hoje, {HOJE_ISO[8:10]}/{HOJE_ISO[5:7]}, às 9h</span>
+<span class=ck-tag><i></i>{selo}</span>
 <h1 class=ck-h>Todas as licitações abertas do Brasil, <em>num painel só</em></h1>
 <p class=ck-p>Todo dia de manhã lemos os editais que estão recebendo propostas no PNCP, conferimos cada um no registro oficial e entregamos no seu painel, com filtros e Excel.</p>
 <div class=ck-st><div><b>{format(len(todas), ',').replace(',', '.')}</b><span>editais abertos hoje</span></div><div><b>{sum(1 for l in todas if prazo(l['fim_propostas'], HOJE_ISO))}</b><span>encerram em até 7 dias</span></div><div><b>{n_ufs}</b><span>estados com editais</span></div></div>

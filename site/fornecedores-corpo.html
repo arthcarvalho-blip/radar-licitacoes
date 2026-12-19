@@ -1,103 +1,152 @@
 <style>
 .forn [hidden]{display:none!important}
-.forn{--g:linear-gradient(110deg,#1f5eff,#00a9c9)}
-.forn .topo{background:linear-gradient(135deg,#0a1f3d 0%,#12315c 60%,#0b4a7a 100%);color:#fff;border-radius:22px;padding:34px 26px;position:relative;overflow:hidden;box-shadow:0 30px 60px -28px rgba(10,31,61,.45)}
-.forn .topo::after{content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(0,169,201,.45),transparent 70%)}
-.forn .topo h1{color:#fff;font-size:clamp(1.6rem,6vw,2.5rem);margin:.3em 0 .4em;max-width:18ch}
-.forn .topo .tag{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#7fe3f5}
-.forn .topo p{color:#d7e3f5;max-width:52ch;font-size:1.04rem}
-.forn .hl{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
-.forn .topo .hl{background:linear-gradient(110deg,#7fb0ff,#7fe3f5);-webkit-background-clip:text;background-clip:text}
-.forn .cta2{display:inline-block;margin-top:18px;background:var(--g);color:#fff;font-weight:800;text-transform:uppercase;letter-spacing:.05em;text-decoration:none;border-radius:999px;padding:14px 24px}
-.forn .cta2:hover{color:#fff;filter:brightness(1.08)}
-.forn .num{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0 0}
-.forn .num div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 14px}
-.forn .num b{display:block;font-size:1.6rem;font-family:Sora,system-ui,sans-serif;color:#fff}
-.forn .num span{font-size:.82rem;color:#b9cbe6}
-.forn .passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:10px;padding:0;list-style:none;counter-reset:p}
-.forn .passos li{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;counter-increment:p;position:relative}
-.forn .passos li::before{content:counter(p);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--g);color:#fff;font-weight:800;margin-bottom:10px}
-.forn .passos b{display:block;color:var(--navy);margin-bottom:4px}
-.forn .ramos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;padding:0;list-style:none}
-.forn .ramos li{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
-.forn .ramos b{color:var(--navy);display:block}
-.forn .ramos .q{font-size:.86rem;color:var(--mut)}
-.forn .garante{background:#e9f7f1;border:1px solid #bfe6d4;border-radius:16px;padding:16px 18px;color:#0b5a3e}
-.forn form{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;display:grid;gap:14px;box-shadow:0 12px 32px -14px rgba(10,31,61,.18)}
+.forn{--g:linear-gradient(110deg,#1f5eff,#00a9c9);--g2:linear-gradient(110deg,#2ee6c8,#4d8dff 55%,#8b5cff)}
+.forn h2{text-align:center;margin:2.4em 0 .4em!important;font-size:clamp(1.25rem,4.5vw,1.7rem)!important}
+.forn .sub{text-align:center;color:var(--mut);max-width:52ch;margin:0 auto 22px}
+.forn .topo{position:relative;border-radius:26px;overflow:hidden;color:#fff;isolation:isolate;min-height:520px;display:grid;align-content:center;padding:44px 26px;box-shadow:0 40px 80px -36px rgba(10,31,61,.6)}
+.forn .topo video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.forn .topo::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 80% at 10% 0%,rgba(31,94,255,.55),transparent 60%),linear-gradient(180deg,rgba(7,18,31,.78),rgba(7,18,31,.92))}
+.forn .tag{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#7fe3f5;background:rgba(46,230,200,.1);border:1px solid rgba(46,230,200,.35);border-radius:999px;padding:6px 12px;width:max-content;max-width:100%}
+.forn .dot{width:8px;height:8px;border-radius:50%;background:#2ee6c8;box-shadow:0 0 0 0 rgba(46,230,200,.7);animation:pulso 1.8s infinite;flex:none}
+@keyframes pulso{70%{box-shadow:0 0 0 10px rgba(46,230,200,0)}100%{box-shadow:0 0 0 0 rgba(46,230,200,0)}}
+.forn .topo h1{color:#fff!important;font-size:clamp(1.9rem,7.5vw,3.2rem)!important;margin:.45em 0 .35em!important;max-width:16ch;line-height:1.05}
+.forn .brilho{background:var(--g2);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brilho 5s linear infinite}
+@keyframes brilho{to{background-position:200% center}}
+.forn .topo p{color:#d7e3f5;max-width:46ch;font-size:1.06rem}
+.forn .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.forn .cta2{display:inline-flex;align-items:center;gap:10px;background:var(--g);color:#fff;font-weight:800;text-transform:uppercase;letter-spacing:.05em;text-decoration:none;border-radius:999px;padding:15px 24px;box-shadow:0 14px 30px -12px rgba(31,94,255,.8);transition:transform .2s}
+.forn .cta2:hover{color:#fff;transform:translateY(-2px)}
+.forn .cta2 svg{width:20px;height:20px}
+.forn .cta3{display:inline-flex;align-items:center;color:#fff;font-weight:700;text-decoration:none;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:14px 22px}
+.forn .cta3:hover{color:#fff;background:rgba(255,255,255,.08)}
+.forn .num{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:26px;max-width:560px}
+.forn .num div{background:rgba(255,255,255,.07);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:12px}
+.forn .num b{display:block;font-size:clamp(1.4rem,6vw,2rem);font-family:Sora,system-ui,sans-serif;color:#fff;line-height:1.1}
+.forn .num span{font-size:.76rem;color:#b9cbe6;line-height:1.3;display:block}
+.forn .radar{position:absolute;right:-90px;bottom:-90px;width:320px;height:320px;z-index:-1;opacity:.55}
+.forn .radar .varre{transform-origin:160px 160px;animation:gira 4s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.forn .radar .pt{animation:pisca 2.4s ease-in-out infinite}
+@keyframes pisca{0%,100%{opacity:.15}50%{opacity:1}}
+.forn .faixa{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;margin:22px 0 0;padding:0;list-style:none;color:var(--tx-2);font-weight:600;font-size:.9rem}
+.forn .faixa li{display:flex;align-items:center;gap:8px}
+.forn .ico2{width:22px;height:22px;flex:none;stroke:#0d8a5f;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.forn .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;padding:0;list-style:none}
+.forn .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;position:relative;transition:transform .25s,box-shadow .25s}
+.forn .card:hover{transform:translateY(-4px);box-shadow:0 22px 40px -22px rgba(10,31,61,.35)}
+.forn .ic{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--g);margin-bottom:14px;box-shadow:0 10px 22px -10px rgba(31,94,255,.7)}
+.forn .ic svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.forn .card b{display:block;color:var(--navy);font-size:1.05rem;margin-bottom:4px}
+.forn .card p{color:var(--tx-2);margin:0}
+.forn .passo{position:absolute;top:18px;right:20px;font-family:Sora,system-ui;font-weight:800;font-size:2rem;color:#e3ebf7}
+.forn .q{display:inline-block;margin-top:10px;font-size:.8rem;font-weight:700;color:#0d8a5f;background:#e9f7f1;border-radius:999px;padding:4px 10px}
+.forn .garante{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;background:linear-gradient(135deg,#e9f7f1,#e8f3ff);border:1px solid #bfe6d4;border-radius:22px;padding:22px;color:#0b3a2a}
+.forn .garante .ic{background:linear-gradient(110deg,#0d8a5f,#00a9c9);margin:0}
+.forn .pct{font-family:Sora,system-ui;font-weight:800;font-size:clamp(1.6rem,6vw,2.2rem);color:#0d8a5f;line-height:1.1}
+.forn .caixaform{background:linear-gradient(135deg,#0a1f3d,#12315c);border-radius:26px;padding:6px;box-shadow:0 40px 80px -36px rgba(10,31,61,.6)}
+.forn form{background:#fff;border-radius:22px;padding:24px;display:grid;gap:14px}
 .forn form label{font-weight:600;font-size:.92rem;display:grid;gap:6px}
-.forn input[type=text],.forn input[type=email],.forn input[type=tel]{font:inherit;padding:12px;border:1px solid #c4d2e6;border-radius:12px;width:100%}
-.forn fieldset{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0}
-.forn legend{font-weight:600;font-size:.92rem;padding:0 6px}
-.forn .chk{display:flex;flex-wrap:wrap;gap:8px 14px}
-.forn .chk label{display:flex;align-items:center;gap:6px;font-weight:400}
+.forn input[type=text],.forn input[type=email],.forn input[type=tel]{font:inherit;padding:13px 14px;border:1.5px solid #c4d2e6;border-radius:12px;width:100%;transition:border-color .2s,box-shadow .2s}
+.forn input[type=text]:focus,.forn input[type=email]:focus,.forn input[type=tel]:focus{outline:none;border-color:#1f5eff;box-shadow:0 0 0 4px rgba(31,94,255,.15)}
+.forn fieldset{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:0}
+.forn legend{font-weight:700;font-size:.92rem;padding:0 6px}
+.forn .chk{display:flex;flex-wrap:wrap;gap:8px}
+.forn .chk label{display:block;cursor:pointer;position:relative}
+.forn .chk input{position:absolute;opacity:0;pointer-events:none}
+.forn .chk span{display:inline-block;border:1.5px solid #c4d2e6;border-radius:999px;padding:8px 14px;font-weight:600;font-size:.88rem;transition:all .15s;user-select:none}
+.forn .chk input:checked+span{background:var(--g);border-color:transparent;color:#fff}
+.forn .chk input:focus-visible+span{outline:3px solid #ffb020;outline-offset:2px}
 .forn .hp{position:absolute;left:-9999px}
-.forn button{font:inherit;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:var(--g);color:#fff;border:0;border-radius:999px;padding:15px 22px;cursor:pointer}
+.forn .aceite{display:flex!important;gap:10px;align-items:flex-start;font-weight:400!important}
+.forn .aceite input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:#1f5eff}
+.forn button{font:inherit;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:var(--g);color:#fff;border:0;border-radius:999px;padding:16px 22px;cursor:pointer;box-shadow:0 14px 30px -12px rgba(31,94,255,.8);transition:transform .2s}
+.forn button:hover{transform:translateY(-2px)}
 .forn button[disabled]{opacity:.6}
-.forn #msg{font-weight:600;margin:0}.forn .ok{color:#0d8a5f}.forn .err{color:#b3261e}
-.forn .mu{color:var(--mut);font-size:.88rem}
+.forn #msg{font-weight:700;margin:0}.forn .ok{color:#0d8a5f}.forn .err{color:#b3261e}
+.forn .mu{color:var(--mut);font-size:.86rem;text-align:center;margin:0}
+.forn .sobe{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.forn .sobe.vis{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.forn *{animation:none!important;transition:none!important}.forn .sobe{opacity:1;transform:none}}
+@media (max-width:520px){.forn .topo{padding:36px 20px;min-height:0}.forn .garante{grid-template-columns:1fr}}
 </style>
 <div class="forn">
-<section class="topo" style="padding-block:34px">
-<span class="tag">Para fornecedores do Nordeste</span>
-<h1>Pedidos de compra <span class="hl">chegando até você</span></h1>
-<p>Prefeituras, órgãos e instituições abrem pedidos de compra todos os dias. Eu acompanho tudo e mando para a sua empresa só os pedidos do seu ramo e da sua região, assim que saem. Sem mensalidade: você só paga se fechar.</p>
-<a class="cta2" href="#cadastro">Cadastrar minha empresa grátis</a>
-<div class="num" id="num" hidden>
-<div><b id="n-total">–</b><span>pedidos abertos agora</span></div>
-<div><b id="n-uf">9</b><span>estados acompanhados</span></div>
-<div><b>2x</b><span>atualização por dia</span></div>
-</div>
+<section class="topo" aria-label="Apresentação" style="padding-block:44px">
+<video autoplay muted loop playsinline poster="https://licitacoesnoradar.com.br/assets/hero.jpg" aria-hidden="true"><source src="https://licitacoesnoradar.com.br/assets/hero.mp4" type="video/mp4"></video>
+<svg class="radar" viewBox="0 0 320 320" aria-hidden="true">
+<g fill="none" stroke="#2ee6c8" stroke-opacity=".35"><circle cx="160" cy="160" r="150"/><circle cx="160" cy="160" r="105"/><circle cx="160" cy="160" r="60"/><path d="M10 160h300M160 10v300"/></g>
+<path class="varre" d="M160 160 L160 10 A150 150 0 0 1 290 85 Z" fill="#2ee6c8" fill-opacity=".28"/>
+<circle class="pt" cx="215" cy="95" r="5" fill="#2ee6c8"/><circle class="pt" cx="110" cy="210" r="4" fill="#7fb0ff" style="animation-delay:.8s"/><circle class="pt" cx="235" cy="200" r="4" fill="#2ee6c8" style="animation-delay:1.6s"/></svg>
+<span class="tag"><span class="dot"></span>Para fornecedores do Nordeste</span>
+<h1>Pedidos de compra <span class="brilho">chegando até você</span></h1>
+<p>Prefeituras e instituições abrem pedidos de compra todo dia. A gente acompanha tudo e manda para a sua empresa só o que é do seu ramo e da sua região, assim que sai. Sem mensalidade: você só paga se fechar.</p>
+<div class="btns"><a class="cta2" href="#cadastro">Cadastrar minha empresa grátis <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="cta3" href="#como">Como funciona</a></div>
+<div class="num"><div><b data-conta id="n-total">77</b><span>pedidos abertos agora</span></div><div><b data-conta>9</b><span>estados no radar</span></div><div><b>0</b><span>reais de mensalidade</span></div></div>
 </section>
 
-<h2>Como funciona</h2>
-<ol class="passos">
-<li><b>Cadastre sua empresa</b>Escolha seu ramo e os estados que você atende. Leva 1 minuto.</li>
-<li><b>Receba os pedidos</b>Os pedidos abertos que servem para você chegam no seu e-mail, com prazo, valor estimado e link oficial.</li>
-<li><b>Proponha e feche</b>Você manda a proposta em nome da sua empresa. Fechou e recebeu? Paga 5% de êxito. Não fechou? Não paga nada.</li>
-</ol>
-
-<h2>Ramos atendidos</h2>
-<ul class="ramos">
-<li><b>Locação de veículos</b><span class="q" data-cat="locacao_veiculos">Com ou sem motorista, vans, ônibus</span></li>
-<li><b>Eventos e coffee break</b><span class="q" data-cat="eventos_coffee">Buffet, auditório, hospedagem, estrutura</span></li>
-<li><b>Gráfica</b><span class="q" data-cat="grafica">Impressos, banners, material gráfico</span></li>
-<li><b>Outro ramo?</b><span class="q">Cadastre também. Novos ramos entram conforme a procura.</span></li>
+<ul class="faixa sobe">
+<li><svg class="ico2" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Cadastro grátis em 1 minuto</li>
+<li><svg class="ico2" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Pedidos conferidos no registro oficial</li>
+<li><svg class="ico2" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Sai quando quiser</li>
 </ul>
 
-<h2>Sem risco para você</h2>
-<p class="garante"><b>Sem mensalidade e sem custo antecipado.</b> A taxa de êxito é de 5% sobre o valor que você efetivamente receber, paga em até 10 dias depois de cada recebimento, e vale também para renovações e aditivos do mesmo contrato. Pedido que não virar contrato não custa nada. Para sair, basta responder "remover" a qualquer e-mail.</p>
+<h2 id="como" class="sobe">Como funciona</h2>
+<p class="sub sobe">Três passos, sem burocracia.</p>
+<ul class="grade">
+<li class="card sobe"><span class="passo">01</span><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></span><b>Cadastre sua empresa</b><p>Diga seu ramo e os estados que você atende. Leva 1 minuto.</p></li>
+<li class="card sobe"><span class="passo">02</span><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="m4 6 8 7 8-7"/></svg></span><b>Receba os pedidos</b><p>Os pedidos que servem para você chegam no seu e-mail, com prazo, valor estimado e link oficial.</p></li>
+<li class="card sobe"><span class="passo">03</span><span class="ic"><svg viewBox="0 0 24 24"><path d="m12 15 2 2 4-4"/><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></span><b>Proponha e feche</b><p>Você manda a proposta em nome da sua empresa. Fechou e recebeu, paga 5%. Não fechou, não paga nada.</p></li>
+</ul>
 
-<h2 id="cadastro">Cadastre sua empresa</h2>
+<h2 class="sobe">Ramos com pedidos abertos</h2>
+<p class="sub sobe">Novos ramos entram conforme a procura dos fornecedores.</p>
+<ul class="grade">
+<li class="card sobe"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 17h14M5 17a2 2 0 1 0 4 0M15 17a2 2 0 1 0 4 0M3 17V11l2-5h10l4 5h2v6"/><path d="M5 11h14"/></svg></span><b>Locação de veículos</b><p>Com ou sem motorista, vans, micro-ônibus e ônibus.</p><span class="q" data-cat="locacao_veiculos" hidden></span></li>
+<li class="card sobe"><span class="ic"><svg viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><path d="M6 2v3M10 2v3M14 2v3"/></svg></span><b>Eventos e coffee break</b><p>Buffet, auditório, hospedagem e estrutura de eventos.</p><span class="q" data-cat="eventos_coffee" hidden></span></li>
+<li class="card sobe"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg></span><b>Gráfica</b><p>Impressos, banners e material gráfico em geral.</p><span class="q" data-cat="grafica" hidden></span></li>
+<li class="card sobe"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><b>Outro ramo?</b><p>Cadastre também. Avisamos quando abrirmos o seu ramo.</p></li>
+</ul>
+
+<h2 class="sobe">Sem risco para você</h2>
+<div class="garante sobe"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+<div><div class="pct">5% só se fechar</div><p style="margin-top:8px">Sem mensalidade e sem custo antecipado. A taxa de êxito é de 5% sobre o valor que você efetivamente receber, paga em até 10 dias depois de cada recebimento, e vale também para renovações e aditivos do mesmo contrato. Pedido que não virar contrato não custa nada. Para sair, basta responder "remover" a qualquer e-mail.</p></div></div>
+
+<h2 id="cadastro" class="sobe">Cadastre sua empresa</h2>
+<p class="sub sobe">Grátis. Os pedidos do seu ramo e região começam a chegar no seu e-mail.</p>
+<div class="caixaform sobe">
 <form id="f" novalidate>
 <label>Nome da empresa<input type="text" name="empresa" required maxlength="200" autocomplete="organization"></label>
 <label>E-mail de quem cuida das propostas<input type="email" name="email" required maxlength="120" autocomplete="email"></label>
 <label>Nome de quem cuida das propostas<input type="text" name="contato" maxlength="120" autocomplete="name"></label>
 <label>WhatsApp<input type="tel" name="whatsapp" maxlength="30" placeholder="(86) 99999-9999" autocomplete="tel"></label>
-<label>CNPJ<input type="text" name="cnpj" maxlength="20"></label>
+<label>CNPJ<input type="text" name="cnpj" maxlength="20" inputmode="numeric"></label>
 <fieldset><legend>Seu ramo</legend><div class="chk">
-<label><input type="checkbox" name="categorias" value="locacao_veiculos">Locação de veículos</label>
-<label><input type="checkbox" name="categorias" value="eventos_coffee">Eventos, coffee break, hospedagem</label>
-<label><input type="checkbox" name="categorias" value="grafica">Gráfica</label>
-<label><input type="checkbox" name="categorias" value="outros" id="c-outros">Outro</label>
+<label><input type="checkbox" name="categorias" value="locacao_veiculos"><span>Locação de veículos</span></label>
+<label><input type="checkbox" name="categorias" value="eventos_coffee"><span>Eventos e coffee break</span></label>
+<label><input type="checkbox" name="categorias" value="grafica"><span>Gráfica</span></label>
+<label><input type="checkbox" name="categorias" value="outros" id="c-outros"><span>Outro</span></label>
 </div>
-<label id="l-outro" hidden style="margin-top:10px">Qual o seu ramo?<input type="text" name="ramo_outro" maxlength="120" placeholder="Ex.: material de limpeza, uniformes, informática"></label>
+<label id="l-outro" hidden style="margin-top:10px">Qual o seu ramo?<input type="text" name="ramo_outro" maxlength="120" placeholder="Ex.: limpeza, uniformes, informática"></label>
 </fieldset>
 <fieldset><legend>Estados que você atende</legend><div class="chk">
-<label><input type="checkbox" name="ufs" value="PI">PI</label><label><input type="checkbox" name="ufs" value="MA">MA</label><label><input type="checkbox" name="ufs" value="CE">CE</label><label><input type="checkbox" name="ufs" value="PE">PE</label><label><input type="checkbox" name="ufs" value="RN">RN</label><label><input type="checkbox" name="ufs" value="PB">PB</label><label><input type="checkbox" name="ufs" value="AL">AL</label><label><input type="checkbox" name="ufs" value="SE">SE</label><label><input type="checkbox" name="ufs" value="BA">BA</label>
+<label><input type="checkbox" name="ufs" value="PI"><span>PI</span></label><label><input type="checkbox" name="ufs" value="MA"><span>MA</span></label><label><input type="checkbox" name="ufs" value="CE"><span>CE</span></label><label><input type="checkbox" name="ufs" value="PE"><span>PE</span></label><label><input type="checkbox" name="ufs" value="RN"><span>RN</span></label><label><input type="checkbox" name="ufs" value="PB"><span>PB</span></label><label><input type="checkbox" name="ufs" value="AL"><span>AL</span></label><label><input type="checkbox" name="ufs" value="SE"><span>SE</span></label><label><input type="checkbox" name="ufs" value="BA"><span>BA</span></label>
 </div></fieldset>
 <input class="hp" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
-<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input type="checkbox" name="aceite"> <span>Li e aceito as condições (taxa de êxito de 5% só se fechar) e quero receber os pedidos por e-mail.</span></label>
+<label class="aceite"><input type="checkbox" name="aceite"><span>Li e aceito as condições (taxa de êxito de 5% só se fechar) e quero receber os pedidos por e-mail.</span></label>
 <button type="submit">Quero receber os pedidos</button>
 <p id="msg" role="status"></p>
 <p class="mu">Arthur Carvalho · intermediação comercial no Nordeste · holisticacarvalho@gmail.com</p>
-</form>
+</form></div>
 </div>
 <script>
 (function(){const API='https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/elo-cadastro';
 const f=document.getElementById('f'),m=document.getElementById('msg'),co=document.getElementById('c-outros'),lo=document.getElementById('l-outro');
 co.addEventListener('change',()=>{lo.hidden=!co.checked});
-fetch(API).then(r=>r.json()).then(j=>{if(!j||!j.total)return;document.getElementById('n-total').textContent=j.total;document.getElementById('num').hidden=false;
-(j.por_categoria||[]).forEach(c=>{const e=document.querySelector('[data-cat="'+c.categoria+'"]');if(e)e.textContent=c.pedidos+' pedidos abertos agora';});}).catch(()=>{});
+const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');io.unobserve(e.target)}}),{threshold:.12}):null;
+document.querySelectorAll('.forn .sobe').forEach((el,i)=>{el.style.transitionDelay=(i%4)*80+'ms';io?io.observe(el):el.classList.add('vis')});
+function conta(el,alvo){const t0=performance.now(),d=1400;(function q(t){const p=Math.min(1,(t-t0)/d);el.textContent=Math.round(alvo*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(q)})(t0)}
+document.querySelectorAll('[data-conta]').forEach(el=>conta(el,+el.textContent||0));
+fetch(API).then(r=>r.json()).then(j=>{if(!j||!j.total)return;conta(document.getElementById('n-total'),j.total);
+(j.por_categoria||[]).forEach(c=>{const e=document.querySelector('[data-cat="'+c.categoria+'"]');if(e){e.textContent=c.pedidos+' pedidos abertos agora';e.hidden=false}});}).catch(()=>{});
 f.addEventListener('submit',async e=>{e.preventDefault();const d=new FormData(f);
 const body={empresa:d.get('empresa'),email:d.get('email'),contato:d.get('contato'),whatsapp:d.get('whatsapp'),cnpj:d.get('cnpj'),site:d.get('site'),ramo_outro:d.get('ramo_outro'),categorias:d.getAll('categorias'),ufs:d.getAll('ufs'),aceite:!!d.get('aceite')};
 const b=f.querySelector('button');b.disabled=true;m.className='';m.textContent='Enviando...';

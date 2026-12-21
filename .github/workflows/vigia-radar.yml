@@ -1,0 +1,50 @@
+name: vigia-radar
+
+# Robô sem IA: todo dia às 10h30 e 16h30 (Brasília), depois das rodadas do
+# radar-diario, confere se cada ramo do catálogo tem relatório recente e
+# vendável (o servidor recusa vender relatório com mais de 36 h) e se o site
+# responde. Achou problema: abre ou atualiza a issue "radar-vigia". Tudo certo:
+# fecha a issue sozinho.
+on:
+  schedule:
+    - cron: '30 13 * * *'
+    - cron: '30 19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  vigia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir entrega e site
+        run: python3 testes/vigia.py
+      - name: Atualizar a issue radar-vigia
+        run: |
+          set -euo pipefail
+          num=$(gh api "repos/$REPO/issues?state=open&labels=radar-vigia&per_page=1" --jq '.[0].number // empty')
+          if [ ! -s problemas.md ]; then
+            if [ -n "$num" ]; then
+              gh api -X POST "repos/$REPO/issues/$num/comments" -f body="Tudo certo na conferência de $(date -u '+%d/%m %H:%M') UTC. Fechando." >/dev/null
+              gh api -X PATCH "repos/$REPO/issues/$num" -f state=closed >/dev/null
+            fi
+            exit 0
+          fi
+          corpo="Conferência do robô \`vigia-radar\` (sem IA) em $(date -u '+%d/%m/%Y %H:%M') UTC:
+
+          $(cat problemas.md)
+
+          Onde olhar: a última execução do [radar-diario](https://github.com/$REPO/actions/workflows/diario.yml). Para refazer agora: Actions > radar-diario > Run workflow."
+          if [ -z "$num" ]; then
+            gh api "repos/$REPO/labels" -f name=radar-vigia -f color=d93f0b >/dev/null 2>&1 || true
+            gh api "repos/$REPO/issues" -f title="Radar: entrega precisa de atenção" -f body="$corpo" -f "labels[]=radar-vigia" >/dev/null
+          else
+            gh api -X PATCH "repos/$REPO/issues/$num" -f body="$corpo" >/dev/null
+          fi

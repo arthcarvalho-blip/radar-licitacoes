@@ -1,0 +1,66 @@
+name: prs-parados
+
+# Robô sem IA: todo dia às 8h (Brasília) lista os PRs prontos (não rascunho,
+# sem conflito e com os checks verdes) parados há 2 dias ou mais, e mantém
+# uma issue "prs-parados" com a lista e o link de cada um. Sem PR parado,
+# a issue é fechada sozinha. PR com o rótulo "segurar" fica de fora.
+on:
+  schedule:
+    - cron: '0 11 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+  checks: read
+  issues: write
+
+jobs:
+  vigia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      DIAS: '2'
+    steps:
+      - name: Listar PRs prontos e parados
+        run: |
+          set -euo pipefail
+          limite=$(date -u -d "-${DIAS} days" +%s)
+          : > lista.md
+          gh api "repos/$REPO/pulls?state=open&per_page=100" \
+            --jq '.[] | select(.draft|not) | select([.labels[].name] | index("segurar") | not) | [.number, .updated_at, .head.sha, .title] | @tsv' |
+          while IFS=$'\t' read -r n atualizado sha titulo; do
+            [ "$(date -u -d "$atualizado" +%s)" -le "$limite" ] || continue
+            estado=$(gh api "repos/$REPO/pulls/$n" --jq .mergeable_state)
+            [ "$estado" = "clean" ] || [ "$estado" = "unstable" ] || [ "$estado" = "blocked" ] || continue
+            ruins=$(gh api "repos/$REPO/commits/$sha/check-runs?per_page=100" \
+              --jq '[.check_runs[] | select(.conclusion=="failure" or .conclusion=="timed_out" or .status!="completed")] | length')
+            [ "$ruins" = "0" ] || continue
+            total=$(gh api "repos/$REPO/commits/$sha/check-runs?per_page=1" --jq .total_count)
+            nota=""; [ "$total" = "0" ] && nota=", sem checks"
+            dias=$(( ( $(date -u +%s) - $(date -u -d "$atualizado" +%s) ) / 86400 ))
+            echo "- [ ] #$n $titulo (parado há $dias dias$nota)" >> lista.md
+          done
+          echo "Prontos e parados:"; cat lista.md
+      - name: Atualizar a issue prs-parados
+        run: |
+          set -euo pipefail
+          num=$(gh api "repos/$REPO/issues?state=open&labels=prs-parados&per_page=1" --jq '.[0].number // empty')
+          if [ ! -s lista.md ]; then
+            if [ -n "$num" ]; then
+              gh api -X POST "repos/$REPO/issues/$num/comments" -f body="Nenhum PR pronto parado. Fechando." >/dev/null
+              gh api -X PATCH "repos/$REPO/issues/$num" -f state=closed >/dev/null
+            fi
+            exit 0
+          fi
+          corpo="PRs prontos para merge (sem conflito e com os checks verdes), parados há ${DIAS} dias ou mais. Lista refeita todo dia pelo robô \`prs-parados\`, sem IA.
+
+          $(cat lista.md)"
+          if [ -z "$num" ]; then
+            gh api "repos/$REPO/labels" -f name=prs-parados -f color=fbca04 >/dev/null 2>&1 || true
+            gh api "repos/$REPO/issues" -f title="PRs prontos esperando merge" -f body="$corpo" -f "labels[]=prs-parados" >/dev/null
+          else
+            gh api -X PATCH "repos/$REPO/issues/$num" -f body="$corpo" >/dev/null
+          fi

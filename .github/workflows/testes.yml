@@ -1,0 +1,36 @@
+name: testes
+
+# Robô sem IA: confere o código do Radar a cada push e PR, sem rede e sem segredo.
+# Compila todo o Python, roda os testes offline (ritmo do PNCP, modelo financeiro,
+# vigia), monta o site com os dados da última rodada e confere as páginas geradas
+# (arquivos citados que não existem e JavaScript com erro de sintaxe).
+# Os pushes do robô diário (só docs/ e saida/) não disparam este workflow.
+on:
+  push:
+    paths-ignore: ['docs/**', 'saida/**', '**.md']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Compilar todo o Python
+        run: python -m py_compile radar.py gerador/*.py site/*.py financeiro/*.py testes/*.py
+      - name: Ritmo do PNCP (simulado, sem rede)
+        run: python testes/ritmo.py
+      - name: Modelo financeiro
+        run: python financeiro/modelo.py
+      - name: Vigia da entrega
+        run: python testes/vigia_teste.py
+      - name: Montar o site com os dados da última rodada
+        run: pip install --quiet --disable-pip-version-check certifi && python site/build.py
+      - name: Conferir as páginas geradas
+        run: python .github/scripts/verificar_site.py docs

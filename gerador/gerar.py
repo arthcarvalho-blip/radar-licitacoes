@@ -11,7 +11,7 @@ SAIDA = os.path.join(os.path.dirname(__file__), "..", "saida")
 PAUSA = float(os.environ.get("PNCP_PAUSA", "2"))
 FREIO_429 = 45  # segundos que TODAS as threads esperam depois de um 429
 TAM_PAGINA = 100
-MAX_PAGINAS = max(5, int(os.environ.get("MAX_PAGINAS") or 10))  # teto de páginas da busca por termo
+MAX_PAGINAS = max(5, int(os.environ.get("MAX_PAGINAS") or 15))  # teto de páginas da busca por termo
 ESPERA_ENVIO = (2, 6, 18)  # segundos depois de cada tentativa de envio que falhou (a última não espera)
 _trava, _proximo = threading.Lock(), 0.0
 
@@ -236,6 +236,7 @@ def decidir(antes, rows, conf):
 
 
 def rodar(ramos):
+    t0, coletados = time.monotonic(), []
     saude = {r: s for r, s in (ler("saude.json") or {}).items() if r in CATALOGO}  # ramo não refeito agora mantém o que a última rodada anotou
     for ramo in ramos:
         antes = ler(f"{ramo}.json"); s = saude.setdefault(ramo, {})
@@ -244,12 +245,12 @@ def rodar(ramos):
         if not os.environ.get("FORCAR") and recente(ca, float(os.environ.get("RETOMADA_H") or 12)) and not ca.get("busca_incompleta"):
             print(ramo, "já gerado, pulando", flush=True); valendo = antes
         else:
-            rows, conf = gerar(ramo)
+            rows, conf = gerar(ramo); coletados.append(ramo)
             print(ramo, {k: conf[k] for k in ("achados_na_busca", "aprovados", "sem_registro_oficial", "chamadas", "tempo_s", "vendavel", "busca_incompleta", "teto_paginas")}, flush=True)
             valendo, descarte = decidir(antes, rows, conf)
             gravar(f"{ramo}.json", {"ramo": ramo, **valendo})
             pendente = s.get("envio_ok") is False  # a lista anterior nunca chegou ao servidor
-            s = saude[ramo] = {"rodada_brt": conf["gerado_brt"], "busca_incompleta": conf["busca_incompleta"], "motivo": descarte or conf["motivo"],
+            s = saude[ramo] = {"rodada_brt": conf["gerado_brt"], "tempo_s": conf["tempo_s"], "busca_incompleta": conf["busca_incompleta"], "motivo": descarte or conf["motivo"],
                                "paginas_falhas": conf["paginas_falhas"], "teto_paginas": conf["teto_paginas"], "buscas": conf["buscas"],
                                "rodada_descartada": bool(descarte), "envio_ok": False if descarte and pendente else None}
             if descarte: print(f"  rodada descartada ({descarte}); mantida a lista de {valendo['conferencia']['gerado_brt']}", flush=True)
@@ -258,6 +259,10 @@ def rodar(ramos):
                 continue
         if s.get("envio_ok") is False and valendo["conferencia"].get("gerado"):  # a lista que está valendo ainda não chegou ao servidor
             s["envio_ok"], texto = enviar(ramo, valendo["linhas"], valendo["conferencia"]); print("  reenvio:", texto, flush=True)
+    total_s = round(time.monotonic() - t0)
+    # o total vai dentro de cada ramo coletado, não numa chave à parte: quem lê o saude.json conta cada chave como um ramo
+    for ramo in coletados: saude[ramo]["tempo_rodada_s"] = total_s
+    print(f"rodada: {total_s // 60} min, {len(coletados)} ramo(s) coletado(s)", flush=True)
     for ramo in CATALOGO:
         c = (ler(f"{ramo}.json") or {}).get("conferencia", {})
         saude[ramo] = {**saude.get(ramo, {}), "gerado_brt": c.get("gerado_brt"), "vendavel": bool(c.get("vendavel")), "editais": c.get("aprovados", 0)}

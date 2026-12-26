@@ -28,6 +28,8 @@ jobs:
         run: python testes/ritmo.py
       - name: Lista inteira (busca incompleta, envio que falha, cache; sem rede)
         run: python testes/lista_inteira.py
+      - name: Classificação dos setores (sem rede)
+        run: python testes/teste_classificacao.py
       - name: Modelo financeiro
         run: python financeiro/modelo.py
       - name: Vigia da entrega

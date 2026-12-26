@@ -81,7 +81,7 @@ A busca do PNCP informa em `total` quantos editais existem para o termo. O robô
 
 - `gerado_brt` é a hora da lista que está valendo; `rodada_brt`, a da última tentativa.
 - Página que falha não encerra o termo: as seguintes são buscadas. Só depois de 3 seguidas sem resposta o termo para, e as restantes contam como perdidas.
-- `MAX_PAGINAS` (variável de ambiente): padrão 10, mínimo 5.
+- `MAX_PAGINAS` (variável de ambiente): padrão 10, mínimo 5. O `diario.yml` usa 15 (decisão de 26/12: uniformes tinha 1.286 editais e alimentos 1.194).
 - Falha de envio não derruba os outros ramos nem o site. O reenvio usa a mesma hora de geração e a rota `salvar` atualiza a mesma linha (`ramo` + `gerado`).
 - Cada edital é consultado uma vez por rodada, mesmo aparecendo em vários ramos.
 - Reconciliação que falha não para a rodada: aparece como erro no Actions e em `saida/operacao.json`.

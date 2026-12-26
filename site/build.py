@@ -9,7 +9,9 @@ CAT = json.load(open(os.path.join(RAIZ, "gerador", "catalogo.json"), encoding="u
 DOCS = os.path.join(RAIZ, "docs")
 BASE = "https://licitacoesnoradar.com.br"
 API = "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar"
-PRECO = "R$ 59,90/mês"  # assinatura: 30 dias de acesso ao painel, todos os ramos e estados (Arthur, 30/11)
+PRECO_NUM = "59.90"  # único lugar do preço no site; o valor cobrado vem de radar.config preco_assinatura_centavos
+PRECO_REAIS, PRECO_CENT = PRECO_NUM.split(".")
+PRECO = f"R$ {PRECO_REAIS},{PRECO_CENT}/mês"  # assinatura: 30 dias de acesso ao painel, todos os ramos e estados (Arthur, 30/11)
 INDEXNOW = "8d1c2f0a6b7e4c39a5f1e2d3c4b5a697"  # chave pública do IndexNow (Bing/Yandex), não é segredo
 UFN = {"AC": "Acre", "AL": "Alagoas", "AP": "Amapá", "AM": "Amazonas", "BA": "Bahia", "CE": "Ceará", "DF": "Distrito Federal", "ES": "Espírito Santo",
        "GO": "Goiás", "MA": "Maranhão", "MT": "Mato Grosso", "MS": "Mato Grosso do Sul", "MG": "Minas Gerais", "PA": "Pará", "PB": "Paraíba",
@@ -53,7 +55,6 @@ def prazo(fim, hoje_iso):
 
 
 KIT = os.path.join(os.path.dirname(__file__), "kit")
-PRECO_NUM = "59.90"
 CONTATO = "contato@editaisnoradar.com.br"  # caixa de contato do serviço, a mesma dos e-mails de divulgação
 # O texto do kit v4 foi escrito para compra avulsa; o produto é assinatura mensal. Corrige só fatos (botões de crescimento ficam como estão).
 CORRECOES = [
@@ -337,7 +338,7 @@ def paginas_assinatura(dados, refs):
 <div class=ck-st><div><b>{format(len(todas), ',').replace(',', '.')}</b>{abertos("Editais abertos", refs)}</div><div><b>{sum(1 for l in todas if prazo(l['fim_propostas'], HOJE_ISO))}</b><span>encerram em até 7 dias</span></div><div><b>{n_ufs}</b><span>estados com editais</span></div></div>
 <ol class=ck-pas><li><b>1</b><span>Digite seu e-mail</span></li><li><b>2</b><span>Cadastre o cartão no Mercado Pago</span></li><li><b>3</b><span>Acesse o painel assim que o pagamento for aprovado</span></li></ol></div>
 <div class=ck-card><div class=ck-top><span>Plano completo</span><span class=ck-sel>Acesso após aprovação</span></div>
-<div class=ck-pr><small>R$</small>59<sup>,90</sup><span>/mês</span></div><p class=ck-dia>Menos de R$ 2 por dia · cancele quando quiser</p>
+<div class=ck-pr><small>R$</small>{PRECO_REAIS}<sup>,{PRECO_CENT}</sup><span>/mês</span></div><p class=ck-dia>Menos de R$ 2 por dia · cancele quando quiser</p>
 <ul class=ck-inc><li>Todos os ramos ({len(dados)}) e os 27 estados</li><li>Editais novos todo dia de manhã</li><li>Filtros por ramo, estado e palavra</li><li>Download para Excel</li><li>Link oficial de cada edital</li></ul>
 <form id=fa class=ck-f action="{API}" method=get><input type=hidden name=acao value=assinar>
 <label for=em>Seu e-mail <span>(é com ele que você entra)</span></label>

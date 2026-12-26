@@ -5,7 +5,7 @@ import math
 
 PRECO = 59.90  # assinatura mensal no cartão (radar.config preco_assinatura_centavos)
 H = {  # hipóteses (H) e medidos (M)
-    "taxa_cartao": 0.0499,       # H: MP, assinatura online com dinheiro na hora (3,99% recebendo em 30 dias). Painel em 26/12: 4,98% e 3,98% no Checkout; a de assinatura só se confirma na 1ª cobrança aprovada
+    "taxa_cartao": 0.0498,       # M: painel do MP em 26/12/2026, crédito no Checkout com recebimento na hora (3,98% em 30 dias). O painel não mostra taxa própria de assinatura: a 1ª cobrança aprovada confirma
     "taxa_fixa": 0.0,            # H: valor fixo em R$ por cobrança, se a conta tiver
     "reembolso": 0.05,           # H: 5% das vendas pedem reembolso; taxa do MP não volta (pior caso)
     "aquisicao_por_venda": 0.0,  # M: sem anúncio; prévia grátis é gerada pelo robô (custo marginal ~0)
@@ -35,7 +35,7 @@ def vendas_para(meta_dia, dias, imposto_pf=False):
 if __name__ == "__main__":
     m, taxa, perda = margem_variavel()
     assert math.ceil(6 * 355 / 22) and 6 * 355 / 22 < 100 and math.ceil(100 * 22 / 355) == 7  # erro do relatório antigo: 6 pedidos de R$ 355 dão R$ 96,82/dia útil
-    print(f"Preço R$ {PRECO:.2f} | taxa MP R$ {taxa:.2f} | perda esperada com reembolso R$ {perda:.2f} | margem variável R$ {m:.2f}/venda")
+    print(f"Preço R$ {PRECO:.2f} | taxa MP R$ {taxa:.2f} | líquido por venda R$ {PRECO - taxa:.2f} | perda esperada com reembolso R$ {perda:.2f} | margem variável R$ {m:.2f}/venda")
     for meta in (100, 500):
         for dias, nome in ((22, "22 dias úteis"), (30, "30 dias corridos")):
             v = vendas_para(meta, dias); vpf = vendas_para(meta, dias, True)

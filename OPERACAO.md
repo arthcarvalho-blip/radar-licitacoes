@@ -31,7 +31,7 @@ Respostas do caminho C:
 3. **Onde procura:** buscador (Google/Bing) e o próprio PNCP.
 4. **Como acha sem anúncio:** páginas públicas atualizadas todo dia, com a lista grátis dos editais que encerram primeiro. São conteúdo útil, não páginas vazias (política de *scaled content* do Google). Bing é avisado por IndexNow a cada rodada.
 5. **Compra e recebe sem conversar:** botão → Mercado Pago (Pix/cartão) → volta ao site → o servidor confere o pagamento na API do MP → download imediato. Correção e reembolso pela página do pedido.
-6. **Custo por venda:** taxa do MP (~R$ 0,63 em média, hipótese) + perda esperada com reembolso (R$ 1,45 a 5%). Aquisição R$ 0 em dinheiro.
+6. **Custo por venda:** taxa do MP (R$ 2,98, 4,98% com recebimento na hora; líquido R$ 56,92) + perda esperada com reembolso (R$ 3,00 a 5%). Aquisição R$ 0 em dinheiro.
 7. **Intervenção humana:** criar a conta do Mercado Pago e colar o token uma vez; sacar o dinheiro quando quiser; exceções que as regras não cobrem (nenhuma prevista). Ver "Depende de você".
 
 ## 3. Oferta
@@ -81,14 +81,14 @@ Causas da demo anterior corrigidas: perda de trabalho (a feira só gravava no fi
 
 ## 6. Dinheiro
 
-`financeiro/modelo.py` (hipóteses nomeadas no arquivo). Margem variável R$ 53,92 por mês de assinatura (R$ 59,90 − taxa MP R$ 2,99 − perda esperada com reembolso R$ 3,00).
+`financeiro/modelo.py` (hipóteses nomeadas no arquivo). Margem variável R$ 53,92 por mês de assinatura (R$ 59,90 − taxa MP R$ 2,98 − perda esperada com reembolso R$ 3,00).
 
 | Meta líquida | Base 22 dias úteis | Base 30 dias corridos |
 |---|---|---|
-| R$ 100/dia (MEI) | 51 vendas/mês (2,3 por dia útil) | 68 vendas/mês (2,3 por dia) |
-| R$ 500/dia (MEI) | 244 vendas/mês (11,1 por dia útil) | 332 vendas/mês (11,1 por dia) |
+| R$ 100/dia (MEI) | 43 vendas/mês (2,0 por dia útil) | 58 vendas/mês (1,9 por dia) |
+| R$ 500/dia (MEI) | 206 vendas/mês (9,4 por dia útil) | 280 vendas/mês (9,3 por dia) |
 
-Pessoa física sem CNPJ, no pior caso do carnê-leão (27,5%): R$ 100/dia exige 3,0 vendas por dia nas duas bases.
+Pessoa física sem CNPJ, no pior caso do carnê-leão (27,5%): R$ 100/dia exige 2,6 vendas por dia nas duas bases.
 
 O painel separa: faturamento, taxas, **retido** (liberação futura), **liberado para saque** e reembolsado. O saque para o banco é manual e não é medido.
 

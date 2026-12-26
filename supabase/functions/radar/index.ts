@@ -710,11 +710,12 @@ async function rotaResultados(req: Request, url: URL, acao: string): Promise<Res
         select distinct on (k.chave) k.chave, f.numero_controle, f.cnpj_orgao, f.ano, f.sequencial, f.uf, f.orgao_nome, x.numero_item, x.descricao_item, x.unidade_medida,
           x.quantidade_homologada, x.valor_unitario_homologado, x.valor_total_homologado, x.percentual_desconto, x.ni_fornecedor, x.tipo_pessoa, x.nome_fornecedor, x.porte_fornecedor, x.natureza_juridica,
           x.localidade_fornecedor, x.data_resultado, x.situacao, x.data_cancelamento, x.motivo_cancelamento, x.ordem_classificacao_srp, coalesce(x.setores, '{}')
-        from radar.coleta_resultados f, jsonb_to_recordset(${tx.json(linhas)}) x(numero_item int, descricao_item text, unidade_medida text, quantidade_homologada numeric, valor_unitario_homologado numeric,
+        from radar.coleta_resultados f, jsonb_to_recordset(${tx.json(linhas.map((l: any, posicao: number) => ({ ...l, posicao })))}) x(posicao int, numero_item int, descricao_item text, unidade_medida text, quantidade_homologada numeric, valor_unitario_homologado numeric,
           valor_total_homologado numeric, percentual_desconto numeric, ni_fornecedor text, tipo_pessoa text, nome_fornecedor text, porte_fornecedor text, natureza_juridica text, localidade_fornecedor text,
           data_resultado date, situacao text, data_cancelamento date, motivo_cancelamento text, ordem_classificacao_srp text, setores text[]),
           lateral (select md5(f.numero_controle || '|' || x.numero_item || '|' || coalesce(x.ni_fornecedor,'') || '|' || coalesce(x.data_resultado::text,'') || '|' || coalesce(x.ordem_classificacao_srp,'')) chave) k
         where f.numero_controle=${numero_controle}
+        order by k.chave, (x.data_cancelamento is not null), x.posicao desc -- o PNCP mantém o resultado cancelado (valor zero) ao lado do corrigido, com a mesma chave: fica o válido mais recente
         on conflict (chave) do update set uf=excluded.uf, orgao_nome=excluded.orgao_nome, descricao_item=excluded.descricao_item, unidade_medida=excluded.unidade_medida, quantidade_homologada=excluded.quantidade_homologada,
           valor_unitario_homologado=excluded.valor_unitario_homologado, valor_total_homologado=excluded.valor_total_homologado, percentual_desconto=excluded.percentual_desconto, tipo_pessoa=excluded.tipo_pessoa,
           nome_fornecedor=excluded.nome_fornecedor, porte_fornecedor=excluded.porte_fornecedor, natureza_juridica=excluded.natureza_juridica, localidade_fornecedor=excluded.localidade_fornecedor, situacao=excluded.situacao,

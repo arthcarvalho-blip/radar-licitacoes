@@ -10,6 +10,7 @@ import teste_resultados as T
 r = T.r
 ADM = {"x-radar-admin": P.ADMIN}
 CNPJ = "11222333000181"
+CANCELADO = {**T.RES, "quantidadeHomologada": 0, "valorTotalHomologado": 0, "situacaoCompraItemResultadoNome": "Cancelado", "dataCancelamento": "2026-12-02T00:00:00"}  # como no PNCP: mesma chave do resultado corrigido
 RESPOSTAS = {}  # caminho sem a query -> lista, ou None = 204
 
 
@@ -71,12 +72,13 @@ def testes():
     r.BASE = f"http://127.0.0.1:{srv.server_port}"; raiz = lambda n: f"/v1/orgaos/{CNPJ}/compras/2026/{n}/itens"
     it = lambda n, d, **x: {"numeroItem": n, "descricao": d, "unidadeMedida": "UN", **x}
     RESPOSTAS.update({raiz(1): [it(1, "Mobiliário: mesa", temResultado=True), it(2, "Uniformes", temResultado=True), it(3, "Outro", temResultado=False), it(4, "Sem o campo")],
-        raiz(1) + "/1/resultados": [T.RES, {**T.RES, "niFornecedor": "99888777000166", "ordemClassificacaoSrp": 2}, T.RES],
+        raiz(1) + "/1/resultados": [T.RES, {**T.RES, "niFornecedor": "99888777000166", "ordemClassificacaoSrp": 2}, CANCELADO],
         raiz(1) + "/2/resultados": [{**T.RES, "niFornecedor": "12345678909", "tipoPessoa": "PF", "nomeRazaoSocialFornecedor": "JOAO DA SILVA 123.456.789-09"}],
         raiz(1) + "/3/resultados": 500, raiz(3): [it(1, "x")]})
     cod, log = rodar(PAUSA=0, LIMITE=1); caso("B. LIMITE=1: um edital, coletado, 4 chamadas (item com temResultado=false é pulado)", cod == 0 and ": coletado, 4 linha(s), 3 nova(s), 4 chamada(s)" in log, log.splitlines()[1:])
     caso("B. fila: coletado não volta", fila(i(1)) == {"tentativas": 1, "ultimo_status": "coletado", "dias": None}, fila(i(1)))
     esperado = T.chave_md5(i(1), r.mapear(RESPOSTAS[raiz(1)][0], T.RES)); caso("chave do servidor igual à calculada em Python", P.sql(f"select count(*) from radar.resultados where chave='{esperado}'") == "1")
+    caso("resultado cancelado com a mesma chave não toma o lugar do válido", P.sql(f"select valor_total_homologado, situacao from radar.resultados where chave='{esperado}'") == "724.0000|Informado")
     P.sql("update radar.coleta_resultados set proximo_em=now()-interval '1 day' where sequencial=1"); n = total(); _, log = rodar(LIMITE=1)
     caso("C. o mesmo edital de novo não duplica", n == 3 and total() == 3 and "0 nova(s)" in log and fila(i(1))["tentativas"] == 2, [n, total()])
     _, log = rodar(LIMITE=50); caso("D. 204 nos itens: sem_itens, +3 dias; itens sem resultado: sem_resultado, +2 dias", fila(i(2)) == {"tentativas": 1, "ultimo_status": "sem_itens", "dias": 3} and fila(i(3)) == {"tentativas": 1, "ultimo_status": "sem_resultado", "dias": 2}, [fila(i(2)), fila(i(3))])

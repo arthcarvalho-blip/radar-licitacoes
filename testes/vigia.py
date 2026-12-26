@@ -7,6 +7,7 @@ pela rodada diária) e o site publicado, e lista o que precisa de atenção:
 - ramo do catálogo que sumiu do saude.json;
 - busca do PNCP que veio incompleta, com páginas perdidas ou cortada no teto de páginas;
 - rodada que passou de LIMITE_MIN minutos;
+- setor com editais demais sem nenhuma palavra do setor no objeto (mais de VIGIA_SEM_SINAL_PCT %, padrão 40);
 - lista que não chegou ao servidor e reconciliação de assinaturas que falhou;
 - página inicial do site fora do ar;
 - vendas pausadas no servidor (config pausado=true), que não voltam sozinhas.
@@ -18,6 +19,7 @@ import datetime as dt, json, os, sys, urllib.request
 AQUI = os.path.dirname(os.path.abspath(__file__))
 LIMITE_H = float(os.environ.get("VIGIA_LIMITE_H", "30"))
 LIMITE_MIN = float(os.environ.get("VIGIA_LIMITE_MIN", "280"))  # o radar-diario é cortado aos 350 min
+SEM_SINAL_PCT = float(os.environ.get("VIGIA_SEM_SINAL_PCT") or 40)
 SITE = os.environ.get("VIGIA_SITE", "https://licitacoesnoradar.com.br/")
 
 API = os.environ.get("RADAR_URL", "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar")
@@ -27,7 +29,7 @@ def agora_brt():
     return dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) - dt.timedelta(hours=3)
 
 
-def problemas(saude, catalogo, agora, limite_h=LIMITE_H):
+def problemas(saude, catalogo, agora, limite_h=LIMITE_H, sem_sinal_pct=SEM_SINAL_PCT):
     """Lista de problemas (texto) a partir do saude.json e do catálogo de ramos."""
     lista = []
     for ramo in catalogo:
@@ -54,6 +56,9 @@ def problemas(saude, catalogo, agora, limite_h=LIMITE_H):
         if s.get("teto_paginas"):
             cheios = [f"\"{t}\": {b['coletados']} de {b['total']}" for t, b in (s.get("buscas") or {}).items() if (b.get("total") or 0) > b.get("coletados", 0)]
             lista.append(f"`{ramo}`: a busca parou no teto de páginas e há mais editais no PNCP ({'; '.join(cheios) or 'total desconhecido'}); aumentar MAX_PAGINAS")
+        sem, total = s.get("sem_sinal") or 0, s.get("total") or 0
+        if total and 100 * sem / total > sem_sinal_pct:
+            lista.append(f"`{ramo}`: {sem} de {total} editais ({100 * sem / total:.0f}%) sem palavra do setor no objeto, acima do limite de {sem_sinal_pct:g}%; rever `positivos` e `exclusoes` em gerador/catalogo.json")
         if s.get("envio_ok") is False:
             lista.append(f"`{ramo}`: a lista não chegou ao servidor (3 tentativas); o painel do assinante segue com a versão anterior")
     tempos = {r: s for r, s in saude.items() if r in catalogo and s.get("tempo_rodada_s")}

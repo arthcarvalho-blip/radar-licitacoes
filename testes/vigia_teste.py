@@ -30,6 +30,9 @@ assert len(p) == 1 and "x p4" in p[0] and "parcial" in p[0], p
 p = um(teto_paginas=True, buscas={"x": {"total": 1194, "coletados": 1000}, "y": {"total": 7, "coletados": 7}})
 assert len(p) == 1 and "1000 de 1194" in p[0] and "y" not in p[0].split("(")[1].split(")")[0], p
 assert "não chegou ao servidor" in um(envio_ok=False)[0]
+assert um(tempo_s=900, tempo_rodada_s=280 * 60) == []
+p = um(tempo_s=5400, tempo_rodada_s=301 * 60)
+assert len(p) == 1 and "301 min" in p[0] and "epi 90 min" in p[0], p
 assert v.problemas_operacao(None) == [] and v.problemas_operacao({"reconciliar": {"ok": True}}) == []
 assert "HTTP 500" in v.problemas_operacao({"reconciliar": {"ok": False, "detalhe": "HTTP 500", "quando": "2026-12-21T08:00"}})[0]
 assert "PAUSADAS" in v.vendas_pausadas({"ok": False, "motivo": "vendas_pausadas"})

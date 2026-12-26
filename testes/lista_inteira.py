@@ -79,16 +79,17 @@ for antes in (None, anterior(80), anterior(24, busca_incompleta=True)):
 with cenario(anterior(24), total=720, curta={3}) as (lista, saude, _): assert saude["epi"]["busca_incompleta"] and "680 editais coletados de 720" in saude["epi"]["motivo"] and saude["epi"]["rodada_descartada"]
 # completa: substitui; teto: substitui e marca
 with cenario(anterior(24), total=720) as (lista, saude, _): assert len(lista["linhas"]) == 720 and not saude["epi"]["busca_incompleta"] and not saude["epi"]["teto_paginas"]
-with cenario(anterior(24), total=1194) as (lista, saude, _):
-    assert len(lista["linhas"]) == 1000 and saude["epi"]["teto_paginas"] and not saude["epi"]["busca_incompleta"] and saude["epi"]["buscas"]["termo"] == {"total": 1194, "coletados": 1000}
-with cenario(total=1000) as (_, saude, _s): assert not saude["epi"]["teto_paginas"]
+with cenario(anterior(24), total=1794) as (lista, saude, _):
+    assert len(lista["linhas"]) == 1500 and saude["epi"]["teto_paginas"] and not saude["epi"]["busca_incompleta"] and saude["epi"]["buscas"]["termo"] == {"total": 1794, "coletados": 1500}
+    assert set(saude) == {"epi"} and {"tempo_s", "tempo_rodada_s"} <= set(saude["epi"])  # tempos dentro do ramo, sem chave solta
+with cenario(total=1500) as (_, saude, _s): assert not saude["epi"]["teto_paginas"]
 # total desconhecido: vale a página final curta
 with cenario(total=250, sem_total=True) as (lista, saude, _): assert len(lista["linhas"]) == 250 and not saude["epi"]["busca_incompleta"] and max(pncp["buscas"]) == 3
 # busca toda fora do ar: para depois de 3 páginas seguidas, conta as outras como perdidas, mantém a anterior
-with cenario(anterior(24), total=720, falha=set(range(1, 11))) as (lista, saude, _):
-    assert set(pncp["buscas"]) == {1, 2, 3} and len(saude["epi"]["paginas_falhas"]) == 10 and lista["linhas"][0]["id"] == "antiga" and saude["epi"]["rodada_descartada"]
+with cenario(anterior(24), total=720, falha=set(range(1, 16))) as (lista, saude, _):
+    assert set(pncp["buscas"]) == {1, 2, 3} and len(saude["epi"]["paginas_falhas"]) == 15 and lista["linhas"][0]["id"] == "antiga" and saude["epi"]["rodada_descartada"]
 # retomada: recente e completa não refaz (e guarda o que estava anotado); recente e parcial refaz
-with cenario(anterior(1), total=5, saude={"epi": {"teto_paginas": True}}) as (_, saude, _s): assert not pncp["buscas"] and saude["epi"]["teto_paginas"]
+with cenario(anterior(1), total=5, saude={"epi": {"teto_paginas": True, "tempo_rodada_s": 9}}) as (_, saude, _s): assert not pncp["buscas"] and saude["epi"]["teto_paginas"] and saude["epi"]["tempo_rodada_s"] == 9
 with cenario(anterior(1, busca_incompleta=True), total=5) as (lista, _, _s): assert len(lista["linhas"]) == 5
 print("   variações (parcial sem anterior, total não alcançado, teto, total desconhecido, retomada): ok")
 

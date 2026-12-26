@@ -6,6 +6,7 @@ pela rodada diária) e o site publicado, e lista o que precisa de atenção:
 - ramo marcado como não vendável ou com 0 editais;
 - ramo do catálogo que sumiu do saude.json;
 - busca do PNCP que veio incompleta, com páginas perdidas ou cortada no teto de páginas;
+- rodada que passou de LIMITE_MIN minutos;
 - lista que não chegou ao servidor e reconciliação de assinaturas que falhou;
 - página inicial do site fora do ar;
 - vendas pausadas no servidor (config pausado=true), que não voltam sozinhas.
@@ -16,6 +17,7 @@ import datetime as dt, json, os, sys, urllib.request
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 LIMITE_H = float(os.environ.get("VIGIA_LIMITE_H", "30"))
+LIMITE_MIN = float(os.environ.get("VIGIA_LIMITE_MIN", "280"))  # o radar-diario é cortado aos 350 min
 SITE = os.environ.get("VIGIA_SITE", "https://licitacoesnoradar.com.br/")
 
 API = os.environ.get("RADAR_URL", "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar")
@@ -54,6 +56,12 @@ def problemas(saude, catalogo, agora, limite_h=LIMITE_H):
             lista.append(f"`{ramo}`: a busca parou no teto de páginas e há mais editais no PNCP ({'; '.join(cheios) or 'total desconhecido'}); aumentar MAX_PAGINAS")
         if s.get("envio_ok") is False:
             lista.append(f"`{ramo}`: a lista não chegou ao servidor (3 tentativas); o painel do assinante segue com a versão anterior")
+    tempos = {r: s for r, s in saude.items() if r in catalogo and s.get("tempo_rodada_s")}
+    total = max((s["tempo_rodada_s"] for s in tempos.values()), default=0) / 60
+    if total > LIMITE_MIN:
+        lentos = sorted(((s.get("tempo_s") or 0, r) for r, s in tempos.items() if s["tempo_rodada_s"] / 60 == total), reverse=True)[:3]
+        lista.append(f"a rodada levou {total:.0f} min (aviso acima de {LIMITE_MIN:.0f}; o GitHub corta aos 350); mais lentos: "
+                     + ", ".join(f"{r} {t / 60:.0f} min" for t, r in lentos) + ". Reduzir a variável MAX_PAGINAS")
     return lista
 
 

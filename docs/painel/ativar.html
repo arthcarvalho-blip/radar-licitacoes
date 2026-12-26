@@ -670,7 +670,7 @@ details{background:var(--card);border:1px solid var(--li);border-radius:12px;pad
 .ck-pas b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#1f5eff;font-size:.78rem}
 .ck-card{background:#fff;color:#141a26;border-radius:22px;padding:30px;box-shadow:0 24px 50px -20px rgba(0,0,0,.5)}
 .ck-top{display:flex;justify-content:space-between;align-items:center;font:700 .8rem/1 Sora,Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#5d6779}
-.ck-sel{background:#e7f8f1;color:#0a7a55;padding:6px 10px;border-radius:999px;letter-spacing:.02em;text-transform:none;font-size:.78rem}
+.ck-sel{white-space:nowrap;background:#e7f8f1;color:#0a7a55;padding:6px 10px;border-radius:999px;letter-spacing:.02em;text-transform:none;font-size:.78rem}
 .ck-pr{font:800 3.6rem/1 Sora,Inter,sans-serif;letter-spacing:-.04em;color:#0b1733;margin:18px 0 4px;display:flex;align-items:flex-start}
 .ck-pr small{font-size:1.2rem;margin:.5rem .3rem 0 0;color:#5d6779}.ck-pr sup{font-size:1.6rem;margin-top:.35rem}.ck-pr span{font-size:1rem;color:#5d6779;font-weight:600;align-self:flex-end;margin:0 0 .45rem .3rem;letter-spacing:0}
 .ck-dia{color:#5d6779;font-size:.9rem;margin:0 0 18px}
@@ -686,19 +686,35 @@ details{background:var(--card);border:1px solid var(--li);border-radius:12px;pad
 .ck-seg svg{width:16px;height:16px;flex:none;fill:none;stroke:#0a7a55;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .ck-fine{font-size:.78rem;color:#8590a3;margin:14px 0 0;line-height:1.5}
 @media(max-width:860px){.ck{grid-template-columns:1fr;padding:28px 20px;gap:28px;border-radius:22px}.ck-st b{font-size:1.35rem}.ck-card{padding:24px 20px}}
-@media(max-width:420px){.ck-st{grid-template-columns:1fr 1fr}.ck-pr{font-size:3rem}}</style><h1>Ativando sua assinatura</h1>
-<div id=st class=box>Conferindo sua assinatura no Mercado Pago…</div>
+@media(max-width:420px){.ck-st{grid-template-columns:1fr 1fr}.ck-pr{font-size:3rem}}</style><div id=st class=box role=status aria-live=polite><h1 id=tt>Confirmando seu pagamento…</h1>
+<p id=tx>Pode levar alguns minutos. Assim que o pagamento for aprovado, você recebe o e-mail e o painel libera. Pode fechar esta página.</p>
+<p id=av class=mu hidden></p>
+<p id=ok hidden><a class=cta href="./">Abrir o painel</a></p>
+<p id=nao hidden><a class=cta id=outro href="https://licitacoesnoradar.com.br/assinar.html">Tentar com outro cartão</a></p></div>
 <form id=fl class=f hidden><label>Seu e-mail<input id=le type=email required autocomplete=email></label>
 <button class=cta>Enviar link de acesso</button><p id=lm class=mu></p></form>
 <script>
 const API='https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar', $=i=>document.getElementById(i), pre=new URLSearchParams(location.search).get('preapproval_id')||''; let tent=0;
+const guardado=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+let ses=guardado('radar_sessao');
+const aviso=t=>{$('av').textContent=t||''; $('av').hidden=!t};
+function aprovado(){$('tt').textContent='Pagamento aprovado — acesso liberado'; $('tx').textContent='Seu painel já está aberto com todos os ramos e estados.'; $('ok').hidden=false}
+function recusado(aberta){$('tt').textContent='Pagamento não aprovado'; $('nao').hidden=false;
+  // com a assinatura ainda aberta no Mercado Pago, o servidor não deixa criar outra: primeiro cancela a renovação no painel
+  if(aberta){$('outro').href='./'; $('outro').textContent='Abrir o painel'}
+  $('tx').innerHTML='O Mercado Pago não aprovou a cobrança neste cartão. '+(aberta?'Para tentar com outro cartão, abra o painel, clique em "Cancelar renovação" e assine de novo.':'Tente de novo com outro cartão.')+' Se precisar de ajuda, escreva para <a href="mailto:contato@editaisnoradar.com.br">contato@editaisnoradar.com.br</a>.'}
 async function vai(){
-  if(!pre){$('st').textContent='Não recebemos o número da assinatura. Se você já assinou, peça um link de acesso abaixo.'; $('fl').hidden=false; return}
-  const r=await fetch(API+'?acao=ativar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({preapproval_id:pre,n:(()=>{try{return localStorage.getItem('radar_nonce')||''}catch(e){return ''}})()})}).then(r=>r.json()).catch(()=>({rede:1,mensagem:'Falha de conexão, tentando de novo…'}));
-  if(r.ok&&r.sessao){try{localStorage.setItem('radar_sessao',r.sessao)}catch(e){} $('st').textContent='Tudo certo! Abrindo seu painel…'; location.href='./'; return}
-  if(r.ok&&r.ja_ativado){$('st').textContent=r.mensagem; $('fl').hidden=false; return}
-  $('st').textContent=r.mensagem||'Aguardando…';
-  if((r.aguardando||r.rede||r.motivo==='erro_interno')&&tent++<45) setTimeout(vai,4000); else if(!r.ok) $('fl').hidden=false}
+  if(!pre){$('tt').textContent='Não recebemos o número da assinatura'; $('tx').textContent='Se você já assinou, peça um link de acesso abaixo.'; $('fl').hidden=false; return}
+  const r=await fetch(API+'?acao=ativar',{method:'POST',headers:{'content-type':'application/json','x-radar-sessao':ses},body:JSON.stringify({preapproval_id:pre,n:guardado('radar_nonce')})}).then(r=>r.json()).catch(()=>({rede:1}));
+  if(r.ok&&r.sessao){ses=r.sessao; try{localStorage.setItem('radar_sessao',ses)}catch(e){}}
+  aviso(r.rede?'Falha de conexão, tentando de novo…':r.ja_ativado?r.mensagem:'');
+  if(r.ok&&r.ja_ativado) $('fl').hidden=false;
+  if(r.ok&&(r.pagamento==='aprovado'||r.ativo)) return aprovado();
+  if(r.pagamento==='recusado'||/^assinatura_(cancelled|paused)$/.test(r.motivo||'')) return recusado(r.motivo!=='assinatura_cancelled'&&r.status!=='cancelled');
+  // só repete a consulta quando ela não dispara outro e-mail: antes da autorização, com sessão reconhecida (campo pagamento) ou em falha
+  const repete=r.aguardando||r.rede||r.motivo==='erro_interno'||(r.ok&&r.pagamento==='processando'&&!r.ja_ativado);
+  if(repete){if(tent++<45) setTimeout(vai,4000); return}
+  if(!r.ok){$('tt').textContent='Não foi possível conferir a assinatura'; $('tx').textContent=r.mensagem||'Entre pelo painel com seu e-mail.'; $('fl').hidden=false}}
 $('fl').onsubmit=async ev=>{ev.preventDefault(); $('lm').textContent='Enviando…';
   const r=await fetch(API+'?acao=entrar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:$('le').value})}).then(r=>r.json()).catch(()=>({mensagem:'Falha de conexão. Tente de novo.'}));
   $('lm').textContent=r.mensagem||''};

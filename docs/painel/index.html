@@ -670,7 +670,7 @@ details{background:var(--card);border:1px solid var(--li);border-radius:12px;pad
 .ck-pas b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#1f5eff;font-size:.78rem}
 .ck-card{background:#fff;color:#141a26;border-radius:22px;padding:30px;box-shadow:0 24px 50px -20px rgba(0,0,0,.5)}
 .ck-top{display:flex;justify-content:space-between;align-items:center;font:700 .8rem/1 Sora,Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#5d6779}
-.ck-sel{background:#e7f8f1;color:#0a7a55;padding:6px 10px;border-radius:999px;letter-spacing:.02em;text-transform:none;font-size:.78rem}
+.ck-sel{white-space:nowrap;background:#e7f8f1;color:#0a7a55;padding:6px 10px;border-radius:999px;letter-spacing:.02em;text-transform:none;font-size:.78rem}
 .ck-pr{font:800 3.6rem/1 Sora,Inter,sans-serif;letter-spacing:-.04em;color:#0b1733;margin:18px 0 4px;display:flex;align-items:flex-start}
 .ck-pr small{font-size:1.2rem;margin:.5rem .3rem 0 0;color:#5d6779}.ck-pr sup{font-size:1.6rem;margin-top:.35rem}.ck-pr span{font-size:1rem;color:#5d6779;font-weight:600;align-self:flex-end;margin:0 0 .45rem .3rem;letter-spacing:0}
 .ck-dia{color:#5d6779;font-size:.9rem;margin:0 0 18px}
@@ -686,14 +686,29 @@ details{background:var(--card);border:1px solid var(--li);border-radius:12px;pad
 .ck-seg svg{width:16px;height:16px;flex:none;fill:none;stroke:#0a7a55;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .ck-fine{font-size:.78rem;color:#8590a3;margin:14px 0 0;line-height:1.5}
 @media(max-width:860px){.ck{grid-template-columns:1fr;padding:28px 20px;gap:28px;border-radius:22px}.ck-st b{font-size:1.35rem}.ck-card{padding:24px 20px}}
-@media(max-width:420px){.ck-st{grid-template-columns:1fr 1fr}.ck-pr{font-size:3rem}}</style>
+@media(max-width:420px){.ck-st{grid-template-columns:1fr 1fr}.ck-pr{font-size:3rem}}</style><div id="faixa-data" role="status" hidden></div><script>
+function radarData(refs){
+  if(!refs.length)return;
+  const agora=new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16), hoje=agora.slice(0,10);
+  const br=g=>g.slice(8,10)+'/'+g.slice(5,7)+'/'+g.slice(0,4), antigo=l=>l.map(r=>r[1]).sort()[0];
+  const ref=antigo(refs), dia=br(ref), velhos=refs.filter(r=>r[1].slice(0,10)<hoje), quando=velhos.length?' em '+dia:' hoje ('+dia+')';
+  document.querySelectorAll('[data-abertos]').forEach(x=>{x.textContent=x.dataset.abertos+quando});
+  if(!velhos.length)document.title=document.title.replace(' em '+dia,quando);
+  document.querySelectorAll('[data-fim]').forEach(x=>{const d=Math.round((Date.parse(x.dataset.fim)-Date.parse(hoje))/864e5);
+    x.textContent=d<0?'prazo encerrado':d===0?'encerra hoje':d===1?'encerra amanhã':'em '+d+' dias'});
+  const f=document.getElementById('faixa-data'); if(!f)return;
+  f.hidden=!velhos.length; if(!velhos.length)return;
+  const g=antigo(velhos), horas=(Date.parse(agora+'Z')-Date.parse(g.slice(0,16)+'Z'))/36e5;
+  f.style.cssText='position:relative;z-index:61;background:#ffe48a;color:#4a3500;border-bottom:1px solid #e0b93a;padding:10px 16px;text-align:center;font-weight:600;font-size:.95rem;'+(horas>48?'color:#b00020;font-weight:800;font-size:1.05rem;border-bottom:3px solid #b00020;':'');
+  f.textContent='Última atualização'+(velhos.length<refs.length?' de '+velhos.map(r=>r[0]).join(', '):'')+': '+br(g)+' — a coleta de hoje ainda não chegou'}
+</script>
 <section id=entrar hidden><h1>Entrar no painel</h1><p class=mu>Sem senha: digite o e-mail da assinatura e enviamos um link de acesso.</p>
 <form id=fl class=f><label>E-mail<input id=le type=email required autocomplete=email></label><button class=cta>Receber link de acesso</button><p id=lm class=mu></p></form>
 <p class=mu>Ainda não assina? <a href="https://licitacoesnoradar.com.br/assinar.html">Assine por R$ 59,90/mês</a>.</p></section>
 <section id=espera hidden><h1>Quase lá</h1><div class=box id=emsg>Aguardando o Mercado Pago aprovar a primeira cobrança no cartão. Esta página atualiza sozinha.</div></section>
 <section id=inativo hidden><h1>Assinatura inativa</h1><div class=av id=im>Sua assinatura não está ativa. Assine para ver os editais.</div>
 <a class=cta href="https://licitacoesnoradar.com.br/assinar.html">Assinar por R$ 59,90/mês</a></section>
-<section id=painel hidden><div class=cab><div><h1 style="margin:0">Licitações abertas hoje</h1><p class=mu id=info style="margin:0"></p></div>
+<section id=painel hidden><div class=cab><div><h1 style="margin:0" data-abertos="Licitações abertas">Licitações abertas</h1><p class=mu id=info style="margin:0"></p></div>
 <div class=acoes style="margin:0"><button class=cta id=xls>Baixar Excel (.xlsx)</button></div></div>
 <div class=kpis><div class="kpi dest"><b id=k1>0</b><span>editais abertos</span></div><div class=kpi><b id=k2>—</b><span>em valor estimado</span></div>
 <div class=kpi><b id=k3>0</b><span>encerram em até 7 dias</span></div><div class=kpi><b id=k4>0</b><span>estados</span></div><div class=kpi><b id=k5>0</b><span>órgãos compradores</span></div></div>
@@ -762,7 +777,8 @@ async function carrega(){
   const rs=[...new Map(L.map(l=>[l.ramo,l.nome_ramo]))].sort((a,b)=>a[1].localeCompare(b[1],'pt-BR')), us=[...new Set(L.map(l=>l.uf))].sort();
   $('fr').innerHTML='<option value="">Todos os ramos</option>'+rs.map(([k,n])=>'<option value="'+esc(k)+'">'+esc(n)+'</option>').join('');
   $('fu').innerHTML='<option value="">Todos os estados</option>'+us.map(u=>'<option>'+esc(u)+'</option>').join('');
-  const g=d.ramos.map(r=>r.gerado).sort().pop(); $('info').textContent='Atualizado em '+(g?new Date(g).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'}):'—')+' · acesso até '+dia(d.validade);
+  const g=d.ramos.map(r=>r.gerado).sort().pop(); $('info').textContent='Atualizado em '+(g?new Date(g).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'}).replace(', ',' às '):'—')+' · acesso até '+dia(d.validade);
+  radarData(d.ramos.filter(r=>r.gerado).map(r=>[r.nome,new Date(r.gerado).toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T')]));
   tela('painel','conta'); desenha()}
 $('fl').onsubmit=async ev=>{ev.preventDefault(); $('lm').textContent='Enviando…'; const r=await chama('entrar',{email:$('le').value}); $('lm').textContent=r.mensagem||'Não foi possível enviar.'};
 $('fr').oninput=()=>{F.r=$('fr').value;vis=40;desenha()}; $('fu').oninput=()=>{F.u=$('fu').value;vis=40;desenha()};

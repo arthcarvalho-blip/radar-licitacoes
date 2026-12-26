@@ -101,7 +101,7 @@ A busca do PNCP informa em `total` quantos editais existem para o termo. O robô
 
 ## 6. Dinheiro
 
-`financeiro/modelo.py` (hipóteses nomeadas no arquivo). Margem variável R$ 45,48 por venda (R$ 49 − taxa MP média R$ 1,07 − perda esperada com reembolso R$ 2,45).
+`financeiro/modelo.py` (hipóteses nomeadas no arquivo). Margem variável R$ 53,92 por mês de assinatura (R$ 59,90 − taxa MP R$ 2,99 − perda esperada com reembolso R$ 3,00).
 
 | Meta líquida | Base 22 dias úteis | Base 30 dias corridos |
 |---|---|---|

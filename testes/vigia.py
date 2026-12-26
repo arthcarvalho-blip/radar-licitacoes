@@ -7,7 +7,8 @@ pela rodada diária) e o site publicado, e lista o que precisa de atenção:
 - ramo do catálogo que sumiu do saude.json;
 - busca do PNCP que veio incompleta, com páginas perdidas ou cortada no teto de páginas;
 - lista que não chegou ao servidor e reconciliação de assinaturas que falhou;
-- página inicial do site fora do ar.
+- página inicial do site fora do ar;
+- vendas pausadas no servidor (config pausado=true), que não voltam sozinhas.
 Grava a lista em problemas.md (vazio = tudo certo). O workflow abre/atualiza/fecha a issue.
 Uso: python testes/vigia.py   |   teste: python testes/vigia_teste.py
 """
@@ -16,6 +17,8 @@ import datetime as dt, json, os, sys, urllib.request
 AQUI = os.path.dirname(os.path.abspath(__file__))
 LIMITE_H = float(os.environ.get("VIGIA_LIMITE_H", "30"))
 SITE = os.environ.get("VIGIA_SITE", "https://licitacoesnoradar.com.br/")
+
+API = os.environ.get("RADAR_URL", "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar")
 
 
 def agora_brt():
@@ -69,6 +72,21 @@ def site_no_ar(url=SITE):
         return False, str(e)[:120]
 
 
+def vendas_pausadas(resposta):
+    """Problema (texto) se a prévia pública do servidor disser que as vendas estão pausadas; senão None."""
+    if resposta.get("motivo") != "vendas_pausadas":
+        return None
+    return "VENDAS PAUSADAS no servidor: ninguém consegue assinar. Não volta sozinho. Motivo e rota: `python radar.py status`; para religar: `python radar.py retomar`"
+
+
+def previa(ramo, api=API):
+    try:
+        with urllib.request.urlopen(f"{api}?acao=previa&ramo={ramo}&uf=BR", timeout=30) as r:
+            return json.load(r)
+    except Exception as e:  # noqa: BLE001
+        return {"motivo": "sem_resposta", "detalhe": str(e)[:120]}
+
+
 def main():
     raiz = os.path.join(AQUI, "..")
     saude = json.load(open(os.path.join(raiz, "saida", "saude.json"), encoding="utf-8"))
@@ -80,6 +98,11 @@ def main():
     ok, detalhe = site_no_ar()
     if not ok:
         lista.append(f"site {SITE} não respondeu ({detalhe})")
+    resp = previa(catalogo[0])
+    if resp.get("motivo") == "sem_resposta":
+        lista.append(f"servidor de vendas não respondeu ({resp['detalhe']})")
+    elif vendas_pausadas(resp):
+        lista.append(vendas_pausadas(resp))
     with open("problemas.md", "w", encoding="utf-8") as f:
         f.writelines(f"- [ ] {p}\n" for p in lista)
     print("\n".join(lista) or "Tudo certo.")

@@ -118,7 +118,8 @@ async function contaDaSessao(req: Request) {
   return c ?? null;
 }
 async function validadeAtiva(contaId: number): Promise<Date | null> {
-  const [r] = await sql`select max(validade) v from radar.pedidos where conta_id=${contaId} and tipo='assinatura' and estado='ativo'
+  const [r] = await sql`select max(validade) v from radar.pedidos where conta_id=${contaId}
+                        and ((tipo='assinatura' and estado='ativo') or (tipo='anual_pix' and estado='pago')) -- anual no PIX: função radar-asaas
                         and status_pagamento='approved' and validade > now()`;
   return r?.v ?? null;
 }
@@ -371,7 +372,7 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
       order by (status='authorized') desc, criado desc`; // a que cobra vem primeiro
     const a = vivas[0];
     if (acao === "conta") {
-      const ps = await sql`select payment_id, criado, validade, estado, status_pagamento, valor_centavos from radar.pedidos where conta_id=${c.id} and tipo='assinatura' order by criado desc limit 24`;
+      const ps = await sql`select payment_id, criado, validade, estado, status_pagamento, valor_centavos, tipo from radar.pedidos where conta_id=${c.id} and (tipo='assinatura' or (tipo='anual_pix' and estado in ('pago','reembolsado'))) order by criado desc limit 24`;
       return json({ ok: true, email: c.email, ativo: !!validade, validade, preco_centavos: Number(await cfg("preco_assinatura_centavos")),
         renovacao: a ? { status: a.status, proximo_pagamento: a.proximo_pagamento } : null,
         pagamentos: ps.map((p: any) => ({ ...p, pode_reembolsar: p.estado === "ativo" && p.status_pagamento === "approved" && (Date.now() - new Date(p.criado).getTime()) / 8.64e7 <= PRAZO_REEMBOLSO_D })) });
@@ -415,7 +416,7 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
     const falha = (e: unknown) => { erros++; ultimo_erro = String(e).slice(0, 200); };
     const as = await sql`select preapproval_id, status from radar.assinaturas where ambiente=${amb} and preapproval_id is not null and (status<>'cancelled' or atualizado > now() - interval '40 days')`;
     for (const x of as) { try { const r = await sincronizarAssinatura(amb, x.preapproval_id); if (r && r.status !== x.status) mudou++; } catch (e) { falha(e); } }
-    const ps = await sql`select payment_id, ambiente, estado, status_pagamento from radar.pedidos where estado<>'reembolsado' and criado > now() - interval '200 days' and ambiente=${amb}`;
+    const ps = await sql`select payment_id, ambiente, estado, status_pagamento from radar.pedidos where estado<>'reembolsado' and gateway='mp' and criado > now() - interval '200 days' and ambiente=${amb}`;
     for (const p of ps) {
       try { const r = await sincronizar(p.ambiente, p.payment_id); if (r.status !== p.status_pagamento) mudou++; } catch (e) { falha(e); }
     }
@@ -473,7 +474,7 @@ async function rota(req: Request, url: URL) {
       if (ja.estado === "reembolsado") return recusa("reembolsado", "Este pedido foi reembolsado.");
       return json({ ok: true, repetido: true, estado: ja.estado, link: `${SELF}?acao=baixar&t=${ja.token}`, token: ja.token });
     }
-    const [{ n }] = await sql`select count(*)::int n from radar.pedidos where criado > now() - interval '1 minute'`;
+    const [{ n }] = await sql`select count(*)::int n from radar.pedidos where criado > now() - interval '1 minute' and gateway='mp'`; // PIX gerado e não pago não pode travar entrega
     if (n >= MAX_PEDIDOS_MIN) return recusa("ocupado", "Muitos pedidos agora. Tente em 1 minuto; seu pagamento está seguro.", 429);
     let p: any;
     try { p = await mp(amb, "GET", `/v1/payments/${encodeURIComponent(pid)}`); }
@@ -515,7 +516,7 @@ async function rota(req: Request, url: URL) {
 
   if (acao === "corrigir" || acao === "reembolso") {
     const { t, motivo } = await req.json().catch(() => ({}));
-    const [ped] = await sql`select * from radar.pedidos where token=${String(t ?? "")}`;
+    const [ped] = await sql`select * from radar.pedidos where token=${String(t ?? "")} and gateway='mp'`;
     if (!ped) return recusa("link_invalido", "Pedido não encontrado.", 404);
     if (ped.estado === "reembolsado") return json({ ok: true, repetido: true, mensagem: "Este pedido já foi reembolsado." });
     const dias = (Date.now() - new Date(ped.criado).getTime()) / 8.64e7;
@@ -580,7 +581,7 @@ async function rota(req: Request, url: URL) {
     if (!admin && !(k.length >= 32 && (await sha(k)) === (await cfg("painel_sha")))) return recusa("so_admin", "Chave inválida.", 403);
     const dia = sql`(quando at time zone 'America/Sao_Paulo')::date`;
     const dias = await sql`with v as (select ${dia} d, origem, visitante from radar.visitas where quando > now() - interval '30 days'),
-      r as (select ${dia} d, tipo from radar.registro where ambiente='real' and quando > now() - interval '30 days' and tipo in ('checkout','checkout_assinatura','venda','venda_assinatura'))
+      r as (select ${dia} d, tipo from radar.registro where ambiente='real' and quando > now() - interval '30 days' and tipo in ('checkout','checkout_assinatura','checkout_anual_pix','venda','venda_assinatura','venda_anual_pix'))
       select d::text dia, (select count(*) from v where v.d=x.d)::int visitas, (select count(distinct visitante) from v where v.d=x.d)::int visitantes,
         coalesce((select jsonb_object_agg(origem, n) from (select origem, count(*)::int n from v where v.d=x.d group by 1) o), '{}') por_origem,
         (select count(*) from r where r.d=x.d and tipo like 'checkout%')::int cliques_comprar, (select count(*) from r where r.d=x.d and tipo like 'venda%')::int vendas

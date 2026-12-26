@@ -17,8 +17,7 @@ jobs:
         run: python gerador/gerar.py
       - name: Reconciliar assinaturas (chargeback/reembolso feitos fora do painel cortam o acesso)
         env: {RADAR_URL: "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar", RADAR_ADMIN: "${{ secrets.RADAR_ADMIN }}"}
-        run: |
-          curl -fsS -X POST "$RADAR_URL?acao=reconciliar" -H "x-radar-admin: $RADAR_ADMIN" || echo "reconciliar falhou (não bloqueia o site)"
+        run: python .github/scripts/reconciliar.py  # falha vira erro no log e entra em saida/operacao.json (o vigia avisa); a rodada segue
       - name: Montar site
         run: pip install --quiet --disable-pip-version-check certifi >/dev/null; python site/build.py
       - name: Publicar
@@ -28,4 +27,4 @@ jobs:
           # docs/ e saida/ são regerados a cada rodada: em conflito vale a versão desta rodada (-X theirs no rebase = commit local); 3 tentativas
           for i in 1 2 3; do git pull --rebase -q -X theirs && git push && exit 0; git rebase --abort 2>/dev/null; sleep 10; done; exit 1
       - name: Avisar buscadores (IndexNow)
-        run: python site/indexnow.py || true
+        run: python site/indexnow.py || echo "::warning title=IndexNow falhou::os buscadores não foram avisados nesta rodada; o site está publicado"

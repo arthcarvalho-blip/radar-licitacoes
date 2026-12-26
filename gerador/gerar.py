@@ -10,6 +10,9 @@ SAIDA = os.path.join(os.path.dirname(__file__), "..", "saida")
 # Medido em 13/12: a consulta do PNCP aceita ~12 pedidos em rajada e depois responde 429; 1 pedido a cada 2 s passou sem recusa.
 PAUSA = float(os.environ.get("PNCP_PAUSA", "2"))
 FREIO_429 = 45  # segundos que TODAS as threads esperam depois de um 429
+TAM_PAGINA = 100
+MAX_PAGINAS = max(5, int(os.environ.get("MAX_PAGINAS") or 10))  # teto de páginas da busca por termo
+ESPERA_ENVIO = (2, 6, 18)  # segundos depois de cada tentativa de envio que falhou (a última não espera)
 _trava, _proximo = threading.Lock(), 0.0
 
 
@@ -43,11 +46,40 @@ def get(url, tentativas=4, fila=False):
     raise erro
 
 
-def busca(termo, pag):
+def busca(termo, pag, tentativas=6):
     q = urllib.parse.urlencode({"q": f'"{termo}"', "tipos_documento": "edital", "ordenacao": "-data", "pagina": pag,
-                                "tam_pagina": 100, "status": "recebendo_proposta"})
+                                "tam_pagina": TAM_PAGINA, "status": "recebendo_proposta"})
     # a busca do PNCP fecha conexões ("Remote end closed connection", 7 vezes em 30/11); 6 tentativas = até ~5 min de espera
-    return get("https://pncp.gov.br/api/search/?" + q, tentativas=6)
+    return get("https://pncp.gov.br/api/search/?" + q, tentativas=tentativas)
+
+
+def buscar_termo(termo):
+    """Todas as páginas de um termo. Página que falha é anotada e a busca segue para a próxima.
+    Devolve (itens, páginas pedidas com sucesso, resumo). `total` é o campo da resposta com o nº de editais do termo (conferido ao vivo em 26/12)."""
+    itens, pedidas, total, falhas, seguidas, ultima = [], 0, None, [], 0, 0
+    for pag in range(1, MAX_PAGINAS + 1):
+        try:
+            # depois de uma página perdida o PNCP costuma estar fora: menos insistência até voltar, para não estourar os 350 min da rodada
+            j = busca(termo, pag, 3 if seguidas else 6)
+        except Exception as e:
+            falhas.append({"termo": termo, "pagina": pag, "erro": str(e)[:80]}); seguidas += 1
+            if total is not None and pag * TAM_PAGINA >= total: break  # era a última página
+            if seguidas == 3:  # busca fora do ar: as que faltam contam como perdidas, sem mais espera
+                fim = MAX_PAGINAS if total is None else min(MAX_PAGINAS, -(-total // TAM_PAGINA))
+                falhas += [{"termo": termo, "pagina": p, "erro": "não tentada: 3 páginas seguidas falharam"} for p in range(pag + 1, fim + 1)]
+                break
+            continue
+        seguidas = 0; pedidas += 1
+        its = j.get("items") or []; itens += its; ultima = len(its)
+        if type(j.get("total")) is int: total = j["total"]
+        time.sleep(max(PAUSA, 5))  # ritmo mais lento só na busca
+        if (pag * TAM_PAGINA >= total) if total is not None else (ultima < TAM_PAGINA): break
+    unicos = len({i.get("numero_controle_pncp") for i in itens})
+    teto = total > MAX_PAGINAS * TAM_PAGINA if total is not None else not seguidas and pag == MAX_PAGINAS and ultima == TAM_PAGINA
+    esperado = None if total is None else min(total, MAX_PAGINAS * TAM_PAGINA)
+    # edital que entra ou sai no meio da busca desloca as páginas: repetição de até 2% é normal; linha a menos que o total, não
+    falta = esperado is not None and (len(itens) < esperado or unicos < esperado * 0.98)
+    return itens, pedidas, {"total": total, "coletados": unicos, "teto": teto, "falta": falta, "falhas": falhas}
 
 
 def chave(ncp):
@@ -56,10 +88,14 @@ def chave(ncp):
     return (m.group(1), m.group(3), int(m.group(2))) if m else None
 
 
+_oficiais = {}  # (cnpj, ano, sequencial) -> registro oficial; vale para a execução inteira (o mesmo edital aparece em vários ramos)
+
+
 def oficial(ncp):
     k = chave(ncp)
     if not k: return None
-    return get(f"https://pncp.gov.br/api/consulta/v1/orgaos/{k[0]}/compras/{k[1]}/{k[2]}", tentativas=8, fila=True)
+    if k not in _oficiais: _oficiais[k] = get(f"https://pncp.gov.br/api/consulta/v1/orgaos/{k[0]}/compras/{k[1]}/{k[2]}", tentativas=8, fila=True)  # falha não entra no cache
+    return _oficiais[k]
 
 
 def montar(item, det):
@@ -110,21 +146,33 @@ def manter_bom(antes, horas=72):
 
 
 def gravar(nome, dado):
-    json.dump(dado, open(os.path.join(SAIDA, nome), "w", encoding="utf-8"), ensure_ascii=False)
+    """Troca atômica: quem lê vê o arquivo antigo inteiro ou o novo inteiro."""
+    os.makedirs(SAIDA, exist_ok=True)
+    destino = os.path.join(SAIDA, nome); tmp = f"{destino}.{os.getpid()}.tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f: json.dump(dado, f, ensure_ascii=False)
+        os.replace(tmp, destino)
+    finally:
+        if os.path.exists(tmp): os.remove(tmp)
+
+
+def ler(nome):
+    p = os.path.join(SAIDA, nome)
+    if not os.path.exists(p): return None
+    with open(p, encoding="utf-8") as f: return json.load(f)
 
 
 def gerar(ramo):
-    cfg = CATALOGO[ramo]; t0 = time.time(); achados, log, chamadas, falhas_det = {}, [], 0, 0
+    """Coleta e confere um ramo. Não grava: quem decide se a lista nova substitui a anterior é rodar()."""
+    cfg = CATALOGO[ramo]; t0 = time.time(); achados, log, chamadas, falhas_det, buscas = {}, [], 0, 0, {}
     for termo in cfg["termos"]:
-        for pag in range(1, 6):
-            try:
-                j = busca(termo, pag); chamadas += 1
-            except Exception as e:
-                log.append(f"ERRO busca {termo} p{pag}: {str(e)[:80]}"); break
-            its = j.get("items", [])
-            for i in its: achados.setdefault(i.get("numero_controle_pncp"), i)
-            time.sleep(max(PAUSA, 5))  # ritmo mais lento só na busca
-            if len(its) < 100: break
+        its, pedidas, buscas[termo] = buscar_termo(termo); chamadas += pedidas
+        for i in its: achados.setdefault(i.get("numero_controle_pncp"), i)
+    paginas_falhas = [f for b in buscas.values() for f in b["falhas"]]
+    log += [f"ERRO busca {f['termo']} p{f['pagina']}: {f['erro']}" for f in paginas_falhas]
+    motivos = [f"{len(b['falhas'])} página(s) sem resposta em \"{t}\": {', '.join(str(f['pagina']) for f in b['falhas'])}" for t, b in buscas.items() if b["falhas"]]
+    motivos += [f"\"{t}\": {b['coletados']} editais coletados de {b['total']} informados pelo PNCP" for t, b in buscas.items() if b["falta"]]
+    chamadas -= sum(chave(n) in _oficiais for n in achados)  # reaproveitados de outro ramo: não são pedido novo
     rows, divergencias = [], 0
 
     def um(par):  # PNCP lento (~19 s/consulta em 06/12): consultas em paralelo, no ritmo da fila única
@@ -149,21 +197,71 @@ def gerar(ramo):
     taxa_falha = falhas_det / max(1, len(achados))
     conf = {"achados_na_busca": len(achados), "aprovados": len(rows), "reprovados": len(prob), "sem_registro_oficial": falhas_det,
             "divergencias_uf_busca_x_oficial": divergencias, "chamadas": chamadas, "tempo_s": round(time.time() - t0),
-            # queda do PNCP numa página da busca deixa a lista parcial, mas cada linha já foi conferida no registro oficial: publica e marca
-            "vendavel": bool(rows) and taxa_falha <= 0.2, "busca_incompleta": any(l.startswith("ERRO") for l in log),
-            "problemas": prob[:50], "log": log[:50], "gerado_brt": agora}
-    os.makedirs(SAIDA, exist_ok=True)
-    gravar(f"{ramo}.json", {"ramo": ramo, "linhas": rows, "conferencia": conf})
+            "vendavel": bool(rows) and taxa_falha <= 0.2,
+            # busca_incompleta = faltou dado (página perdida ou total não alcançado); teto_paginas = parou no MAX_PAGINAS de propósito
+            "busca_incompleta": bool(motivos), "motivo": "; ".join(motivos), "paginas_falhas": paginas_falhas,
+            "teto_paginas": any(b["teto"] for b in buscas.values()),
+            "buscas": {t: {"total": b["total"], "coletados": b["coletados"]} for t, b in buscas.items()},
+            "problemas": prob[:50], "log": log[:50], "gerado_brt": agora,
+            # identidade da rodada: calculada uma vez e repetida em toda tentativa de envio (chave ramo+gerado no banco, em milissegundos)
+            "gerado": dt.datetime.now(dt.timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")}
     return rows, conf
 
 
 def enviar(ramo, rows, conf):
+    """Entrega ao servidor. Nunca levanta exceção. Devolve (ok, texto); ok = None quando não há servidor configurado."""
     url, chave_adm = os.environ.get("RADAR_URL"), os.environ.get("RADAR_ADMIN")
-    if not (url and chave_adm): return "sem servidor configurado"
-    corpo = json.dumps({"ramo": ramo, "linhas": rows, "chamadas": conf["chamadas"], "conferencia": conf}).encode()
-    req = urllib.request.Request(url + "?acao=salvar", data=corpo, method="POST",
-                                 headers={"Content-Type": "application/json", "x-radar-admin": chave_adm})
-    with urllib.request.urlopen(req, timeout=60) as r: return r.read().decode()[:200]
+    if not (url and chave_adm): return None, "sem servidor configurado"
+    erro = ""
+    for t in range(3):
+        try:
+            corpo = json.dumps({"ramo": ramo, "gerado": conf.get("gerado"), "linhas": rows, "chamadas": conf["chamadas"], "conferencia": conf}).encode()
+            req = urllib.request.Request(url + "?acao=salvar", data=corpo, method="POST",
+                                         headers={"Content-Type": "application/json", "x-radar-admin": chave_adm})
+            with urllib.request.urlopen(req, timeout=60) as r: return True, r.read().decode()[:200]
+        except Exception as e:  # só o tipo do erro: a mensagem pode trazer a chave, e log e saude.json são públicos
+            erro = type(e).__name__ + (f" {e.code}" if isinstance(e, urllib.error.HTTPError) else "")
+            print(f"  envio de {ramo}: tentativa {t + 1} de 3 falhou ({erro})", flush=True)
+        if t < 2: time.sleep(ESPERA_ENVIO[t])
+    return False, erro
+
+
+def decidir(antes, rows, conf):
+    """Lista que fica valendo: (dado, motivo do descarte da rodada ou ""). Só uma lista anterior completa segura uma rodada incompleta."""
+    novo, ca = {"linhas": rows, "conferencia": conf}, (antes or {}).get("conferencia", {})
+    if not conf["vendavel"]: motivo, velho = "rodada reprovada na conferência com o registro oficial", manter_bom(antes)
+    elif conf["busca_incompleta"] and not ca.get("busca_incompleta"): motivo, velho = "busca incompleta: " + conf["motivo"], manter_bom(antes)
+    else: motivo, velho = "", None
+    return (velho, motivo) if velho else (novo, "")
+
+
+def rodar(ramos):
+    saude = {r: s for r, s in (ler("saude.json") or {}).items() if r in CATALOGO}  # ramo não refeito agora mantém o que a última rodada anotou
+    for ramo in ramos:
+        antes = ler(f"{ramo}.json"); s = saude.setdefault(ramo, {})
+        ca = (antes or {}).get("conferencia", {})
+        # retomada: ramo já gerado há pouco não é refeito, a não ser que tenha saído incompleto
+        if not os.environ.get("FORCAR") and recente(ca, float(os.environ.get("RETOMADA_H") or 12)) and not ca.get("busca_incompleta"):
+            print(ramo, "já gerado, pulando", flush=True); valendo = antes
+        else:
+            rows, conf = gerar(ramo)
+            print(ramo, {k: conf[k] for k in ("achados_na_busca", "aprovados", "sem_registro_oficial", "chamadas", "tempo_s", "vendavel", "busca_incompleta", "teto_paginas")}, flush=True)
+            valendo, descarte = decidir(antes, rows, conf)
+            gravar(f"{ramo}.json", {"ramo": ramo, **valendo})
+            pendente = s.get("envio_ok") is False  # a lista anterior nunca chegou ao servidor
+            s = saude[ramo] = {"rodada_brt": conf["gerado_brt"], "busca_incompleta": conf["busca_incompleta"], "motivo": descarte or conf["motivo"],
+                               "paginas_falhas": conf["paginas_falhas"], "teto_paginas": conf["teto_paginas"], "buscas": conf["buscas"],
+                               "rodada_descartada": bool(descarte), "envio_ok": False if descarte and pendente else None}
+            if descarte: print(f"  rodada descartada ({descarte}); mantida a lista de {valendo['conferencia']['gerado_brt']}", flush=True)
+            if (not descarte) if conf["vendavel"] else os.environ.get("ENVIAR_MESMO_FALHO"):
+                s["envio_ok"], texto = enviar(ramo, rows, conf); print("  servidor:", texto, flush=True)
+                continue
+        if s.get("envio_ok") is False and valendo["conferencia"].get("gerado"):  # a lista que está valendo ainda não chegou ao servidor
+            s["envio_ok"], texto = enviar(ramo, valendo["linhas"], valendo["conferencia"]); print("  reenvio:", texto, flush=True)
+    for ramo in CATALOGO:
+        c = (ler(f"{ramo}.json") or {}).get("conferencia", {})
+        saude[ramo] = {**saude.get(ramo, {}), "gerado_brt": c.get("gerado_brt"), "vendavel": bool(c.get("vendavel")), "editais": c.get("aprovados", 0)}
+    gravar("saude.json", saude)
 
 
 if __name__ == "__main__":
@@ -174,19 +272,4 @@ if __name__ == "__main__":
                          {"id": "b", "orgao": "x", "uf": "SP", "objeto": "o", "link": "l", "fim_propostas": "2999-01-01T00:00"}], "2026-11-30T10:00")
     assert [r["id"] for r in ok] == ["b"] and len(prob) == 2
     assert not recente({"vendavel": True, "gerado_brt": "2020-01-01T00:00"}) and recente({"vendavel": True, "gerado_brt": agora_brt()})
-    for ramo in (sys.argv[1:] or list(CATALOGO)):
-        feito = os.path.join(SAIDA, f"{ramo}.json")  # retomada: ramo já gerado há pouco não é refeito
-        antes = json.load(open(feito, encoding="utf-8")) if os.path.exists(feito) else None
-        if not os.environ.get("FORCAR") and antes and recente(antes["conferencia"], float(os.environ.get("RETOMADA_H") or 12)):
-            print(ramo, "já gerado, pulando", flush=True); continue
-        rows, conf = gerar(ramo)
-        print(ramo, {k: conf[k] for k in ("achados_na_busca", "aprovados", "sem_registro_oficial", "chamadas", "tempo_s", "vendavel")}, flush=True)
-        velho = None if conf["vendavel"] else manter_bom(antes)
-        if velho: gravar(f"{ramo}.json", velho); print("  reprovado; mantido o relatório de", velho["conferencia"]["gerado_brt"], flush=True)
-        if conf["vendavel"] or os.environ.get("ENVIAR_MESMO_FALHO"): print("  servidor:", enviar(ramo, rows, conf), flush=True)
-    saude = {}
-    for ramo in CATALOGO:
-        p = os.path.join(SAIDA, f"{ramo}.json")
-        c = json.load(open(p, encoding="utf-8"))["conferencia"] if os.path.exists(p) else {}
-        saude[ramo] = {"gerado_brt": c.get("gerado_brt"), "vendavel": bool(c.get("vendavel")), "editais": c.get("aprovados", 0)}
-    gravar("saude.json", saude)
+    rodar(sys.argv[1:] or list(CATALOGO))

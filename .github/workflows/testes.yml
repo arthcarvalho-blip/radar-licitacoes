@@ -23,9 +23,11 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - name: Compilar todo o Python
-        run: python -m py_compile radar.py gerador/*.py site/*.py financeiro/*.py testes/*.py
+        run: python -m py_compile radar.py gerador/*.py site/*.py financeiro/*.py testes/*.py .github/scripts/*.py
       - name: Ritmo do PNCP (simulado, sem rede)
         run: python testes/ritmo.py
+      - name: Lista inteira (busca incompleta, envio que falha, cache; sem rede)
+        run: python testes/lista_inteira.py
       - name: Modelo financeiro
         run: python financeiro/modelo.py
       - name: Vigia da entrega

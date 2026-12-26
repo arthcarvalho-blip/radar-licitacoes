@@ -46,7 +46,7 @@ Respostas do caminho C:
 - **Webhook do MP (produção):** `https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar?acao=webhook`, eventos Pagamentos e Planos e assinaturas; segredo em `MP_WEBHOOK_SECRET` no Supabase.
 - **Corte de acesso:** reembolso pelo painel, chargeback ou disputa derrubam na hora (acesso conferido a cada pedido; robô `reconciliar` diário no `diario.yml`).
 - **Custo máximo de execução:** R$ 0 por venda (sem IA, sem API paga). Pausa automática com 20 erros/hora.
-- **Qualidade (objetiva):** cada linha relida no registro oficial da compra; entra só com órgão, UF, objeto, link e prazo de propostas ainda aberto. O ramo só vai à venda se ≥80% dos editais achados tiverem registro oficial lido e a busca não tiver falhado.
+- **Qualidade (objetiva):** cada linha relida no registro oficial da compra; entra só com órgão, UF, objeto, link e prazo de propostas ainda aberto. O ramo só vai à venda se ≥80% dos editais achados tiverem registro oficial lido. Rodada com busca incompleta não substitui uma lista completa de menos de 72 h; sem lista completa para manter, a parcial é publicada e fica marcada (ver "Coleta completa ou marcada").
 - **Correção:** 1 por compra; troca para a versão mais nova do dia seguinte. Se a nova vier vazia, estorno automático.
 - **Reembolso:** automático, a pedido, em até 7 dias; automático também se a entrega falhar.
 - **Recusa antes de cobrar:** ramo fora do catálogo, UF inválida, relatório com mais de 36 h, estado sem edital aberto, vendas pausadas.
@@ -64,15 +64,35 @@ Respostas do caminho C:
 9. **Correções:** 1 por pedido, troca para a versão nova; reembolso automático em até 7 dias.
 10. **Registro:** tabelas `radar.pedidos`, `radar.registro` (vendas, erros, reembolsos, custos), `radar.eventos` (webhooks) e `radar.relatorios`.
 
-Continuidade: fila com estado salvo no Postgres; retomada por ramo no gerador (ramo pronto nas últimas 12 h não é refeito); tentativas limitadas com espera crescente (PNCP 4×, Mercado Pago 3×); `payment_id` único e estorno com chave idempotente; uma rodada por vez (`concurrency` do Actions); 30 pedidos por minuto no máximo; pausa automática com 20 erros reais por hora. Consulta e parada: `python radar.py status | pausar | retomar | rodar`.
+Continuidade: fila com estado salvo no Postgres; retomada por ramo no gerador (ramo pronto há pouco não é refeito, salvo se saiu incompleto: 12 h por padrão, 4 h no disparo manual e 18 h no cron); tentativas limitadas com espera crescente (busca do PNCP 6×, consulta oficial 8×, envio ao servidor 3×, Mercado Pago 3×); `payment_id` único e estorno com chave idempotente; uma rodada por vez (`concurrency` do Actions); 30 pedidos por minuto no máximo; pausa automática com 20 erros reais por hora. Consulta e parada: `python radar.py status | pausar | retomar | rodar`.
 
 Causas da demo anterior corrigidas: perda de trabalho (a feira só gravava no fim; aqui cada ramo é salvo e enviado assim que termina) e processo duplicado (dois processos da feira rodando juntos; aqui o `concurrency` do GitHub impede duas rodadas).
+
+### Coleta completa ou marcada (26/12/2026)
+
+A busca do PNCP informa em `total` quantos editais existem para o termo. O robô compara com o que coletou e anota em `saida/saude.json`, por ramo:
+
+| Campo | Significado | O que acontece com a lista |
+|---|---|---|
+| `busca_incompleta`, com `motivo` e `paginas_falhas` | Página perdida depois das tentativas, ou coletados abaixo do `total` | A rodada é descartada e a lista completa anterior continua, com a hora original, por até 72 h (`rodada_descartada`). Sem lista completa anterior, a parcial é publicada e marcada |
+| `teto_paginas` | O termo tem mais editais do que `MAX_PAGINAS` × 100 | Substitui a anterior e fica marcada |
+| `envio_ok` | `false`: as 3 tentativas de envio falharam; `null`: não houve envio | O painel segue com a versão anterior e a próxima rodada reenvia |
+| `buscas` | `total` e `coletados` de cada termo | |
+
+- `gerado_brt` é a hora da lista que está valendo; `rodada_brt`, a da última tentativa.
+- Página que falha não encerra o termo: as seguintes são buscadas. Só depois de 3 seguidas sem resposta o termo para, e as restantes contam como perdidas.
+- `MAX_PAGINAS` (variável de ambiente): padrão 10, mínimo 5.
+- Falha de envio não derruba os outros ramos nem o site. O reenvio usa a mesma hora de geração e a rota `salvar` atualiza a mesma linha (`ramo` + `gerado`).
+- Cada edital é consultado uma vez por rodada, mesmo aparecendo em vários ramos.
+- Reconciliação que falha não para a rodada: aparece como erro no Actions e em `saida/operacao.json`.
+- O `vigia-radar` abre a issue para todos esses casos.
+- Limite conhecido: o servidor recusa a compra avulsa com relatório de mais de 36 h, mesmo que o site ainda mostre a lista mantida. E as páginas públicas mostram a data da montagem, não a da lista mantida.
 
 ## 5. Provas (30/11/2026)
 
 - **Entrega real:** rodada completa no GitHub Actions ([run 46419653088](https://github.com/arthcarvalho-blip/radar-licitacoes/actions/runs/46419653088)), 2h12 para 8 ramos, custo R$ 0.
   - À venda: EPI 190 editais (191 achados, 1 sem registro oficial), escritório 120/121, construção 74/77.
-  - Segurados pelo critério de qualidade: limpeza, alimentos, uniformes, mobiliário e informática, por falha de busca no PNCP (conexão cortada) ou >0 erros de busca. Saem à venda quando uma rodada completar sem falha.
+  - Segurados pelo critério de qualidade: limpeza, alimentos, uniformes, mobiliário e informática, por falha de busca no PNCP (conexão cortada) ou >0 erros de busca. (Regra daquele dia; a atual está em "Coleta completa ou marcada".)
 - **Precisão:** 20 linhas sorteadas do relatório de EPI comparadas com o registro oficial do PNCP: 20/20 idênticas em órgão, UF, prazo, valor e objeto (`testes/precisao-epi-20-2026-11-30.json`).
 - **Completude:** 99,5% dos editais achados na busca entram (190/191). Limite: a busca é por termos; um edital escrito com outras palavras não aparece.
 - **Testes do fluxo (ambiente de teste, pagamento simulado):** 22/22 passaram (`testes/evidencias-2026-11-30.json`). Cobrem pagamento aprovado, recusado e pendente; pedido fora do escopo; dados incompletos; número de pagamento sem a referência secreta; falha do provedor com retomada; entrega repetida; webhook válido, repetido e falso; correção; reembolso sem estorno duplo; estorno automático quando não há o que entregar; painel.

@@ -54,18 +54,17 @@ def prazo(fim, hoje_iso):
 
 KIT = os.path.join(os.path.dirname(__file__), "kit")
 PRECO_NUM = "59.90"
+CONTATO = "contato@editaisnoradar.com.br"  # caixa de contato do serviço, a mesma dos e-mails de divulgação
 # O texto do kit v4 foi escrito para compra avulsa; o produto é assinatura mensal. Corrige só fatos (botões de crescimento ficam como estão).
 CORRECOES = [
     ("<span>Paga uma vez e recebe a lista completa.</span>", "<span>Assine e veja a lista completa no seu painel.</span>"),
-    ("<strong>Download na hora</strong><span>Logo após o pagamento</span>", "<strong>Acesso na hora</strong><span>Logo após o pagamento</span>"),
     ("Você recebe tudo num arquivo Excel, já organizado por ramo e por estado.", "Tudo fica no seu painel, com filtro por ramo e estado e download para Excel."),
-    ("O pagamento é único e feito pelo Mercado Pago. Não pedimos cadastro: depois que o pagamento é confirmado, o download da planilha é liberado na hora.",
+    ("O pagamento é único e feito pelo Mercado Pago. Não pedimos cadastro: depois que o pagamento é confirmado, o download da planilha é liberado.",
      f"É uma assinatura de {PRECO} no cartão de crédito, pelo Mercado Pago, com renovação automática. Cancele quando quiser pelo painel, sem multa. "
-     "Com o pagamento aprovado, o painel é liberado na hora; para voltar depois, você recebe um link de acesso no e-mail (sem senha)."),
+     "O painel é liberado assim que o pagamento for aprovado; para voltar depois, você recebe um link de acesso no e-mail (sem senha)."),
     ("Em planilha Excel (.xlsx), que abre também", "No painel do assinante, com filtros, e em planilha Excel (.xlsx) para baixar, que abre também"),
     ("Arquivo Excel (.xlsx), sem cadastro e sem mensalidade.", "Painel com todos os ramos e estados e download para Excel (.xlsx)."),
     ("<small>pagamento único, sem mensalidade</small>", "<small>renovação automática, cancele quando quiser</small>"),
-    ("Download na hora, sem cadastro", "Acesso na hora, todos os ramos e estados"),
     ("<span>pagamento único · reembolso em 7 dias</span>", "<span>cancele quando quiser · reembolso em 7 dias</span>"),
     # rodapé/cabeçalho: área do assinante, como funciona e regras precisam ficar a um clique
     ('<li><a href="{{URL_HOME}}#faq">Perguntas frequentes</a></li></ul>',
@@ -175,7 +174,7 @@ def pagina_ramo(modelo, caminho, ramo, uf, linhas, titulo, sub, hoje, titulo_pag
 
 
 def botao(ramo, uf): return f'<a class=cta href="{BASE}/assinar.html?ramo={ramo}&uf={uf}">Ver todos os editais — {PRECO}</a>'
-TRUST = "<div class=trust><span>Fonte oficial: PNCP</span><span>Cada edital conferido no registro oficial</span><span>Acesso na hora</span><span>Reembolso em até 7 dias</span></div>"
+TRUST = "<div class=trust><span>Fonte oficial: PNCP</span><span>Cada edital conferido no registro oficial</span><span>Acesso após aprovação do pagamento</span><span>Reembolso em até 7 dias</span></div>"
 
 
 def hero(titulo, sub, ramo, uf, linhas):
@@ -278,8 +277,8 @@ def paginas_assinatura(dados):
 <h1 class=ck-h>Todas as licitações abertas do Brasil, <em>num painel só</em></h1>
 <p class=ck-p>Todo dia de manhã lemos os editais que estão recebendo propostas no PNCP, conferimos cada um no registro oficial e entregamos no seu painel, com filtros e Excel.</p>
 <div class=ck-st><div><b>{format(len(todas), ',').replace(',', '.')}</b><span>editais abertos hoje</span></div><div><b>{sum(1 for l in todas if prazo(l['fim_propostas'], HOJE_ISO))}</b><span>encerram em até 7 dias</span></div><div><b>{n_ufs}</b><span>estados com editais</span></div></div>
-<ol class=ck-pas><li><b>1</b><span>Digite seu e-mail</span></li><li><b>2</b><span>Cadastre o cartão no Mercado Pago</span></li><li><b>3</b><span>Volte direto para o painel</span></li></ol></div>
-<div class=ck-card><div class=ck-top><span>Plano completo</span><span class=ck-sel>Acesso imediato</span></div>
+<ol class=ck-pas><li><b>1</b><span>Digite seu e-mail</span></li><li><b>2</b><span>Cadastre o cartão no Mercado Pago</span></li><li><b>3</b><span>Acesse o painel assim que o pagamento for aprovado</span></li></ol></div>
+<div class=ck-card><div class=ck-top><span>Plano completo</span><span class=ck-sel>Acesso após aprovação</span></div>
 <div class=ck-pr><small>R$</small>59<sup>,90</sup><span>/mês</span></div><p class=ck-dia>Menos de R$ 2 por dia · cancele quando quiser</p>
 <ul class=ck-inc><li>Todos os ramos ({len(dados)} hoje) e os 27 estados</li><li>Editais novos todo dia de manhã</li><li>Filtros por ramo, estado e palavra</li><li>Download para Excel</li><li>Link oficial de cada edital</li></ul>
 <form id=fa class=ck-f action="{API}" method=get><input type=hidden name=acao value=assinar>
@@ -292,7 +291,7 @@ def paginas_assinatura(dados):
 <p class=ck-fine>Cobrança no cartão de crédito, renovada automaticamente todo mês até você cancelar pelo painel.</p></div></section>
 <h2>Exemplos do que está no painel hoje</h2>{tabela(amostra, 3)}<p class=mu>+ {max(len(todas) - len(amostra), 0)} editais no painel do assinante.</p>
 <h2>Perguntas frequentes</h2>
-<details><summary>Como recebo o acesso?</summary><p>Você cadastra o cartão no Mercado Pago e volta para o nosso site já dentro do painel. Também enviamos um link de acesso para o seu e-mail.</p></details>
+<details><summary>Como recebo o acesso?</summary><p>Você cadastra o cartão no Mercado Pago e volta para o nosso site. O acesso é liberado assim que o pagamento for aprovado, e também enviamos um link de acesso para o seu e-mail.</p></details>
 <details><summary>Renova sozinho?</summary><p>Sim. A assinatura é cobrada todo mês no mesmo cartão até você cancelar. Para parar, clique em "Cancelar renovação" no painel: nada mais é cobrado e o acesso continua até o fim do mês já pago.</p></details>
 <details><summary>Preciso de senha?</summary><p>Não. Para entrar, digite seu e-mail no painel e clique no link que enviamos. Sem senha para lembrar.</p></details>
 <details><summary>E se eu não gostar?</summary><p>Peça o reembolso do último pagamento em até 7 dias pelo próprio painel, com um clique. O acesso daquele pagamento termina na hora e a renovação é cancelada.</p></details>
@@ -300,24 +299,38 @@ def paginas_assinatura(dados):
 <details><summary>Já sou assinante</summary><p><a href="{BASE}/painel/">Entre no painel</a> com seu e-mail.</p></details>
 """ + ASSINAR_JS.replace("__API__", API), "assinar.html")
 
-    pagina("Ativar assinatura — Licitações no Radar", "Confirmando sua assinatura.", FORM_CSS + r"""<h1>Ativando sua assinatura</h1>
-<div id=st class=box>Conferindo sua assinatura no Mercado Pago…</div>
+    pagina("Ativar assinatura — Licitações no Radar", "Confirmando sua assinatura.", FORM_CSS + r"""<div id=st class=box role=status aria-live=polite><h1 id=tt>Confirmando seu pagamento…</h1>
+<p id=tx>Pode levar alguns minutos. Assim que o pagamento for aprovado, você recebe o e-mail e o painel libera. Pode fechar esta página.</p>
+<p id=av class=mu hidden></p>
+<p id=ok hidden><a class=cta href="./">Abrir o painel</a></p>
+<p id=nao hidden><a class=cta href="__BASE__/assinar.html">Tentar com outro cartão</a></p></div>
 <form id=fl class=f hidden><label>Seu e-mail<input id=le type=email required autocomplete=email></label>
 <button class=cta>Enviar link de acesso</button><p id=lm class=mu></p></form>
 <script>
 const API='__API__', $=i=>document.getElementById(i), pre=new URLSearchParams(location.search).get('preapproval_id')||''; let tent=0;
+const guardado=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+let ses=guardado('radar_sessao');
+const aviso=t=>{$('av').textContent=t||''; $('av').hidden=!t};
+function aprovado(){$('tt').textContent='Pagamento aprovado — acesso liberado'; $('tx').textContent='Seu painel já está aberto com todos os ramos e estados.'; $('ok').hidden=false}
+function recusado(){$('tt').textContent='Pagamento não aprovado'; $('nao').hidden=false;
+  $('tx').innerHTML='O Mercado Pago não aprovou a cobrança neste cartão. Tente de novo com outro cartão. Se precisar de ajuda, escreva para <a href="mailto:__CONTATO__">__CONTATO__</a>.'}
 async function vai(){
-  if(!pre){$('st').textContent='Não recebemos o número da assinatura. Se você já assinou, peça um link de acesso abaixo.'; $('fl').hidden=false; return}
-  const r=await fetch(API+'?acao=ativar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({preapproval_id:pre,n:(()=>{try{return localStorage.getItem('radar_nonce')||''}catch(e){return ''}})()})}).then(r=>r.json()).catch(()=>({rede:1,mensagem:'Falha de conexão, tentando de novo…'}));
-  if(r.ok&&r.sessao){try{localStorage.setItem('radar_sessao',r.sessao)}catch(e){} $('st').textContent='Tudo certo! Abrindo seu painel…'; location.href='./'; return}
-  if(r.ok&&r.ja_ativado){$('st').textContent=r.mensagem; $('fl').hidden=false; return}
-  $('st').textContent=r.mensagem||'Aguardando…';
-  if((r.aguardando||r.rede||r.motivo==='erro_interno')&&tent++<45) setTimeout(vai,4000); else if(!r.ok) $('fl').hidden=false}
+  if(!pre){$('tt').textContent='Não recebemos o número da assinatura'; $('tx').textContent='Se você já assinou, peça um link de acesso abaixo.'; $('fl').hidden=false; return}
+  const r=await fetch(API+'?acao=ativar',{method:'POST',headers:{'content-type':'application/json','x-radar-sessao':ses},body:JSON.stringify({preapproval_id:pre,n:guardado('radar_nonce')})}).then(r=>r.json()).catch(()=>({rede:1}));
+  if(r.ok&&r.sessao){ses=r.sessao; try{localStorage.setItem('radar_sessao',ses)}catch(e){}}
+  aviso(r.rede?'Falha de conexão, tentando de novo…':r.ja_ativado?r.mensagem:'');
+  if(r.ok&&r.ja_ativado) $('fl').hidden=false;
+  if(r.ok&&(r.pagamento==='aprovado'||r.ativo)) return aprovado();
+  if(r.pagamento==='recusado'||/^assinatura_(cancelled|paused)$/.test(r.motivo||'')) return recusado();
+  // só repete a consulta quando ela não dispara outro e-mail: antes da autorização, com sessão reconhecida (campo pagamento) ou em falha
+  const repete=r.aguardando||r.rede||r.motivo==='erro_interno'||(r.ok&&r.pagamento==='processando'&&!r.ja_ativado);
+  if(repete){if(tent++<45) setTimeout(vai,4000); return}
+  if(!r.ok){$('tt').textContent='Não foi possível conferir a assinatura'; $('tx').textContent=r.mensagem||'Entre pelo painel com seu e-mail.'; $('fl').hidden=false}}
 $('fl').onsubmit=async ev=>{ev.preventDefault(); $('lm').textContent='Enviando…';
   const r=await fetch(API+'?acao=entrar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:$('le').value})}).then(r=>r.json()).catch(()=>({mensagem:'Falha de conexão. Tente de novo.'}));
   $('lm').textContent=r.mensagem||''};
 vai();
-</script>""".replace("__API__", API), "painel/ativar.html")
+</script>""".replace("__API__", API).replace("__BASE__", BASE).replace("__CONTATO__", CONTATO), "painel/ativar.html")
 
     pagina("Painel do assinante — Licitações no Radar", "Entre com seu e-mail para ver todas as licitações abertas.", FORM_CSS + r"""
 <section id=entrar hidden><h1>Entrar no painel</h1><p class=mu>Sem senha: digite o e-mail da assinatura e enviamos um link de acesso.</p>
@@ -473,7 +486,7 @@ def main():
     pagina("Como funciona — Licitações no Radar", "Como o relatório é feito, o que vem na planilha e como receber.", f"""<h1>Como funciona</h1>
 <ol><li>Veja grátis, em cada página de ramo e estado, quantos editais estão abertos hoje e os que encerram primeiro.</li>
 <li>Assine por {PRECO} no cartão de crédito, pelo Mercado Pago. A assinatura renova sozinha todo mês até você cancelar.</li>
-<li>Ao voltar do Mercado Pago, você já entra no painel. Depois, é só digitar seu e-mail no painel: enviamos um link de acesso (sem senha).</li>
+<li>O painel é liberado assim que o pagamento for aprovado, o que pode levar alguns minutos. Depois, é só digitar seu e-mail no painel: enviamos um link de acesso (sem senha).</li>
 <li>No painel: todos os ramos e estados, atualizados todo dia de manhã, com filtros e download para Excel.</li></ol>
 <h2>O que vem em cada edital</h2><p>Número de controle PNCP, órgão, UF, município, modalidade, valor estimado, data de abertura e de encerramento das propostas,
 objeto completo, link oficial no PNCP e link do sistema onde a proposta é enviada.</p>
@@ -482,7 +495,7 @@ objeto completo, link oficial no PNCP e link do sistema onde a proposta é envia
 Entra só o que tem órgão, UF, objeto, link e prazo de propostas ainda aberto no momento da geração.</p>""", "como-funciona.html")
     pagina("Regras, correção e reembolso — Licitações no Radar", "Escopo, correção e reembolso automáticos.", f"""<h1>Regras</h1>
 <ul><li><b>Preço:</b> {PRECO}. Assinatura mensal com todos os ramos e estados. <b>Renovação automática:</b> cobrada todo mês no mesmo cartão até você cancelar. Cancele quando quiser pelo painel, sem multa: nada mais é cobrado e o acesso continua até o fim do mês já pago.</li>
-<li><b>Prazo:</b> acesso imediato após a aprovação da cobrança no cartão.</li>
+<li><b>Prazo:</b> o acesso é liberado assim que o Mercado Pago aprovar a cobrança no cartão, o que pode levar alguns minutos.</li>
 <li><b>Atualização:</b> todo dia de manhã. Entram só editais com prazo de proposta ainda aberto, conferidos no registro oficial.</li>
 <li><b>Reembolso:</b> a pedido, em até 7 dias de cada pagamento, pelo próprio painel. <b>O acesso daquele pagamento termina no momento do reembolso</b> e a renovação é cancelada.</li>
 <li><b>Contestação no cartão (chargeback) ou disputa:</b> o acesso é suspenso automaticamente enquanto o pagamento não estiver aprovado.</li>

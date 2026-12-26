@@ -3,7 +3,7 @@ Crie do zero o design completo e extremamente profissional de um site de vendas 
 ## O produto
 - Todo dia de manhã um robô lê os editais de licitação que estão recebendo propostas no PNCP (Portal Nacional de Contratações Públicas, fonte oficial do governo). Ele confere cada edital no registro oficial e monta uma planilha por ramo (EPI, material de escritório, material de construção, limpeza, alimentos, uniformes, informática, mobiliário) e por estado.
 - O cliente é um fornecedor MEI ou pequena empresa que vende para prefeituras e órgãos públicos. A dor dele: perder horas no PNCP e perder prazos.
-- A oferta: a lista dos editais que encerram primeiro é grátis na página. A planilha completa (Excel) custa {{PRECO}}, em pagamento único no Mercado Pago, com download na hora, sem cadastro e reembolso automático em até 7 dias.
+- A oferta: a lista dos editais que encerram primeiro é grátis na página. A planilha completa (Excel) custa {{PRECO}}, em pagamento único no Mercado Pago, com download após a aprovação do pagamento, sem cadastro e reembolso automático em até 7 dias.
 - O que entregamos: órgão, município/UF, modalidade, valor estimado, data de abertura e de encerramento das propostas, objeto completo, link oficial do PNCP e link do sistema onde se envia a proposta.
 - Não somos do governo. O texto deve dizer "Serviço independente, dados públicos do PNCP".
 
@@ -27,7 +27,7 @@ Crie do zero o design completo e extremamente profissional de um site de vendas 
    - Hero com headline forte e subtítulo.
    - Números do dia: {{TOTAL_EDITAIS}}, {{DATA}}, {{PRECO}}.
    - CTA "Ver editais do meu ramo".
-   - Faixa de confiança: fonte oficial PNCP, conferido um a um, download na hora, reembolso em 7 dias, pagamento Mercado Pago.
+   - Faixa de confiança: fonte oficial PNCP, conferido um a um, acesso após a aprovação do pagamento, reembolso em 7 dias, pagamento Mercado Pago.
    - "Como funciona" em 3 passos ilustrados.
    - Grade de ramos em cartões com ícone e quantidade: {{GRADE_RAMOS}}.
    - Prévia da planilha: tabela estilizada que imita o Excel.

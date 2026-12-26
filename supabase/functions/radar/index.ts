@@ -1,5 +1,5 @@
 // Radar de Licitações — venda e entrega sem atendimento humano.
-// Rotas (?acao=): previa, comprar, entrega, baixar, corrigir, reembolso, webhook | admin: salvar, painel, pausar, reconciliar
+// Rotas (?acao=): previa, comprar, entrega, baixar, corrigir, reembolso, webhook | admin: salvar, painel, pausar, reconciliar, resultados_pendentes, resultados_salvar, resultados_consulta
 // Assinatura com renovação automática (MP preapproval): assinar, ativar, entrar (link no e-mail), entrar_link, sair, conta, dados, cancelar, reembolso_assinatura
 // Pagamento: Mercado Pago (Checkout Pro). Confirmação só pela API do MP, nunca por comprovante enviado pelo comprador.
 import postgres from "npm:postgres@3.4.5";
@@ -641,7 +641,17 @@ async function rota(req: Request, url: URL) {
     await sql`insert into radar.relatorios (ramo, gerado, linhas, chamadas, conferencia) values (${ramo}, ${quando}, ${sql.json(linhas)}, ${chamadas ?? 0}, ${sql.json(conferencia ?? {})})
       on conflict (ramo, gerado) do update set linhas=excluded.linhas, chamadas=excluded.chamadas, conferencia=excluded.conferencia`;
     await registrar("relatorio", { ramo, linhas: linhas.length }, amb);
+    try { await enfileirarResultados(ramo, linhas); } // a fila é acessório: falha aqui não derruba a entrega nem conta para a pausa das vendas
+    catch (e) { console.error("fila_resultados", String(e).slice(0, 200)); await registrar("fila_resultados_falhou", { ramo, e: String(e).slice(0, 200) }, amb).catch(() => {}); }
     return json({ ok: true, ramo, linhas: linhas.length });
+  }
+  if (acao.startsWith("resultados_")) {
+    try { const r = await rotaResultados(req, url, acao); if (r) return r; }
+    catch (e) { // tipo próprio no registro: erro desta coleta não pode somar para a pausa automática das vendas
+      const dado = /^22/.test(String((e as any)?.code ?? "")); // valor que não cabe no campo: o coletor marca o edital e segue
+      await registrar("resultados_falhou", { acao, codigo: (e as any)?.code ?? null }, amb).catch(() => {});
+      return recusa(dado ? "linha_invalida" : "falha_interna", "Não gravado.", dado ? 422 : 500);
+    }
   }
   if (acao === "pausar") { const { pausado } = await req.json(); await sql`update radar.config set valor=${sql.json(!!pausado)}, atualizado=now() where chave='pausado'`; return json({ ok: true, pausado: !!pausado }); }
   if (acao === "painel") {
@@ -656,6 +666,78 @@ async function rota(req: Request, url: URL) {
     return json({ pausado: await cfg("pausado"), pausado_por: await cfg("pausado_por") ?? null, dinheiro, sacado_para_banco: "não medido pela API (saque é manual no Mercado Pago)", relatorios: rel, ultimas_24h: reg });
   }
   return recusa("acao_desconhecida", "Ação desconhecida.", 404);
+}
+
+// ---------- Resultados (vencedor e preço homologado), coletados por gerador/resultados.py ----------
+// Editais do relatório que encerram até depois de amanhã entram na fila; os já conhecidos só têm os dados do edital atualizados.
+async function enfileirarResultados(ramo: string, linhas: any[]) {
+  const fila = new Map<string, unknown>();
+  for (const l of linhas) {
+    const m = /^(\d{14})-1-(\d{1,9})\/(\d{4})$/.exec(String(l?.id ?? "")), fim = String(l?.fim_propostas ?? "");
+    if (!m || !/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(fim)) continue;
+    const quando = new Date(`${fim.slice(0, 16)}:00-03:00`); // o PNCP informa a hora de Brasília
+    if (isNaN(quando.getTime())) continue;
+    fila.set(m[0], { numero_controle: m[0], cnpj_orgao: m[1], ano: Number(m[3]), sequencial: Number(m[2]), uf: l.uf ?? null, orgao_nome: l.orgao ?? null, encerramento: quando.toISOString() });
+  }
+  if (!fila.size) return;
+  await sql`insert into radar.coleta_resultados (numero_controle, cnpj_orgao, ano, sequencial, uf, orgao_nome, setor, encerramento, proximo_em)
+    select x.numero_controle, x.cnpj_orgao, x.ano, x.sequencial, x.uf, x.orgao_nome, ${ramo}, x.encerramento, now()
+    from jsonb_to_recordset(${sql.json([...fila.values()] as any)}) x(numero_controle text, cnpj_orgao text, ano int, sequencial int, uf text, orgao_nome text, encerramento timestamptz)
+    where (x.encerramento at time zone 'America/Sao_Paulo')::date <= (now() at time zone 'America/Sao_Paulo')::date + 2
+    on conflict (numero_controle) do update set uf=excluded.uf, orgao_nome=excluded.orgao_nome, setor=excluded.setor, encerramento=excluded.encerramento, atualizado_em=now()`;
+}
+
+const STATUS_RESULTADO = ["coletado", "sem_itens", "sem_resultado", "erro"], MAX_TENTATIVAS_RESULTADO = 20;
+async function rotaResultados(req: Request, url: URL, acao: string): Promise<Response | null> {
+  const limite = (padrao: number, teto: number) => Math.min(teto, Math.max(1, Math.trunc(Number(url.searchParams.get("limite")) || padrao)));
+  const filtro = (k: string) => (url.searchParams.get(k) ?? "").trim() || null;
+
+  if (acao === "resultados_pendentes") { // só prazo já encerrado; o que espera há mais tempo vem primeiro, senão os editais novos nunca deixam a vez para as novas tentativas
+    return json(await sql`select numero_controle, cnpj_orgao, ano, sequencial, uf, orgao_nome, setor, encerramento, tentativas from radar.coleta_resultados
+      where proximo_em <= now() and encerramento <= now() and tentativas < ${MAX_TENTATIVAS_RESULTADO} order by proximo_em, encerramento desc limit ${limite(50, 200)}`);
+  }
+
+  if (acao === "resultados_salvar") {
+    const { numero_controle, status, linhas } = await req.json().catch(() => ({}));
+    if (typeof numero_controle !== "string" || !STATUS_RESULTADO.includes(status) || !Array.isArray(linhas) || linhas.length > 20000) return recusa("corpo_invalido", "numero_controle/status/linhas");
+    if (linhas.some((l: any) => !Number.isInteger(l?.numero_item))) return recusa("linha_invalida", "numero_item");
+    return await sql.begin(async (tx: any) => {
+      const [f] = await tx`select numero_controle from radar.coleta_resultados where numero_controle=${numero_controle} for update`;
+      if (!f) return recusa("fora_da_fila", "Edital não está na fila.", 404);
+      const gravadas = !linhas.length ? [] : await tx`insert into radar.resultados (chave, numero_controle, cnpj_orgao, ano, sequencial, uf, orgao_nome, numero_item, descricao_item, unidade_medida,
+          quantidade_homologada, valor_unitario_homologado, valor_total_homologado, percentual_desconto, ni_fornecedor, tipo_pessoa, nome_fornecedor, porte_fornecedor, natureza_juridica,
+          localidade_fornecedor, data_resultado, situacao, data_cancelamento, motivo_cancelamento, ordem_classificacao_srp, setores)
+        select distinct on (k.chave) k.chave, f.numero_controle, f.cnpj_orgao, f.ano, f.sequencial, f.uf, f.orgao_nome, x.numero_item, x.descricao_item, x.unidade_medida,
+          x.quantidade_homologada, x.valor_unitario_homologado, x.valor_total_homologado, x.percentual_desconto, x.ni_fornecedor, x.tipo_pessoa, x.nome_fornecedor, x.porte_fornecedor, x.natureza_juridica,
+          x.localidade_fornecedor, x.data_resultado, x.situacao, x.data_cancelamento, x.motivo_cancelamento, x.ordem_classificacao_srp, coalesce(x.setores, '{}')
+        from radar.coleta_resultados f, jsonb_to_recordset(${tx.json(linhas)}) x(numero_item int, descricao_item text, unidade_medida text, quantidade_homologada numeric, valor_unitario_homologado numeric,
+          valor_total_homologado numeric, percentual_desconto numeric, ni_fornecedor text, tipo_pessoa text, nome_fornecedor text, porte_fornecedor text, natureza_juridica text, localidade_fornecedor text,
+          data_resultado date, situacao text, data_cancelamento date, motivo_cancelamento text, ordem_classificacao_srp text, setores text[]),
+          lateral (select md5(f.numero_controle || '|' || x.numero_item || '|' || coalesce(x.ni_fornecedor,'') || '|' || coalesce(x.data_resultado::text,'') || '|' || coalesce(x.ordem_classificacao_srp,'')) chave) k
+        where f.numero_controle=${numero_controle}
+        on conflict (chave) do update set uf=excluded.uf, orgao_nome=excluded.orgao_nome, descricao_item=excluded.descricao_item, unidade_medida=excluded.unidade_medida, quantidade_homologada=excluded.quantidade_homologada,
+          valor_unitario_homologado=excluded.valor_unitario_homologado, valor_total_homologado=excluded.valor_total_homologado, percentual_desconto=excluded.percentual_desconto, tipo_pessoa=excluded.tipo_pessoa,
+          nome_fornecedor=excluded.nome_fornecedor, porte_fornecedor=excluded.porte_fornecedor, natureza_juridica=excluded.natureza_juridica, localidade_fornecedor=excluded.localidade_fornecedor, situacao=excluded.situacao,
+          data_cancelamento=excluded.data_cancelamento, motivo_cancelamento=excluded.motivo_cancelamento, setores=excluded.setores, atualizado_em=now()
+        returning (xmax = 0) nova`;
+      const [q] = await tx`update radar.coleta_resultados set tentativas=tentativas+1, ultima_tentativa=now(), ultimo_status=${status}, atualizado_em=now(),
+        proximo_em = case when tentativas+1 >= ${MAX_TENTATIVAS_RESULTADO} then null
+          else now() + case ${status}::text when 'sem_itens' then interval '3 days' when 'sem_resultado' then interval '2 days' when 'erro' then interval '1 day' end end
+        where numero_controle=${numero_controle} returning tentativas, proximo_em`; // 'coletado' não tem prazo novo: now() + null = null
+      return json({ ok: true, status, recebidas: linhas.length, novas: gravadas.filter((g: any) => g.nova).length, atualizadas: gravadas.filter((g: any) => !g.nova).length, ...q });
+    });
+  }
+
+  if (acao === "resultados_consulta") { // CPF nunca sai inteiro: nem no documento, nem dentro do nome (razão social de MEI costuma trazer o CPF do dono)
+    const setor = filtro("setor"), uf = filtro("uf")?.toUpperCase() ?? null, cnpj = filtro("cnpj_orgao")?.replace(/\D/g, "") ?? null;
+    return json(await sql`select numero_controle, cnpj_orgao, orgao_nome, uf, numero_item, descricao_item, unidade_medida, quantidade_homologada, valor_unitario_homologado, valor_total_homologado, percentual_desconto,
+        case when tipo_pessoa is distinct from 'PJ' or ni_fornecedor ~ '^\\D*(\\d\\D*){11}$' then '********' || right(ni_fornecedor, 3) else ni_fornecedor end ni_fornecedor, tipo_pessoa,
+        regexp_replace(nome_fornecedor, '(^|\\D)\\d{3}[.]?\\d{3}[.]?\\d{2}(\\d)-?(\\d{2})(?!\\d)', '\\1********\\2\\3', 'g') nome_fornecedor, porte_fornecedor, data_resultado::text data_resultado, situacao,
+        data_cancelamento::text data_cancelamento, ordem_classificacao_srp, setores
+      from radar.resultados where (${setor}::text is null or setores @> array[${setor}::text]) and (${uf}::text is null or uf=${uf}) and (${cnpj}::text is null or cnpj_orgao=${cnpj})
+      order by data_resultado desc nulls last, id limit ${limite(100, 500)}`);
+  }
+  return null;
 }
 
 async function reembolsar(amb: Amb, ped: any, motivo: string) {

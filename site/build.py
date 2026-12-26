@@ -353,7 +353,7 @@ def paginas_assinatura(dados, refs):
 <details><summary>Como recebo o acesso?</summary><p>Você cadastra o cartão no Mercado Pago e volta para o nosso site. O acesso é liberado assim que o pagamento for aprovado, e também enviamos um link de acesso para o seu e-mail.</p></details>
 <details><summary>Renova sozinho?</summary><p>Sim. A assinatura é cobrada todo mês no mesmo cartão até você cancelar. Para parar, clique em "Cancelar renovação" no painel: nada mais é cobrado e o acesso continua até o fim do mês já pago.</p></details>
 <details><summary>Preciso de senha?</summary><p>Não. Para entrar, digite seu e-mail no painel e clique no link que enviamos. Sem senha para lembrar.</p></details>
-<details><summary>E se eu não gostar?</summary><p>Peça o reembolso do último pagamento em até 7 dias pelo próprio painel, com um clique. O acesso daquele pagamento termina na hora e a renovação é cancelada.</p></details>
+<details><summary>E se eu não gostar?</summary><p>Peça o reembolso do último pagamento em até 7 dias pelo próprio painel, com um clique. O acesso daquele pagamento termina assim que o reembolso é feito e a renovação é cancelada.</p></details>
 <details><summary>Quais formas de pagamento?</summary><p>Cartão de crédito, pelo Mercado Pago. Pix e boleto não servem para cobrança automática mensal.</p></details>
 <details><summary>Já sou assinante</summary><p><a href="{BASE}/painel/">Entre no painel</a> com seu e-mail.</p></details>
 """ + ASSINAR_JS.replace("__API__", API).replace("__BASE__", BASE), "assinar.html", refs)
@@ -499,7 +499,7 @@ $('xls').onclick=async()=>{const b=$('xls'); b.disabled=true; b.textContent='Ger
   }catch(e){alert('Não foi possível gerar o Excel agora. Tente de novo.')}
   b.disabled=false; b.textContent='Baixar Excel (.xlsx)'};
 $('pags').onclick=async ev=>{const p=ev.target.dataset&&ev.target.dataset.p; if(!p)return;
-  if(!confirm('Pedir reembolso deste pagamento? O acesso dele termina na hora e a renovação é cancelada.'))return;
+  if(!confirm('Pedir reembolso deste pagamento? O acesso dele termina assim que o reembolso é feito e a renovação é cancelada.'))return;
   const r=await chama('reembolso_assinatura',{payment_id:p}); $('cm').textContent=r.mensagem||''; carrega()};
 $('canc').onclick=async()=>{if(!confirm('Cancelar a renovação automática? Nada mais será cobrado e o acesso continua até o fim do mês já pago.'))return;
   const r=await chama('cancelar',{}); $('cm').textContent=r.mensagem||''; carrega()};

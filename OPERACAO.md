@@ -51,6 +51,37 @@ Respostas do caminho C:
 - **Reembolso:** automático, a pedido, em até 7 dias; automático também se a entrega falhar.
 - **Recusa antes de cobrar:** ramo fora do catálogo, UF inválida, relatório com mais de 36 h, estado sem edital aberto, vendas pausadas.
 
+### Plano anual no PIX pelo Asaas (26/12/2026)
+
+R$ 597,00, pagamento único, 365 dias a partir da confirmação, sem renovação. Trilho paralelo ao Mercado Pago: função `radar-asaas`, pedidos em `radar.pedidos` com `gateway='asaas'` e `tipo='anual_pix'` (migração `supabase/migrations/20261227_asaas.sql`). O acesso é conferido na função `radar`, como na assinatura.
+
+**Segredos no Supabase** (Edge Functions > Secrets; digitados por quem é dono da conta, nunca no repositório nem em conversa):
+
+| Nome | Valor |
+|---|---|
+| `ASAAS_BASE_URL` | sandbox `https://api-sandbox.asaas.com/v3`; produção `https://api.asaas.com/v3` |
+| `ASAAS_API_KEY` | chave de API da mesma conta (sandbox começa com `$aact_hmlg_`, produção com `$aact_prod_`) |
+| `ASAAS_WEBHOOK_TOKEN` | texto aleatório de 32 a 255 caracteres, sem espaço, diferente da chave de API |
+
+**Conta Asaas:** cadastrar uma chave Pix. Sem ela o QR Code só vale até 23h59 do mesmo dia.
+
+**Webhook** (painel do Asaas > Integrações > Webhooks > criar):
+- URL: `https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar-asaas?acao=webhook`
+- Versão da API: v3. Ativo: sim. Fila de sincronização ativa: sim. Tipo de envio: sequencial.
+- Token de autenticação: o mesmo texto de `ASAAS_WEBHOOK_TOKEN`. O Asaas o manda no cabeçalho `asaas-access-token`; diferente disso a função responde 401.
+- Eventos: `PAYMENT_RECEIVED`, `PAYMENT_CONFIRMED`, `PAYMENT_REFUNDED`, `PAYMENT_CHARGEBACK_REQUESTED`, `PAYMENT_CHARGEBACK_DISPUTE`, `PAYMENT_AWAITING_CHARGEBACK_REVERSAL`.
+- O Asaas espera 10 s pela resposta e pausa a fila depois de 15 falhas seguidas. Se pausar, reativar nessa mesma tela; o `asaas-reconciliar` cobre os pagamentos perdidos.
+
+**Rotas** (`?acao=`): `criar_pix` (POST), `webhook` (POST), `status` (GET, `pedido_id` e `token`); com `x-radar-admin`: `reconciliar` e, só no sandbox, `simular_pagamento&payment_id=pay_…`.
+
+**Sandbox:** com a URL de sandbox, `criar_pix` exige a chave de admin e o site responde "ainda está em teste": ninguém ganha acesso com dinheiro de mentira. `valor` (R$ 5,00 a R$ 597,00) só vale com a chave de admin.
+
+**Reembolso do anual:** o cliente escreve para contato@editaisnoradar.com.br em até 7 dias; estornar a cobrança no painel do Asaas. O aviso `PAYMENT_REFUNDED` corta o acesso sozinho.
+
+**Entrar em produção:** trocar os três segredos pelos de produção, criar o webhook na conta de produção e fazer uma compra real de R$ 5,00 com a chave de admin.
+
+**Fica para depois:** cartão pelo Asaas e botão de reembolso do anual no painel.
+
 ## 4. Fluxo implementado
 
 1. **Oferta e dúvidas:** páginas por ramo e por ramo+estado (`docs/`, GitHub Pages), com "Como funciona" e "Regras" (perguntas comuns).

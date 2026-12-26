@@ -1,0 +1,23 @@
+name: asaas-reconciliar
+
+# Plano anual no PIX: relê no Asaas os pedidos pendentes e libera o que foi pago mas cujo aviso (webhook) se perdeu.
+# Separado do diario.yml para rodar 2x ao dia sem depender da coleta. Sem as chaves do Asaas no Supabase, só avisa e termina bem.
+on:
+  schedule: [{cron: "40 11 * * *"}, {cron: "40 23 * * *"}]  # 8h40 e 20h40 em Brasília (o GitHub pode atrasar)
+  workflow_dispatch:
+concurrency: {group: asaas-reconciliar, cancel-in-progress: false}
+permissions: {contents: read}
+jobs:
+  reconciliar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Reconciliar PIX anual
+        env: {RADAR_ADMIN: "${{ secrets.RADAR_ADMIN }}"}
+        run: |
+          r=$(curl -sS --max-time 150 -X POST -H "x-radar-admin: $RADAR_ADMIN" "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar-asaas?acao=reconciliar"); echo "$r"
+          case "$r" in
+            *'"ok":true'*) ;;
+            *'"nao_configurado"'*) echo "::warning title=Asaas sem chave::faltam as chaves do Asaas no Supabase" ;;
+            *) echo "::error title=Reconciliação do PIX anual falhou::$r"; exit 1 ;;
+          esac

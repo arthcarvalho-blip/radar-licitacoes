@@ -93,7 +93,7 @@ def kit(modelo, caminho, extra="", main=None, indexar=None, **v):
     assert not falta, f"{caminho}: placeholders sem valor {falta}"
     # o ícone embutido do kit tem aspas cruas dentro do href e o navegador o ignora: usa o arquivo publicado
     s = re.sub(r'<link rel="icon"[^\n]*>', f'<link rel="icon" type="image/svg+xml" href="{BASE}/favicon.svg">', s)
-    s = s.replace("</body>", RASTRO + extra + "</body>")
+    s = s.replace("</body>", RASTRO + MP_APARELHO + extra + "</body>")
     p = os.path.join(DOCS, caminho); os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, "w", encoding="utf-8").write(s); return url
 
@@ -110,6 +110,8 @@ RASTRO = ("<script>(function(){try{if(localStorage.getItem('radar_eu'))return;va
     "var x=h&&h!==location.hostname?(/google|bing|duckduckgo|yahoo/.test(h)?'busca':/whatsapp/.test(h)?'whatsapp':/facebook|instagram|linkedin|t\\.co/.test(h)?'social':/mail|outlook|live\\.com/.test(h)?'email':'outro site'):'';"
     "var o=q.get('utm_source')||x||sessionStorage.getItem('radar_o')||'direto';sessionStorage.setItem('radar_o',o);"
     f"navigator.sendBeacon('{API}?acao=visita',new Blob([JSON.stringify({{p:location.pathname,o:o,r:h}})],{{type:'text/plain'}}))}}catch(e){{}}}})()</script>")
+# Identificador do aparelho para o antifraude do Mercado Pago: cria window.MP_DEVICE_SESSION_ID. Async: não atrasa a página e, se falhar, nada para.
+MP_APARELHO = '<script src="https://www.mercadopago.com/v2/security.js" view="checkout" async></script>'
 FECHADAS = ("painel/", "obrigado", "indisponivel")
 
 
@@ -255,10 +257,14 @@ details{background:var(--card);border:1px solid var(--li);border-radius:12px;pad
 # Sem JS ou se o fetch falhar, o formulário segue normal e o acesso chega por link no e-mail.
 ASSINAR_JS = r"""<script>
 const API='__API__', $=i=>document.getElementById(i); if(new URLSearchParams(location.search).get('erro'))$('erro').hidden=false;
+// Uma chave por carregamento da página (clique duplo repete a chave); se a pessoa corrigir o e-mail, a chave muda.
+const nova=()=>{try{return crypto.randomUUID()}catch(e){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)}}; let chave=nova(), emAntes='';
+const aparelho=async()=>{for(let t=0;t<15&&!window.MP_DEVICE_SESSION_ID;t++)await new Promise(f=>setTimeout(f,100)); return String(window.MP_DEVICE_SESSION_ID||'').slice(0,255)};
 $('fa').onsubmit=async ev=>{ev.preventDefault(); const b=$('fa').querySelector('button'), em=$('fa').email.value.trim(); b.disabled=true; b.textContent='Abrindo o Mercado Pago…';
-  try{const r=await fetch(API+'?acao=assinar&redir=0&email='+encodeURIComponent(em)).then(r=>r.json());
-    if(r.ok&&r.link){try{localStorage.setItem('radar_nonce',r.n||'')}catch(e){} location.href=r.link; return}
-    $('erro').innerHTML=(r.mensagem||'Não foi possível iniciar agora.').replace(/</g,'&lt;')+' <b>Nada foi cobrado.</b>'; $('erro').hidden=false}
+  try{if(emAntes&&emAntes!==em)chave=nova(); emAntes=em; const d=await aparelho(), corpo={email:em,idempotency_key:chave}; if(d)corpo.device_id=d;
+    const r=await fetch(API+'?acao=assinar&redir=0',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(corpo)}).then(r=>r.json());
+    if(r.ok&&r.link){try{if(r.n)localStorage.setItem('radar_nonce',r.n)}catch(e){} location.href=r.link; return}
+    $('erro').innerHTML=(r.mensagem||'Não foi possível iniciar agora.').replace(/</g,'&lt;')+' <b>Nada foi cobrado agora.</b>'+(r.painel?' <a href="__BASE__/painel/">Abrir o painel</a>':''); $('erro').hidden=false}
   catch(e){$('fa').submit(); return}
   b.disabled=false; b.textContent='Assinar agora'};
 </script>"""
@@ -298,7 +304,7 @@ def paginas_assinatura(dados):
 <details><summary>E se eu não gostar?</summary><p>Peça o reembolso do último pagamento em até 7 dias pelo próprio painel, com um clique. O acesso daquele pagamento termina na hora e a renovação é cancelada.</p></details>
 <details><summary>Quais formas de pagamento?</summary><p>Cartão de crédito, pelo Mercado Pago. Pix e boleto não servem para cobrança automática mensal.</p></details>
 <details><summary>Já sou assinante</summary><p><a href="{BASE}/painel/">Entre no painel</a> com seu e-mail.</p></details>
-""" + ASSINAR_JS.replace("__API__", API), "assinar.html")
+""" + ASSINAR_JS.replace("__API__", API).replace("__BASE__", BASE), "assinar.html")
 
     pagina("Ativar assinatura — Licitações no Radar", "Confirmando sua assinatura.", FORM_CSS + r"""<h1>Ativando sua assinatura</h1>
 <div id=st class=box>Conferindo sua assinatura no Mercado Pago…</div>

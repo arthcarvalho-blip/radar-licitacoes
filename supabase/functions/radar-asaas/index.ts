@@ -1,5 +1,6 @@
 // Radar de Licitações — plano anual no PIX pelo Asaas (pagamento único, 365 dias). Trilho paralelo ao Mercado Pago (função radar).
-// Rotas (?acao=): criar_pix, webhook, status | admin: reconciliar, simular_pagamento (só sandbox)
+// Rotas (?acao=): criar_pix, webhook, status | admin: reconciliar, consultar, cancelar_teste, simular_pagamento (só sandbox)
+// Pedido de teste ou de conferência nasce com ambiente='teste': fica fora de receita e de vendas, mas vale para o acesso como qualquer outro.
 // Libera só com o pagamento relido na API do Asaas. O acesso em si é conferido na função radar (validadeAtiva).
 // Com ASAAS_BASE_URL de sandbox ou ASAAS_VALOR_TESTE_CENTAVOS preenchido, criar_pix exige a chave de admin: ninguém de fora compra um ano com dinheiro de mentira ou por R$ 5.
 import postgres from "npm:postgres@3.4.5";
@@ -78,7 +79,7 @@ async function pedidoDe(p: any) {
   const ref = /^radar:(\d{1,15})$/.exec(String(p.externalReference ?? ""))?.[1];
   if (!ref) return null;
   const [b] = await sql`update radar.pedidos set payment_id=${String(p.id)}, atualizado=now()
-    where id=${ref} and gateway='asaas' and ambiente=${AMB} and payment_id like 'asaas:%' returning *`;
+    where id=${ref} and gateway='asaas' and ambiente in (${AMB}, 'teste') and payment_id like 'asaas:%' returning *`;
   return b ?? null;
 }
 
@@ -101,8 +102,8 @@ async function liberar(p: any): Promise<string> {
     const [novo] = await sql`update radar.pedidos set estado='pago', status_pagamento='approved', conta_id=${conta}, atualizado=now(),
         liquido_centavos=${liquido}, taxa_centavos=${ped.valor_centavos - liquido}, liberacao=${p.creditDate ?? null},
         validade = greatest(now(), (select max(x.validade) from radar.pedidos x where x.conta_id=${conta} and x.tipo='anual_pix' and x.estado='pago')) + ${DIAS + " days"}::interval
-      where id=${ped.id} and estado in ('pendente','falhou') returning *`;
-    if (novo) await registrar("venda_anual_pix", { pid: p.id, pedido: String(ped.id), valor: ped.valor_centavos });
+      where id=${ped.id} and estado in ('pendente','falhou','expirado') returning *`;
+    if (novo) await registrar("venda_anual_pix", { pid: p.id, pedido: String(ped.id), valor: ped.valor_centavos }, ped.ambiente);
     [ped] = await sql`select * from radar.pedidos where id=${ped.id}`; // dois avisos ao mesmo tempo: o outro pode ter liberado
     if (ped.estado !== "pago") return ped.estado;
   }
@@ -124,6 +125,13 @@ async function liberar(p: any): Promise<string> {
 
 async function criarPix(req: Request, admin: boolean) {
   const b = await req.json().catch(() => ({}));
+  const conferencia = admin && !!b?.conferencia_de; // PIX só para conferir o valor: usa o cliente de um pedido que já existe, sem ninguém redigitar CPF
+  if (conferencia) {
+    const [base] = await sql`select payment_id from radar.pedidos where id=${String(b.conferencia_de)} and gateway='asaas' and payment_id like 'pay_%'`;
+    if (!base) return recusa("pedido_nao_encontrado", "Pedido não encontrado.", 404);
+    const c = await asaas("GET", `/customers/${encodeURIComponent((await asaas("GET", `/payments/${encodeURIComponent(base.payment_id)}`)).customer)}`);
+    b.nome = c.name; b.cpfCnpj = c.cpfCnpj; b.email = c.email;
+  }
   const nome = String(b?.nome ?? "").trim().replace(/\s+/g, " ").slice(0, 120), doc = String(b?.cpfCnpj ?? "").replace(/[.\-\/\s]/g, "");
   const email = String(b?.email ?? "").trim().toLowerCase(), telefone = String(b?.telefone ?? "").replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "");
   if (nome.length < 3) return recusa("nome_invalido", "Digite seu nome completo ou a razão social.");
@@ -138,6 +146,7 @@ async function criarPix(req: Request, admin: boolean) {
     if (!admin) return recusa("so_admin", "Valor de teste exige chave.", 403);
     if (!(Number.isInteger(valor) && valor >= MIN_CENTAVOS && valor <= PRECO)) return recusa("valor_invalido", `O valor de teste vai de ${brl(MIN_CENTAVOS)} a ${brl(PRECO)}.`);
   }
+  const amb = conferencia || valor !== PRECO ? "teste" : AMB;
   if ((await cfg("pausado")) === true) return recusa("vendas_pausadas", "Vendas pausadas temporariamente. Nada foi cobrado.", 503);
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
   const ipHash = await sha(`${ip}|${await cfg("admin_sha")}`), emailHash = await sha(email); // IP nunca fica gravado, só o hash com sal
@@ -152,7 +161,7 @@ async function criarPix(req: Request, admin: boolean) {
   }
   // O pedido nasce antes da cobrança porque o id dele vai na cobrança (externalReference); até o Asaas responder, payment_id é provisório.
   const [ped] = await sql`insert into radar.pedidos (ref, ambiente, gateway, payment_id, ramo, uf, valor_centavos, status_pagamento, payer_email_hash, tipo, conta_id, estado)
-    values (${`radar|anual_pix|${valor}|${AMB}|${hex(crypto.getRandomValues(new Uint8Array(16)))}`}, ${AMB}, 'asaas', ${`asaas:${crypto.randomUUID()}`}, 'assinatura', 'BR', ${valor}, 'pending',
+    values (${`radar|anual_pix|${valor}|${amb}|${hex(crypto.getRandomValues(new Uint8Array(16)))}`}, ${amb}, 'asaas', ${`asaas:${crypto.randomUUID()}`}, 'assinatura', 'BR', ${valor}, 'pending',
       ${emailHash}, 'anual_pix', ${conta?.id ?? null}, 'pendente') returning id, token`;
   try {
     // Só reaproveita o cliente com o mesmo documento E o mesmo e-mail: é do cliente que sai o e-mail do acesso, e nunca alteramos um que já existe.
@@ -165,7 +174,7 @@ async function criarPix(req: Request, admin: boolean) {
     await sql`update radar.pedidos set payment_id=${String(pg.id)}, atualizado=now() where id=${ped.id}`;
     const qr = await asaas("GET", `/payments/${encodeURIComponent(pg.id)}/pixQrCode`);
     if (!qr.encodedImage || !qr.payload) throw new Error("qr_vazio");
-    await registrar("checkout_anual_pix", { pid: pg.id, pedido: String(ped.id) });
+    await registrar("checkout_anual_pix", { pid: pg.id, pedido: String(ped.id) }, amb);
     return json({ ok: true, pedido_id: String(ped.id), token: ped.token, payment_id: pg.id, valor_centavos: valor, qr_image: qr.encodedImage, copy_paste: qr.payload, expiracao: qr.expirationDate ?? null });
   } catch (e) { // rota pública: não conta como 'erro', para ninguém de fora conseguir pausar as vendas
     await sql`update radar.pedidos set estado='falhou', atualizado=now() where id=${ped.id} and estado='pendente'`;
@@ -182,7 +191,7 @@ async function estornoParcial(pid: string) {
   const p = await asaas("GET", `/payments/${encodeURIComponent(pid)}`, undefined, 2500);
   const devolvido = (p.refunds ?? []).filter((r: any) => r.status !== "CANCELLED").reduce((s: number, r: any) => s + Math.round(Number(r.value) * 100), 0);
   const total = devolvido >= (ped.liquido_centavos ?? ped.valor_centavos);
-  if (total) await sql`update radar.pedidos set estado='reembolsado', status_pagamento='refunded', atualizado=now() where id=${ped.id} and estado='pago'`;
+  if (total) await sql`update radar.pedidos set estado='reembolsado', status_pagamento='refunded', validade=least(validade, now()), atualizado=now() where id=${ped.id} and estado='pago'`;
   await registrar(total ? "reembolso" : "estorno_parcial", { pid, devolvido, motivo: "asaas:PAYMENT_PARTIALLY_REFUNDED" });
 }
 
@@ -194,6 +203,11 @@ async function webhook(req: Request) {
   await sql`insert into radar.eventos (id, tipo, corpo) values (${evId}, ${`asaas:${evento}`}, ${sql.json(corpo)}) on conflict do nothing`;
   const [ev] = await sql`select processado from radar.eventos where id=${evId}`;
   if (ev?.processado) return json({ ok: true, repetido: true }); // já tratado; o que falhou antes passa de novo
+  // A conta Asaas é dividida: cobrança sem a nossa marca e sem pedido aqui fica só registrada. Não relê a API, para uma falha dela não contar como erro nosso nem pausar as vendas.
+  if (!/^radar:\d{1,15}$/.test(String(corpo.payment?.externalReference ?? "")) && !(await sql`select 1 from radar.pedidos where payment_id=${pid} and gateway='asaas'`).length) {
+    await sql`update radar.eventos set processado=true where id=${evId}`;
+    return json({ ok: true, ignorado: "outro_negocio" });
+  }
   try {
     if (pid && ["PAYMENT_RECEIVED", "PAYMENT_CONFIRMED"].includes(evento)) {
       const p = await asaas("GET", `/payments/${encodeURIComponent(pid)}`, undefined, 2500);
@@ -202,7 +216,7 @@ async function webhook(req: Request) {
     } else if (pid && evento === "PAYMENT_PARTIALLY_REFUNDED") {
       await estornoParcial(pid);
     } else if (pid && (evento === "PAYMENT_REFUNDED" || evento.startsWith("PAYMENT_CHARGEBACK"))) {
-      const [r] = await sql`update radar.pedidos set estado='reembolsado', status_pagamento=${evento === "PAYMENT_REFUNDED" ? "refunded" : "charged_back"}, atualizado=now()
+      const [r] = await sql`update radar.pedidos set estado='reembolsado', status_pagamento=${evento === "PAYMENT_REFUNDED" ? "refunded" : "charged_back"}, validade=least(validade, now()), atualizado=now()
         where payment_id=${pid} and gateway='asaas' and estado<>'reembolsado' returning id`;
       if (r) await registrar("reembolso", { pid, motivo: `asaas:${evento}` });
     }
@@ -228,7 +242,7 @@ async function status(url: URL) {
 // Webhook perdido: relê os pendentes e os pagos cujo e-mail não saiu, dos mais novos para os mais antigos.
 async function reconciliar() {
   const inicio = Date.now(); let conferidos = 0, liberados = 0, erros = 0, ultimo_erro = "";
-  const ps = await sql`select id, payment_id, estado from radar.pedidos p where gateway='asaas' and ambiente=${AMB} and payment_id not like 'asaas:%'
+  const ps = await sql`select id, payment_id, estado from radar.pedidos p where gateway='asaas' and ambiente in (${AMB}, 'teste') and payment_id not like 'asaas:%'
     and criado < now() - interval '10 minutes' and criado > now() - interval '60 days'
     and (estado='pendente' or (estado='pago' and not exists (select 1 from radar.eventos e where e.id='email:asaas:' || p.payment_id)))
     order by criado desc limit 300`;
@@ -244,6 +258,25 @@ async function reconciliar() {
   return json({ ok: erros === 0, pendentes: ps.length, conferidos, liberados, erros, ultimo_erro });
 }
 
+// Admin: o que o Asaas diz hoje da cobrança de um pedido nosso. Sem nenhum dado do cliente.
+async function consultar(id: string) {
+  const [ped] = /^\d{1,15}$/.test(id) ? await sql`select payment_id, estado, validade, ambiente from radar.pedidos where id=${id} and gateway='asaas' and payment_id like 'pay_%'` : [];
+  if (!ped) return recusa("pedido_nao_encontrado", "Pedido não encontrado.", 404);
+  const p = await asaas("GET", `/payments/${encodeURIComponent(ped.payment_id)}`);
+  return json({ ok: true, pedido: { estado: ped.estado, validade: ped.validade, ambiente: ped.ambiente },
+    asaas: { id: p.id, status: p.status, value: p.value, netValue: p.netValue, deleted: p.deleted, externalReference: p.externalReference,
+      refunds: (p.refunds ?? []).map((r: any) => ({ status: r.status, value: r.value, effectiveDate: r.effectiveDate })) } });
+}
+// Admin: apaga no Asaas a cobrança de conferência ainda não paga e marca o pedido como expirado. Só mexe em pedido de teste.
+async function cancelarTeste(id: string) {
+  const [ped] = /^\d{1,15}$/.test(id) ? await sql`select payment_id from radar.pedidos where id=${id} and gateway='asaas' and ambiente='teste' and estado='pendente' and payment_id like 'pay_%'` : [];
+  if (!ped) return recusa("pedido_nao_encontrado", "Não há pedido de teste pendente com este número.", 404);
+  const r = await asaas("DELETE", `/payments/${encodeURIComponent(ped.payment_id)}`);
+  if (r.deleted !== true) return recusa("nao_cancelado", "O Asaas não confirmou o cancelamento.", 502);
+  await sql`update radar.pedidos set estado='expirado', status_pagamento='cancelled', atualizado=now() where id=${id} and estado='pendente'`;
+  return await consultar(id);
+}
+
 async function rota(req: Request, url: URL) {
   const acao = url.searchParams.get("acao") ?? "", chaveAdm = req.headers.get("x-radar-admin") ?? "";
   const admin = chaveAdm.length >= 32 && (await sha(chaveAdm)) === (await cfg("admin_sha")); // só o hash fica no banco
@@ -252,6 +285,8 @@ async function rota(req: Request, url: URL) {
   if (acao === "status") return await status(url);
   if (admin && (!BASE || !CHAVE)) return recusa("nao_configurado", "Faltam ASAAS_BASE_URL e ASAAS_API_KEY.", 503);
   if (acao === "reconciliar" && admin) return await reconciliar();
+  if (acao === "consultar" && admin) return await consultar(url.searchParams.get("pedido_id") ?? "");
+  if (acao === "cancelar_teste" && admin && req.method === "POST") return await cancelarTeste(url.searchParams.get("pedido_id") ?? "");
   if (acao === "simular_pagamento" && admin && SANDBOX) { // o Asaas só tem este endpoint no sandbox
     const id = url.searchParams.get("payment_id") ?? "";
     if (!/^pay_\w{4,40}$/.test(id)) return recusa("pagamento_invalido", "payment_id");

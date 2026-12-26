@@ -32,10 +32,11 @@ class Asaas(http.server.BaseHTTPRequestHandler):
         m = re.fullmatch(r"(?:/sandbox/payment|/payments)/(pay_\d+)(/\w+)?", p); x = m and Asaas.cobrancas.get(m[1])
         if not x: return self.responde(404, {})
         if m[2] == "/pixQrCode": return self.responde(200, {"encodedImage": base64.b64encode(b"\x89PNG").decode(), "payload": f"00020126-{x['id']}", "expirationDate": "2027-12-27 23:59:59"})
+        if self.command == "DELETE": x["deleted"] = True; return self.responde(200, {"deleted": True, "id": x["id"]})
         if m[2] == "/confirm" and p.startswith("/sandbox/"): x["status"] = "RECEIVED"
         return self.responde(200, x)
 
-    do_GET = do_POST = trata
+    do_GET = do_POST = do_DELETE = trata
     def log_message(self, *a): pass
 
 
@@ -104,6 +105,18 @@ def testes(t, api, api_sandbox, api_valor, api_radar):
     estornar = lambda r, *v: (Asaas.cobrancas[r["payment_id"]].update(refunds=[{"value": x, "status": s} for x, s in v]), aviso("PAYMENT_PARTIALLY_REFUNDED", r["payment_id"]))[1][0]
     pagar(r); aviso("PAYMENT_RECEIVED", r["payment_id"]); estornar(r, (1, "DONE"), (2.01, "CANCELLED")); meio = (pedido(r, "estado"), dados("dono@z.com")); st = estornar(r, (1, "DONE"), (2.01, "DONE"))
     caso("G. estorno parcial de R$ 1 mantem o acesso; R$ 3,01 (tudo menos a taxa) corta", meio == ("pago", 200) and (st, pedido(r, "estado"), dados("dono@z.com")) == (200, "reembolsado", 402), meio)
+
+    # pedido de teste, conferência do valor e cobrança de outro negócio
+    caso("H. pedido de R$ 5 fica marcado como teste; venda e checkout dele nao entram no ambiente real", pedido(r, "ambiente") == "teste" and sql(f"select count(*) from radar.registro where ambiente='real' and detalhe->>'pid'='{r['payment_id']}' and (tipo like 'venda%' or tipo like 'checkout%')") == "0")
+    caso("H. estorno encerra a validade no banco", pedido(r, "validade <= now()") == "t")
+    st1, _ = criar("", conferencia_de=r["pedido_id"]); st2, c = http_(f"{api}?acao=criar_pix", {"conferencia_de": r["pedido_id"]}, {**ip(), **adm})
+    caso("H. conferencia: so admin, R$ 597,00, marcada como teste", (st1, st2) == (400, 200) and c["valor_centavos"] == 59700 and Asaas.cobrancas[c["payment_id"]]["value"] == 597 and pedido(c, "ambiente") == "teste")
+    st1, _ = http_(f"{api}?acao=cancelar_teste&pedido_id={c['pedido_id']}", {}); st2, x = http_(f"{api}?acao=cancelar_teste&pedido_id={c['pedido_id']}", {}, adm); st3, _ = http_(f"{api}?acao=cancelar_teste&pedido_id={bia['pedido_id']}", {}, adm)
+    caso("H. cancelar_teste apaga no Asaas e marca expirado; sem chave ou em pedido real: 404", (st1, st2, st3) == (404, 200, 404) and x["asaas"]["deleted"] is True and pedido(c, "estado") == "expirado" and situacao(c)[1]["estado"] == "expirado", x)
+    st1, x = http_(f"{api}?acao=consultar&pedido_id={r['pedido_id']}", None, adm); st2, _ = http_(f"{api}?acao=consultar&pedido_id={r['pedido_id']}")
+    caso("H. consultar devolve o estorno do Asaas, sem dado do cliente, so para admin", (st1, st2) == (200, 404) and x["asaas"]["refunds"] and "customer" not in x["asaas"], x)
+    erros = sql("select count(*) from radar.registro where tipo='erro'"); n = len(Asaas.chamadas); Asaas.falhar[0] = 1; st, x = aviso("PAYMENT_RECEIVED", "pay_888", "evt_outro"); Asaas.falhar[0] = 0
+    caso("I. evento de outro negocio: gravado, 200, sem chamar a API e sem contar erro", st == 200 and x["ignorado"] == "outro_negocio" and len(Asaas.chamadas) == n and sql("select processado from radar.eventos where id='asaas:evt_outro'") == "t" and sql("select count(*) from radar.registro where tipo='erro'") == erros, x)
 
     # webhook perdido, estorno e contestação, e o trilho do Mercado Pago intacto
     _, r = criar("perdido@x.com"); pagar(r); sql(f"update radar.pedidos set criado=now()-interval '20 minutes' where id={r['pedido_id']}"); _, x = http_(f"{api}?acao=reconciliar", {}, adm)

@@ -53,7 +53,7 @@ Respostas do caminho C:
 
 ### Plano anual no PIX pelo Asaas (26/12/2026)
 
-R$ 597,00, pagamento único, 365 dias a partir da confirmação, sem renovação. Trilho paralelo ao Mercado Pago: função `radar-asaas`, pedidos em `radar.pedidos` com `gateway='asaas'` e `tipo='anual_pix'` (migração `supabase/migrations/20261227_asaas.sql`). O acesso é conferido na função `radar`, como na assinatura.
+R$ 597,00, pagamento único, 365 dias a partir da confirmação, sem renovação. Trilho paralelo ao Mercado Pago: função `radar-asaas`, pedidos em `radar.pedidos` com `gateway='asaas'` e `tipo='anual_pix'` (migrações `supabase/migrations/20261227_asaas*.sql`). O acesso é conferido na função `radar`, como na assinatura.
 
 **Segredos no Supabase** (Edge Functions > Secrets; digitados por quem é dono da conta, nunca no repositório nem em conversa):
 
@@ -74,15 +74,19 @@ R$ 597,00, pagamento único, 365 dias a partir da confirmação, sem renovação
 - Eventos: `PAYMENT_RECEIVED`, `PAYMENT_CONFIRMED`, `PAYMENT_REFUNDED`, `PAYMENT_PARTIALLY_REFUNDED`, `PAYMENT_CHARGEBACK_REQUESTED`, `PAYMENT_CHARGEBACK_DISPUTE`, `PAYMENT_AWAITING_CHARGEBACK_REVERSAL`.
 - O Asaas espera 10 s pela resposta e pausa a fila depois de 15 falhas seguidas. Se pausar, reativar nessa mesma tela; o `asaas-reconciliar` cobre os pagamentos perdidos.
 
-**Conta dividida:** a mesma conta Asaas atende a PriorIA, e cada webhook recebe os eventos da conta inteira. As cobranças do Radar saem com `externalReference` = `radar:<pedido>`; o Radar ignora as que não são dele. O webhook da PriorIA precisa ignorar as que começam com `radar:` antes da primeira cobrança paga.
+**Conta dividida:** a mesma conta Asaas atende a PriorIA, e cada webhook recebe os eventos da conta inteira. As cobranças do Radar saem com `externalReference` = `radar:<pedido>`; o Radar grava em `radar.eventos` as que não são dele e responde 200, sem reler a API e sem contar erro. O webhook da PriorIA precisa ignorar as que começam com `radar:` antes da primeira cobrança paga.
 
-**Rotas** (`?acao=`): `criar_pix` (POST), `webhook` (POST), `status` (GET, `pedido_id` e `token`); com `x-radar-admin`: `reconciliar` e, só no sandbox, `simular_pagamento&payment_id=pay_…`.
+**Rotas** (`?acao=`): `criar_pix` (POST), `webhook` (POST), `status` (GET, `pedido_id` e `token`); com `x-radar-admin`: `reconciliar`, `consultar&pedido_id=` (o que o Asaas diz da cobrança: status, valores e estornos), `cancelar_teste&pedido_id=` (POST; apaga cobrança de teste não paga e marca `expirado`) e, só no sandbox, `simular_pagamento&payment_id=pay_…`.
 
 **Sandbox:** com a URL de sandbox, `criar_pix` exige a chave de admin e o site responde "ainda está em teste": ninguém ganha acesso com dinheiro de mentira. `valor` (R$ 5,00 a R$ 597,00) só vale com a chave de admin.
 
 **Reembolso do anual:** o cliente escreve para contato@editaisnoradar.com.br em até 7 dias; estornar a cobrança no painel do Asaas. O aviso `PAYMENT_REFUNDED` corta o acesso sozinho. A taxa não volta, e o estorno integral pode falhar por saldo. Estorno parcial (`PAYMENT_PARTIALLY_REFUNDED`) corta o acesso quando devolve tudo o que entrou (valor menos taxa); menos que isso, o acesso continua.
 
 **Entrar em produção:** trocar os três segredos pelos de produção, criar o webhook na conta de produção, pôr `ASAAS_VALOR_TESTE_CENTAVOS=500`, fazer uma compra real de R$ 5,00 com `python testes/pix_real.py` (no PC que tem a chave de admin) e apagar essa variável antes de publicar no site.
+
+**Teste e conferência:** pedido com valor diferente de R$ 597,00 nasce com `ambiente='teste'` e fica fora de receita e de vendas. Para conferir o valor em produção sem pagar: `criar_pix` com a chave de admin e `{"conferencia_de": "<pedido já existente>"}` usa o mesmo cliente e cobra R$ 597,00; depois, `cancelar_teste`.
+
+**Medido em 26/12/2026:** PIX de R$ 5,00 pago teve taxa de R$ 0,79. O estorno feito no painel pede um código por SMS a quem é dono da conta.
 
 **Fica para depois:** cartão pelo Asaas e botão de reembolso do anual no painel.
 

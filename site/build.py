@@ -349,7 +349,7 @@ PIX_CSS = """<style>.px{grid-template-columns:minmax(0,480px);justify-content:ce
 def cartao_pix(n_ramos):
     """Cartão do plano anual com o formulário (assinar.html e assinar-pix.html). method=post: sem JavaScript, CPF e e-mail não vão para o endereço."""
     return f"""<div class=ck-card id=anual><div class=ck-top><span>Anual no PIX</span><span class=ck-sel>12 meses de acesso</span></div>
-<div class=ck-pr><small>R$</small>{ANUAL[3:]}</div><p class=ck-dia>Pagamento único, acesso por 12 meses. Economize 2 meses em relação ao mensal.</p>
+<div class=ck-pr><small>R$</small>{ANUAL[3:]}</div><p class=ck-dia>Pagamento único, 12 meses de acesso. Economize 2 meses em relação ao mensal.</p>
 <ul class=ck-inc><li>Todos os ramos ({n_ramos}) e os 27 estados</li><li>Mesmo painel e Excel do plano mensal</li><li>Não renova sozinho</li></ul>
 <form id=fp class=ck-f action="{API_PIX}?acao=criar_pix" method=post>
 <label for=pn>Nome completo ou razão social</label><input id=pn name=nome required minlength=3 maxlength=120 autocomplete=name>
@@ -653,7 +653,7 @@ Entra só o que tem órgão, UF, objeto, link e prazo de propostas ainda aberto 
 <li><b>Plano anual no PIX:</b> {ANUAL}, pagamento único, com acesso por 12 meses a partir da confirmação. Não renova sozinho e nada mais é cobrado.</li>
 <li><b>Prazo:</b> o acesso é liberado assim que o Mercado Pago aprovar a cobrança no cartão ou o PIX for confirmado, o que pode levar alguns minutos.</li>
 <li><b>Atualização:</b> todo dia de manhã. Entram só editais com prazo de proposta ainda aberto, conferidos no registro oficial.</li>
-<li><b>Reembolso:</b> a pedido, em até 7 dias de cada pagamento, pelo próprio painel. <b>O acesso daquele pagamento termina no momento do reembolso</b> e a renovação é cancelada. No plano anual no PIX, peça em até 7 dias por <a href="mailto:{CONTATO}">{CONTATO}</a>.</li>
+<li><b>Reembolso:</b> vale para qualquer plano, mensal ou anual no PIX, a pedido, em até 7 dias de cada pagamento. <b>O acesso daquele pagamento termina no momento do reembolso</b> e a renovação, quando houver, é cancelada. No mensal, peça pelo próprio painel. No anual no PIX, peça por <a href="mailto:{CONTATO}">{CONTATO}</a>.</li>
 <li><b>Contestação no cartão (chargeback) ou disputa:</b> o acesso é suspenso automaticamente enquanto o pagamento não estiver aprovado.</li>
 <li><b>Dados:</b> públicos, do PNCP. Da sua conta guardamos o e-mail de acesso e os números da assinatura e dos pagamentos. Não há senha: o acesso é por link enviado ao seu e-mail. Os dados do cartão ficam só no Mercado Pago. No PIX anual, nome e CPF/CNPJ vão para o Asaas, que emite a cobrança; no nosso banco eles não ficam.</li></ul>""", "regras.html")
     urls.append(pagina("Receba pedidos de compra da sua região — Licitações no Radar",

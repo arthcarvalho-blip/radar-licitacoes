@@ -80,7 +80,7 @@ R$ 597,00, pagamento único, 365 dias a partir da confirmação, sem renovação
 
 **Reembolso do anual:** o cliente escreve para contato@editaisnoradar.com.br em até 7 dias; estornar a cobrança no painel do Asaas. O aviso `PAYMENT_REFUNDED` corta o acesso sozinho. A taxa não volta, e o estorno integral pode falhar por saldo. Estorno parcial (`PAYMENT_PARTIALLY_REFUNDED`) corta o acesso quando devolve tudo o que entrou (valor menos taxa); menos que isso, o acesso continua.
 
-**Entrar em produção:** trocar os três segredos pelos de produção, criar o webhook na conta de produção, pôr `ASAAS_VALOR_TESTE_CENTAVOS=500`, fazer uma compra real de R$ 5,00 com a chave de admin e apagar essa variável antes de publicar no site.
+**Entrar em produção:** trocar os três segredos pelos de produção, criar o webhook na conta de produção, pôr `ASAAS_VALOR_TESTE_CENTAVOS=500`, fazer uma compra real de R$ 5,00 com `python testes/pix_real.py` (no PC que tem a chave de admin) e apagar essa variável antes de publicar no site.
 
 **Fica para depois:** cartão pelo Asaas e botão de reembolso do anual no painel.
 

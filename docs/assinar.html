@@ -653,11 +653,11 @@ details{background:var(--card);border:1px solid var(--li);border-radius:12px;pad
 .kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--li);padding:9px 0}.kv span{color:var(--mu)}.kv b{text-align:right}
 .ed .lk{line-height:1.9}.cab{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
 @media(max-width:720px){.pre,.flt,.duas{grid-template-columns:1fr}.kpi b{font-size:1.45rem}}
-.ck{position:relative;display:grid;grid-template-columns:1.15fr 1fr;gap:40px;align-items:center;padding:48px;border-radius:28px;overflow:hidden;color:#fff;
+.ck{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;padding:48px;border-radius:28px;overflow:hidden;color:#fff;
  background:radial-gradient(900px 420px at 0% 0%,rgba(31,94,255,.35),transparent 60%),radial-gradient(700px 400px at 100% 100%,rgba(47,209,154,.18),transparent 60%),#0b1733;
  box-shadow:0 30px 60px -30px rgba(11,23,51,.55)}
 .ck:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
-.ck>*{position:relative}
+.ck>*{position:relative}.ck-l{grid-column:1/-1}.ck .ck-card{align-self:stretch}
 .ck-tag{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;color:#cfe0ff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:6px 12px;border-radius:999px}
 .ck-tag i{width:8px;height:8px;border-radius:50%;background:#2fd19a;box-shadow:0 0 0 4px rgba(47,209,154,.2)}
 .ck-h{font:800 clamp(2rem,4vw,3rem)/1.08 Sora,Inter,sans-serif;letter-spacing:-.03em;text-transform:none;color:#fff;margin:18px 0 14px}
@@ -678,6 +678,7 @@ details{background:var(--card);border:1px solid var(--li);border-radius:12px;pad
 .ck-inc li{display:flex;gap:10px;font-size:.95rem}.ck-inc li:before{content:"✓";flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e8efff;color:#1f5eff;font-size:.72rem;font-weight:800}
 .ck-f{display:grid;gap:8px}.ck-f label{font-weight:700;font-size:.9rem}.ck-f label span{font-weight:500;color:#5d6779}
 .ck-f input{font:inherit;padding:14px 16px;border:1.5px solid #dbe2ee;border-radius:12px;background:#f8fafd;transition:border-color .15s,box-shadow .15s}
+.av a{color:inherit}.ck-f+.ck-fine,.ck-f+noscript+.ck-fine,#px-exp{margin-top:14px}.ck-f .ck-er{margin:0;color:#b00020;font-size:.88rem;font-weight:600}
 .ck-f input:focus{outline:0;border-color:#1f5eff;background:#fff;box-shadow:0 0 0 4px rgba(31,94,255,.15)}
 .ck-f button{margin-top:6px;font:700 1.05rem/1 Sora,Inter,sans-serif;color:#fff;border:0;border-radius:12px;padding:17px;cursor:pointer;background:linear-gradient(135deg,#1f5eff,#3d7bff);box-shadow:0 12px 24px -10px rgba(31,94,255,.7);transition:transform .15s,box-shadow .15s}
 .ck-f button:hover{transform:translateY(-1px);box-shadow:0 16px 28px -10px rgba(31,94,255,.8)}.ck-f button:disabled{opacity:.7;cursor:wait;transform:none}
@@ -685,7 +686,7 @@ details{background:var(--card);border:1px solid var(--li);border-radius:12px;pad
 .ck-seg{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}.ck-seg li{display:flex;align-items:center;gap:8px;font-size:.85rem;color:#3d4757}
 .ck-seg svg{width:16px;height:16px;flex:none;fill:none;stroke:#0a7a55;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .ck-fine{font-size:.78rem;color:#8590a3;margin:14px 0 0;line-height:1.5}
-@media(max-width:860px){.ck{grid-template-columns:1fr;padding:28px 20px;gap:28px;border-radius:22px}.ck-st b{font-size:1.35rem}.ck-card{padding:24px 20px}}
+@media(max-width:860px){.ck{grid-template-columns:minmax(0,1fr);padding:28px 20px;gap:28px;border-radius:22px}.ck-st b{font-size:1.35rem}.ck-card{padding:24px 20px}}
 @media(max-width:420px){.ck-st{grid-template-columns:1fr 1fr}.ck-pr{font-size:3rem}}</style>
 <div id=erro class=av hidden>Digite um e-mail válido para continuar. <b>Nada foi cobrado.</b></div>
 <section class=ck><div class=ck-l>
@@ -693,8 +694,8 @@ details{background:var(--card);border:1px solid var(--li);border-radius:12px;pad
 <h1 class=ck-h>Todas as licitações abertas do Brasil, <em>num painel só</em></h1>
 <p class=ck-p>Todo dia de manhã lemos os editais que estão recebendo propostas no PNCP, conferimos cada um no registro oficial e entregamos no seu painel, com filtros e Excel.</p>
 <div class=ck-st><div><b>3.324</b><span data-abertos="Editais abertos">Editais abertos em 26/12/2026</span></div><div><b>637</b><span>encerram em até 7 dias</span></div><div><b>27</b><span>estados com editais</span></div></div>
-<ol class=ck-pas><li><b>1</b><span>Digite seu e-mail</span></li><li><b>2</b><span>Cadastre o cartão no Mercado Pago</span></li><li><b>3</b><span>Acesse o painel assim que o pagamento for aprovado</span></li></ol></div>
-<div class=ck-card><div class=ck-top><span>Plano completo</span><span class=ck-sel>Acesso após aprovação</span></div>
+<ol class=ck-pas><li><b>1</b><span>Digite seu e-mail</span></li><li><b>2</b><span>Pague no cartão ou no PIX</span></li><li><b>3</b><span>Acesse o painel assim que o pagamento for aprovado</span></li></ol></div>
+<div class=ck-card><div class=ck-top><span>Plano mensal</span><span class=ck-sel>Acesso após aprovação</span></div>
 <div class=ck-pr><small>R$</small>59<sup>,90</sup><span>/mês</span></div><p class=ck-dia>Menos de R$ 2 por dia · cancele quando quiser</p>
 <ul class=ck-inc><li>Todos os ramos (8) e os 27 estados</li><li>Editais novos todo dia de manhã</li><li>Filtros por ramo, estado e palavra</li><li>Download para Excel</li><li>Link oficial de cada edital</li></ul>
 <form id=fa class=ck-f action="https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar" method=get><input type=hidden name=acao value=assinar>
@@ -704,14 +705,27 @@ details{background:var(--card);border:1px solid var(--li);border-radius:12px;pad
 <ul class=ck-seg><li><svg viewBox="0 0 24 24" aria-hidden=true><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/></svg>Pagamento seguro pelo Mercado Pago</li>
 <li><svg viewBox="0 0 24 24" aria-hidden=true><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>Reembolso do último pagamento em até 7 dias</li>
 <li><svg viewBox="0 0 24 24" aria-hidden=true><path d="M5 12l5 5L20 7"/></svg>Sem fidelidade e sem multa</li></ul>
-<p class=ck-fine>Cobrança no cartão de crédito, renovada automaticamente todo mês até você cancelar pelo painel.</p></div></section>
+<p class=ck-fine>Cobrança no cartão de crédito, renovada automaticamente todo mês até você cancelar pelo painel.</p></div>
+<div class=ck-card id=anual><div class=ck-top><span>Anual no PIX</span><span class=ck-sel>12 meses de acesso</span></div>
+<div class=ck-pr><small>R$</small>597</div><p class=ck-dia>Pagamento único, 12 meses de acesso. Economize 2 meses em relação ao mensal.</p>
+<ul class=ck-inc><li>Todos os ramos (8) e os 27 estados</li><li>Mesmo painel e Excel do plano mensal</li><li>Não renova sozinho</li></ul>
+<form id=fp class=ck-f action="https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar-asaas?acao=criar_pix" method=post>
+<label for=pn>Nome completo ou razão social</label><input id=pn name=nome required minlength=3 maxlength=120 autocomplete=name>
+<label for=pd>CPF ou CNPJ <span>(só números)</span></label><input id=pd name=cpfCnpj required inputmode=numeric maxlength=18 autocomplete=off>
+<label for=pe>Seu e-mail <span>(é com ele que você entra)</span></label><input id=pe name=email type=email required autocomplete=email placeholder="voce@empresa.com.br">
+<p id=pm class=ck-er role=alert hidden></p>
+<button>Gerar PIX anual</button></form>
+<noscript><p class=ck-fine>Para gerar o PIX, ative o JavaScript do navegador.</p></noscript>
+<p class=ck-fine>Pagamento processado pelo Asaas. Nome e CPF/CNPJ servem só para emitir a cobrança. Reembolso em até 7 dias: escreva para <a href="mailto:contato@editaisnoradar.com.br">contato@editaisnoradar.com.br</a>.</p></div></section>
 <h2>Exemplos do que está no painel</h2><div class="lista"><div class=ed><div class=pz>27/12/2026 09:00<small data-fim=2026-12-27>encerra em 27/12</small></div><div><div class=og>Universidade Estadual de Londrina</div><span class=mu>Londrina/PR · R$ 116.310,00</span></div><a class=lk href="https://pncp.gov.br/app/editais/78640489000153/2026/1094" rel=nofollow>Ver no PNCP ↗</a><div class=ob>FORNECIMENTO PARCELADO DE CÂMARAS DE REFRIGERAÇÃO PARA ESTOCAGEM E CONSERVAÇÃO DE SANGUE, TERMOS-HIGRÔMETROS DIGITAIS, HOMOGENEIZADOR DE PLAQUETAS, SISTEMA DE DESCONGELAMENTO RÁPIDO DE PLASMA, ENTRE OUTROS, PARA O HOSPIT</div></div><div class=ed><div class=pz>28/12/2026 00:00<small data-fim=2026-12-28>encerra em 28/12</small></div><div><div class=og>Municipio de Tiradentes do SUL</div><span class=mu>Tiradentes do Sul/RS · R$ 57.800,00</span></div><a class=lk href="https://pncp.gov.br/app/editais/94726320000177/2026/157" rel=nofollow>Ver no PNCP ↗</a><div class=ob>CREDENCIAMENTO DE PESSOAS JURÍDICAS PARA A PRESTAÇÃO DE SERVIÇOS ESPECIALIZADOS DE INFORMÁTICA, INCLUINDO MANUTENÇÃO PREVENTIVA E CORRETIVA DE COMPUTADORES, EQUIPAMENTOS E CÂMERAS DE SEGURANÇA, A SEREM EXECUTADOS CONFORM</div></div><div class=ed><div class=pz>28/12/2026 07:00<small data-fim=2026-12-28>encerra em 28/12</small></div><div><div class=og>Municipio de Mathias Lobato</div><span class=mu>Mathias Lobato/MG · R$ 296.972,65</span></div><a class=lk href="https://pncp.gov.br/app/editais/18332619000169/2026/30" rel=nofollow>Ver no PNCP ↗</a><div class=ob>aquisição de material esportivo </div></div></div><p class=mu>+ 3321 editais no painel do assinante.</p>
 <h2>Perguntas frequentes</h2>
-<details><summary>Como recebo o acesso?</summary><p>Você cadastra o cartão no Mercado Pago e volta para o nosso site. O acesso é liberado assim que o pagamento for aprovado, e também enviamos um link de acesso para o seu e-mail.</p></details>
-<details><summary>Renova sozinho?</summary><p>Sim. A assinatura é cobrada todo mês no mesmo cartão até você cancelar. Para parar, clique em "Cancelar renovação" no painel: nada mais é cobrado e o acesso continua até o fim do mês já pago.</p></details>
+<details><summary>Qual a diferença entre mensal e anual?</summary><p>No mensal você paga R$ 59,90/mês no cartão de crédito, com renovação automática até cancelar. No anual você paga R$ 597 uma vez só, no PIX, e usa por 12 meses, sem renovação automática: economiza 2 meses em relação ao mensal. O acesso é o mesmo nos dois: todos os ramos, os 27 estados e o download para Excel.</p></details>
+<details><summary>Como recebo o acesso?</summary><p>No mensal, você cadastra o cartão no Mercado Pago e volta para o nosso site. No anual, você paga o PIX pelo QR Code ou copia-e-cola. Nos dois, o acesso é liberado assim que o pagamento for aprovado e enviamos um link de acesso para o seu e-mail.</p></details>
+<details><summary>Renova sozinho?</summary><p>O anual no PIX não renova: é um pagamento único. O mensal, sim: a assinatura é cobrada todo mês no mesmo cartão até você cancelar. Para parar, clique em "Cancelar renovação" no painel: nada mais é cobrado e o acesso continua até o fim do mês já pago.</p></details>
 <details><summary>Preciso de senha?</summary><p>Não. Para entrar, digite seu e-mail no painel e clique no link que enviamos. Sem senha para lembrar.</p></details>
-<details><summary>E se eu não gostar?</summary><p>Peça o reembolso do último pagamento em até 7 dias pelo próprio painel, com um clique. O acesso daquele pagamento termina na hora e a renovação é cancelada.</p></details>
-<details><summary>Quais formas de pagamento?</summary><p>Cartão de crédito, pelo Mercado Pago. Pix e boleto não servem para cobrança automática mensal.</p></details>
+<details><summary>E se eu não gostar?</summary><p>Peça o reembolso do último pagamento em até 7 dias pelo próprio painel, com um clique. O acesso daquele pagamento termina assim que o reembolso for processado e a renovação é cancelada. No plano anual, peça em até 7 dias por <a href="mailto:contato@editaisnoradar.com.br">contato@editaisnoradar.com.br</a>.</p></details>
+<details><summary>Quais formas de pagamento?</summary><p>No plano mensal, cartão de crédito, pelo Mercado Pago. No plano anual, PIX, pelo Asaas. Não trabalhamos com boleto.</p></details>
+<details><summary>Como falo com vocês?</summary><p>Suporte: <a href="mailto:contato@editaisnoradar.com.br">contato@editaisnoradar.com.br</a> — resposta em até 1 dia útil.</p></details>
 <details><summary>Já sou assinante</summary><p><a href="https://licitacoesnoradar.com.br/painel/">Entre no painel</a> com seu e-mail.</p></details>
 <script>
 const API='https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar', $=i=>document.getElementById(i); if(new URLSearchParams(location.search).get('erro'))$('erro').hidden=false;
@@ -725,6 +739,39 @@ $('fa').onsubmit=async ev=>{ev.preventDefault(); const b=$('fa').querySelector('
     $('erro').innerHTML=(r.mensagem||'Não foi possível iniciar agora.').replace(/</g,'&lt;')+' <b>Nada foi cobrado agora.</b>'+(r.painel?' <a href="https://licitacoesnoradar.com.br/painel/">Abrir o painel</a>':''); $('erro').hidden=false}
   catch(e){$('fa').submit(); return}
   b.disabled=false; b.textContent='Assinar agora'};
+</script><script>
+(function(){const API='https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar-asaas', $=i=>document.getElementById(i), K='radar_pix'; let P=null, fim=0;
+const le=()=>{try{return JSON.parse(sessionStorage.getItem(K)||'null')}catch(e){return null}}, grava=v=>{try{v?sessionStorage.setItem(K,JSON.stringify(v)):sessionStorage.removeItem(K);return true}catch(e){return false}};
+const diz=t=>{$('px-t').textContent=t[0]; $('px-s').textContent=t[1]};
+function mostra(p){P=p; $('px-form').hidden=true; $('px-pagar').hidden=false; $('px-qr').hidden=false; $('px-ok').hidden=true; $('px-novo').hidden=true;
+  diz(['Pague com PIX para liberar o acesso','O acesso chega no e-mail assim que o pagamento for confirmado.']);
+  $('px-valor').textContent=(p.valor_centavos/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  $('px-img').src='data:image/png;base64,'+p.qr_image; $('px-cod').value=p.copy_paste;
+  const x=/^(\d{4})-(\d\d)-(\d\d)/.exec(p.expiracao||''); $('px-exp').textContent=x?'Este código vale até '+x[3]+'/'+x[2]+'/'+x[1]+'.':'';
+  window.scrollTo(0,0); fim=Date.now()+6e5; olha()}
+async function olha(){const p=P; if(!p)return;
+  const r=await fetch(API+'?acao=status&pedido_id='+encodeURIComponent(p.pedido_id)+'&token='+encodeURIComponent(p.token)).then(r=>r.json()).catch(()=>({}));
+  if(P!==p)return;
+  if(r.estado==='pago'){diz(['Pagamento confirmado','Enviamos o link de acesso para o seu e-mail. Confira também o spam. Se preferir, abra o painel e peça outro link com o mesmo e-mail.']);
+    $('px-qr').hidden=true; $('px-ok').hidden=false; grava(null); return}
+  if(r.estado==='expirado'||r.motivo==='pedido_nao_encontrado'){diz(['Este PIX expirou','Gere outro para continuar. Se você já pagou, o acesso chega no seu e-mail.']); $('px-qr').hidden=true; $('px-novo').hidden=false; return}
+  if(Date.now()<fim)setTimeout(olha,5000);
+  else{$('px-s').textContent='Ainda não recebemos a confirmação. Se você já pagou, pode fechar esta página: o acesso chega no e-mail assim que o pagamento for confirmado.'; $('px-novo').hidden=false}}
+$('fp').onsubmit=async ev=>{ev.preventDefault(); const f=$('fp'), b=f.querySelector('button'), m=$('pm'), doc=f.cpfCnpj.value.replace(/\D/g,''); m.hidden=true;
+  const erro=(t,painel)=>{m.textContent=t; if(painel){const a=document.createElement('a'); a.href='https://licitacoesnoradar.com.br/painel/'; a.textContent=' Abrir o painel'; m.append(a)} m.hidden=false; b.disabled=false; b.textContent='Gerar PIX anual'};
+  if(doc.length!==11&&doc.length!==14)return erro('Digite um CPF com 11 números ou um CNPJ com 14 números.');
+  b.disabled=true; b.textContent='Gerando o PIX…';
+  const r=await fetch(API+'?acao=criar_pix',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nome:f.nome.value.trim(),cpfCnpj:doc,email:f.email.value.trim()})}).then(r=>r.json()).catch(()=>({mensagem:'Falha de conexão. Tente de novo.'}));
+  if(!r.ok)return erro(r.mensagem||'Não foi possível gerar o PIX agora. Tente de novo.',r.painel);
+  b.disabled=false; b.textContent='Gerar PIX anual'; const guardou=grava(r);
+  if($('px-pagar'))return mostra(r);
+  if(guardou)location.href='https://licitacoesnoradar.com.br/assinar-pix.html'; else erro('Seu navegador bloqueou esta etapa. Abra a página Plano anual no PIX, no rodapé, e gere por lá.')};
+if($('px-pagar')){
+  $('px-copiar').onclick=async()=>{const c=$('px-cod'); let ok=false; try{await navigator.clipboard.writeText(c.value); ok=true}catch(e){c.select(); try{ok=document.execCommand('copy')}catch(e){}}
+    $('px-copiar').textContent=ok?'Código copiado':'Selecione e copie o código'; setTimeout(()=>{$('px-copiar').textContent='Copiar código PIX'},2500)};
+  $('px-novo').onclick=()=>{P=null; grava(null); $('px-pagar').hidden=true; $('px-form').hidden=false};
+  const g=le(); if(g&&g.pedido_id&&g.copy_paste)mostra(g)}
+})();
 </script></div></main>
 <footer class="site-footer"><div class="wrap">
 <div class="cols">
@@ -735,6 +782,8 @@ $('fa').onsubmit=async ev=>{ev.preventDefault(); const b=$('fa').querySelector('
 <div class="legal">
 <p><strong>Serviço independente, dados públicos do PNCP.</strong> O Licitações no Radar não é órgão do governo e não tem vínculo com o Portal Nacional de Contratações Públicas nem com o Mercado Pago.</p>
 <p>Fonte oficial: PNCP — 98,2% dos municípios brasileiros já publicaram no PNCP; os que ainda não publicam têm até 01/04/2027 para se adaptar à Lei 14.133/2021.</p>
+<p>Suporte: <a href="mailto:contato@editaisnoradar.com.br">contato@editaisnoradar.com.br</a> — resposta em até 1 dia útil.</p>
+<p>Planos: mensal no cartão, R$ 59,90/mês, ou <a href="https://licitacoesnoradar.com.br/assinar-pix.html">anual no PIX, R$ 597 por 12 meses</a>.</p>
 <p>Conferimos cada edital no registro oficial, mas o prazo e as regras valem como publicados no PNCP: confirme sempre no link oficial antes de enviar sua proposta. Entregamos informação organizada; não garantimos resultado em nenhuma licitação.</p>
 </div></div></footer>
 <script>

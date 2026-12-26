@@ -106,6 +106,13 @@ def testes():
     adm = {"x-radar-admin": ADMIN}; corpo = {"ids": [q1, q2, "nao-existe-1"], "cancelar": True}
     st, r = http_(f"{API}?acao=assinaturas_mp", corpo, adm); caso("Limpeza de pendentes: cancela a pendente e nao toca na que cobra", st == 200 and [x.get("depois") for x in r["assinaturas"]] == ["cancelled", "authorized", None]
          and mock(f"/preapproval/{q2}")["status"] == "authorized" and http_(f"{API}?acao=assinaturas_mp", corpo)[0] == 404, r["assinaturas"])
+    # Cancelada direto no Mercado Pago (fora do site): só o aviso conta, e é ele que muda o banco
+    _, r = assinar("fora@x.com"); pf = r["preapproval_id"]; c = mock("/__cobrar", {"preapproval_id": pf}); webhook("payment", c["payment"]["id"]); webhook("subscription_preapproval", pf)
+    antes = sql(f"select status from radar.assinaturas where preapproval_id='{pf}'"); sql(f"update radar.mp_mock set corpo=corpo||'{{\"status\":\"cancelled\"}}' where id='pre-{pf}'")
+    st, _ = webhook("subscription_preapproval", pf); depois = sql(f"select status from radar.assinaturas where preapproval_id='{pf}'"); s = sessao("fora@x.com"); a1 = http_(f"{API}?acao=dados", None, s)[0]
+    sql(f"update radar.pedidos set validade=now()-interval '1 minute' where payment_id='{c['payment']['id']}'"); a2 = http_(f"{API}?acao=dados", None, s)[0]
+    caso("Webhook subscription_preapproval: cancelada no MP vira cancelled no banco; acesso vai ate o fim do periodo pago e depois fecha", [st, antes, depois, a1, a2] == [200, "authorized", "cancelled", 200, 402], [st, antes, depois, a1, a2])
+    st, _ = webhook("tipo_novo_do_mp", "123456", "ev-novo"); caso("Webhook de tipo desconhecido: gravado com o tipo e respondido 200", st == 200 and sql("select tipo||processado from radar.eventos where id='real:ev-novo'") == "tipo_novo_do_mptrue")
     # D. pendente -> aprovado
     _, r = assinar("d@x.com"); pre = r["preapproval_id"]; c = mock("/__cobrar", {"preapproval_id": pre, "status": "pending"}); pid = c["payment"]["id"]
     s = sessao("d@x.com"); meus = lambda e="d@x.com": sum(1 for p, _ in emails if p == e)

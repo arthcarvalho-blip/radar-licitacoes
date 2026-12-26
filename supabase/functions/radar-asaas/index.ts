@@ -75,8 +75,8 @@ async function linkDeAcesso(contaId: string) {
 async function pedidoDe(p: any) {
   const [a] = await sql`select * from radar.pedidos where payment_id=${String(p.id)} and gateway='asaas'`;
   if (a) return a;
-  const ref = String(p.externalReference ?? "");
-  if (!/^\d{1,15}$/.test(ref)) return null;
+  const ref = /^radar:(\d{1,15})$/.exec(String(p.externalReference ?? ""))?.[1];
+  if (!ref) return null;
   const [b] = await sql`update radar.pedidos set payment_id=${String(p.id)}, atualizado=now()
     where id=${ref} and gateway='asaas' and ambiente=${AMB} and payment_id like 'asaas:%' returning *`;
   return b ?? null;
@@ -161,7 +161,7 @@ async function criarPix(req: Request, admin: boolean) {
     // notificationDisabled: quem avisa o cliente somos nós, com um e-mail só
     if (!cliente) cliente = await asaas("POST", "/customers", { name: nome, cpfCnpj: doc, email, ...(telefone ? { mobilePhone: telefone } : {}), notificationDisabled: true });
     const vence = new Date(Date.now() + 8.64e7).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" }); // amanhã, no Brasil
-    const pg = await asaas("POST", "/payments", { customer: cliente.id, billingType: "PIX", value: valor / 100, dueDate: vence, description: DESCRICAO, externalReference: String(ped.id) });
+    const pg = await asaas("POST", "/payments", { customer: cliente.id, billingType: "PIX", value: valor / 100, dueDate: vence, description: DESCRICAO, externalReference: `radar:${ped.id}` }); // o prefixo diz de quem é a cobrança: a conta Asaas é dividida com outro negócio
     await sql`update radar.pedidos set payment_id=${String(pg.id)}, atualizado=now() where id=${ped.id}`;
     const qr = await asaas("GET", `/payments/${encodeURIComponent(pg.id)}/pixQrCode`);
     if (!qr.encodedImage || !qr.payload) throw new Error("qr_vazio");

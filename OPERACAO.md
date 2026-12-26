@@ -74,6 +74,8 @@ R$ 597,00, pagamento único, 365 dias a partir da confirmação, sem renovação
 - Eventos: `PAYMENT_RECEIVED`, `PAYMENT_CONFIRMED`, `PAYMENT_REFUNDED`, `PAYMENT_PARTIALLY_REFUNDED`, `PAYMENT_CHARGEBACK_REQUESTED`, `PAYMENT_CHARGEBACK_DISPUTE`, `PAYMENT_AWAITING_CHARGEBACK_REVERSAL`.
 - O Asaas espera 10 s pela resposta e pausa a fila depois de 15 falhas seguidas. Se pausar, reativar nessa mesma tela; o `asaas-reconciliar` cobre os pagamentos perdidos.
 
+**Conta dividida:** a mesma conta Asaas atende a PriorIA, e cada webhook recebe os eventos da conta inteira. As cobranças do Radar saem com `externalReference` = `radar:<pedido>`; o Radar ignora as que não são dele. O webhook da PriorIA precisa ignorar as que começam com `radar:` antes da primeira cobrança paga.
+
 **Rotas** (`?acao=`): `criar_pix` (POST), `webhook` (POST), `status` (GET, `pedido_id` e `token`); com `x-radar-admin`: `reconciliar` e, só no sandbox, `simular_pagamento&payment_id=pay_…`.
 
 **Sandbox:** com a URL de sandbox, `criar_pix` exige a chave de admin e o site responde "ainda está em teste": ninguém ganha acesso com dinheiro de mentira. `valor` (R$ 5,00 a R$ 597,00) só vale com a chave de admin.

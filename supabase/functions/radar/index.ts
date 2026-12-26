@@ -122,11 +122,13 @@ async function validadeAtiva(contaId: number): Promise<Date | null> {
                         and status_pagamento='approved' and validade > now()`;
   return r?.v ?? null;
 }
+const SUPORTE = "contato@editaisnoradar.com.br"; // vai no fim de todo e-mail automático e recebe as respostas
 async function avisarPorEmail(para: string, assunto: string, html: string) { // envia só se o Arthur configurar o remetente (Brevo, plano grátis)
   const chave = Deno.env.get("BREVO_API_KEY"), de = Deno.env.get("RADAR_EMAIL_REMETENTE");
   if (!chave || !de) return "email_nao_configurado";
   const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": chave, "Content-Type": "application/json" }, signal: AbortSignal.timeout(6000),
-    body: JSON.stringify({ sender: { name: "Licitações no Radar", email: de }, to: [{ email: para }], subject: assunto, htmlContent: html }) });
+    body: JSON.stringify({ sender: { name: "Licitações no Radar", email: de }, to: [{ email: para }], replyTo: { name: "Licitações no Radar", email: SUPORTE }, subject: assunto,
+      htmlContent: `${html}<p>Suporte: <a href="mailto:${SUPORTE}">${SUPORTE}</a> — resposta em até 1 dia útil.</p>` }) });
   return r.ok ? "enviado" : `falhou_${r.status}`;
 }
 async function linkDeAcesso(contaId: number) {

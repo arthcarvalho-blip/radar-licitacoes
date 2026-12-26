@@ -7,13 +7,13 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: denoland/setup-deno@v2
-      - name: PNCP real, banco temporário
+      - name: Chaves repetidas
         run: |
-          python3 testes/resultados_local.py --real 83256545000190-1-000185/2026 93235943000184-1-000006/2026 17566547000151-1-000015/2026 24851511000185-1-000586/2026
           python3 - <<'P'
-          import sys; sys.path.insert(0,'gerador'); import resultados as r
-          z='/v1/orgaos/24851511000185/compras/2026/586'; i=r.itens_da_compra(z); print('itens', len(i), 'sem paginar', len(r.pncp(z+'/itens')))
-          print('temResultado=false ->', [r.pncp(f"{z}/itens/{x['numeroItem']}/resultados") for x in i[:3]])
-          import urllib.request as u; print('quantidade', u.urlopen(u.Request(r.BASE+z+'/itens/quantidade',headers=r.UA),timeout=40).read()[:80])
+          import sys, collections; sys.path.insert(0,'gerador'); import resultados as r
+          z='/v1/orgaos/93235943000184/compras/2026/6'; it=[x for x in r.itens_da_compra(z) if x['temResultado']]; g=collections.defaultdict(list)
+          for x in it:
+              for y in r.pncp(f"{z}/itens/{x['numeroItem']}/resultados"): g[(x['numeroItem'],y['niFornecedor'],y['dataResultado'],y['ordemClassificacaoSrp'])].append(y)
+          for k,v in g.items():
+              if len(v)>1: print(k[0], [{c:y[c] for c in y if c!='niFornecedor' and c!='nomeRazaoSocialFornecedor' and len({str(q[c]) for q in v})>1} for y in v])
           P

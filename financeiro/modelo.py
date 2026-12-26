@@ -3,11 +3,10 @@ Uso: python financeiro/modelo.py
 """
 import math
 
-PRECO = 49.00
+PRECO = 59.90  # assinatura mensal no cartão (radar.config preco_assinatura_centavos)
 H = {  # hipóteses (H) e medidos (M)
-    "taxa_pix": 0.0099,          # H: MP, Pix no Checkout (página oficial de taxas deu 403; valor de página do MP via busca, 30/11)
-    "taxa_cartao_na_hora": 0.0498,  # H: idem, crédito com liberação na hora
-    "fatia_pix": 0.70,           # H: compradores PJ/MEI pagando R$ 49 preferem Pix
+    "taxa_cartao": 0.0499,       # H: MP, assinatura online com dinheiro na hora (3,99% recebendo em 30 dias). Painel em 26/12: 4,98% e 3,98% no Checkout; a de assinatura só se confirma na 1ª cobrança aprovada
+    "taxa_fixa": 0.0,            # H: valor fixo em R$ por cobrança, se a conta tiver
     "reembolso": 0.05,           # H: 5% das vendas pedem reembolso; taxa do MP não volta (pior caso)
     "aquisicao_por_venda": 0.0,  # M: sem anúncio; prévia grátis é gerada pelo robô (custo marginal ~0)
     "amostra_perdida_por_venda": 0.0,  # M: não há amostra sob medida; a prévia pública serve a todos
@@ -21,7 +20,7 @@ H = {  # hipóteses (H) e medidos (M)
 
 
 def margem_variavel():
-    taxa = PRECO * (H["fatia_pix"] * H["taxa_pix"] + (1 - H["fatia_pix"]) * H["taxa_cartao_na_hora"])
+    taxa = PRECO * H["taxa_cartao"] + H["taxa_fixa"]  # Pix não serve para cobrança recorrente
     perda_reembolso = H["reembolso"] * PRECO  # o valor estornado some; a taxa da venda estornada já está em `taxa`
     outros = sum(H[k] for k in ("aquisicao_por_venda", "amostra_perdida_por_venda", "processamento_por_venda", "ia_por_venda", "humano_por_venda", "saque"))
     return PRECO - taxa - perda_reembolso - outros, taxa, perda_reembolso
@@ -36,7 +35,7 @@ def vendas_para(meta_dia, dias, imposto_pf=False):
 if __name__ == "__main__":
     m, taxa, perda = margem_variavel()
     assert math.ceil(6 * 355 / 22) and 6 * 355 / 22 < 100 and math.ceil(100 * 22 / 355) == 7  # erro do relatório antigo: 6 pedidos de R$ 355 dão R$ 96,82/dia útil
-    print(f"Preço R$ {PRECO:.2f} | taxa MP média R$ {taxa:.2f} | perda esperada com reembolso R$ {perda:.2f} | margem variável R$ {m:.2f}/venda")
+    print(f"Preço R$ {PRECO:.2f} | taxa MP R$ {taxa:.2f} | perda esperada com reembolso R$ {perda:.2f} | margem variável R$ {m:.2f}/venda")
     for meta in (100, 500):
         for dias, nome in ((22, "22 dias úteis"), (30, "30 dias corridos")):
             v = vendas_para(meta, dias); vpf = vendas_para(meta, dias, True)

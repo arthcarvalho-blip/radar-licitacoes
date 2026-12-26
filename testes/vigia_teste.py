@@ -19,4 +19,6 @@ assert any("mobiliario" in x and "não aparece" in x for x in p), p
 assert not any("limpeza" in x or "epi" in x for x in p), p
 assert v.problemas({"epi": {"gerado_brt": "2026-12-21T06:00", "vendavel": True, "editais": 0}}, ["epi"], agora) == ["`epi`: 0 editais na última rodada"]
 assert "sem data" in v.problemas({"epi": {"vendavel": True}}, ["epi"], agora)[0]
+assert "PAUSADAS" in v.vendas_pausadas({"ok": False, "motivo": "vendas_pausadas"})
+assert v.vendas_pausadas({"ok": True}) is None and v.vendas_pausadas({"ok": False, "motivo": "relatorio_desatualizado"}) is None
 print("ok")

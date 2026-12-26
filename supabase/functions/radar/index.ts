@@ -179,8 +179,8 @@ async function gravarPagamentoAssinatura(amb: Amb, p: any, assinatura?: any): Pr
   if (amb === "real") {
     const [c] = await sql`select email from radar.contas where id=${a.conta_id}`;
     const l = await linkDeAcesso(a.conta_id);
-    envio = await avisarPorEmail(c.email, primeira ? "Seu acesso ao Licitações no Radar está liberado" : "Assinatura renovada — Licitações no Radar",
-      `<p>Olá! Recebemos o pagamento de ${brl(preco)}${primeira ? "" : " da renovação mensal"}.</p>
+    envio = await avisarPorEmail(c.email, primeira ? "Pagamento aprovado. Acesso liberado." : "Assinatura renovada — Licitações no Radar",
+      `<p>Olá! O pagamento de ${brl(preco)}${primeira ? "" : " da renovação mensal"} foi aprovado e seu acesso ao Licitações no Radar está liberado.</p>
          <p><a href="${l.url}">Entrar na minha área</a> (link válido por ${LINK_MIN} minutos; depois peça outro em ${SITE}/painel/ com este e-mail).</p>
          <p>A assinatura renova sozinha todo mês no cartão. Para parar, use "Cancelar renovação" na sua área. Reembolso do último pagamento em até ${PRAZO_REEMBOLSO_D} dias.</p>`).catch((e) => `erro_${e}`);
   }
@@ -307,8 +307,12 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
     try { a = await sincronizarAssinatura(amb, preId); } catch (e) { await registrar("erro", { etapa: "ativar_sync", preId, e: String(e) }, amb); }
     a = a ?? ja;
     if (a.status === "pending") return json({ ok: true, aguardando: true, mensagem: "Aguardando o Mercado Pago confirmar o cartão…" });
-    if (a.status !== "authorized") return recusa(`assinatura_${a.status}`, "A assinatura não foi autorizada no Mercado Pago. Nada foi cobrado.", 402);
     const validade = await validadeAtiva(a.conta_id);
+    const [ult] = await sql`select status_pagamento from radar.pedidos where assinatura_id=${a.id} order by criado desc, id desc limit 1`;
+    const pagamento = validade ? "aprovado" : a.status !== "authorized" || ["rejected", "cancelled"].includes(ult?.status_pagamento) ? "recusado" : "processando"; // só informa a página; quem libera é validadeAtiva
+    const dono = await contaDaSessao(req); // já entrou nesta conta: só responde o estado, sem criar outro link nem mandar outro e-mail
+    if (dono && String(dono.id) === String(a.conta_id)) return json({ ok: true, ativo: !!validade, status: a.status, pagamento });
+    if (a.status !== "authorized") return recusa(`assinatura_${a.status}`, "A assinatura não foi autorizada no Mercado Pago. Nada foi cobrado.", 402);
     // Segurança: quem digita o e-mail de outra pessoa no checkout não pode entrar na conta dela. Sessão direta só para o navegador
     // que iniciou o checkout (código n) e só em conta que nunca teve login (marcação atômica); senão, link no próprio e-mail.
     const doNavegador = !!ja.nonce_hash && ja.nonce_hash === await sha(String(b.n ?? ""));
@@ -319,10 +323,10 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
       const envio = amb === "teste" ? "teste" : await avisarPorEmail(c.email, "Seu link de acesso — Licitações no Radar",
         `<p><a href="${l.url}">Entrar na minha área</a></p><p>O link vale por ${LINK_MIN} minutos e funciona uma vez. Se não foi você, ignore este e-mail.</p>`).catch((e) => `erro_${e}`);
       await registrar("link_pedido", { email_hash: await sha(c.email), resultado: envio, via: "ativar" }, amb);
-      return json({ ok: true, ja_ativado: true, ativo: !!validade, mensagem: "Por segurança, enviamos um link de acesso para o e-mail da assinatura. Confira a caixa de entrada e o spam." });
+      return json({ ok: true, ja_ativado: true, ativo: !!validade, status: a.status, pagamento, mensagem: "Por segurança, enviamos um link de acesso para o e-mail da assinatura. Confira a caixa de entrada e o spam." });
     }
     await registrar("sessao_volta_mp", { assinatura: String(a.id) }, amb);
-    return json({ ok: true, sessao: await novaSessao(a.conta_id), ativo: !!validade, status: a.status });
+    return json({ ok: true, sessao: await novaSessao(a.conta_id), ativo: !!validade, status: a.status, pagamento });
   }
 
   if (acao === "entrar") { // pede link de acesso por e-mail; resposta igual exista ou não a conta

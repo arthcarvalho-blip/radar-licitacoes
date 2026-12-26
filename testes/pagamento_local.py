@@ -124,6 +124,18 @@ def testes():
     caso("D. e-mail falhou: acesso liberado, 500, e o reenvio manda o e-mail uma vez", (st1, st2, meus("d3@x.com")) == (500, 200, 1), [st1, st2, meus("d3@x.com")])
     _, r = assinar("d4@x.com"); mock("/__cobrar", {"preapproval_id": r["preapproval_id"], "status": "rejected"}); webhook("subscription_preapproval", r["preapproval_id"])
     caso("D. assinatura authorized sem pagamento aprovado nao libera", http_(f"{API}?acao=dados", None, sessao("d4@x.com"))[0] == 402)
+    # G. página de ativação: confirmando, aprovado e não aprovado
+    ativar = lambda pre, n="", h=None: http_(f"{API}?acao=ativar", {"preapproval_id": pre, "n": n}, h)
+    titulos = lambda e: [t for p, t in emails if p == e]
+    _, r = assinar("g@x.com"); pre, cod = r["preapproval_id"], r["n"]; _, r0 = ativar(pre, cod)
+    c = mock("/__cobrar", {"preapproval_id": pre, "status": "in_process"}); _, r1 = ativar(pre, cod); s = {"x-radar-sessao": r1.get("sessao", "")}
+    _, r2 = ativar(pre, cod, s); links = titulos("g@x.com")
+    mock("/__status", {"id": c["payment"]["id"], "status": "approved"}); _, r3 = ativar(pre, cod, s)
+    caso("G. pendente, em analise e aprovado: estados certos, consulta repetida sem e-mail", r0.get("aguardando") and (r1["pagamento"], r1["ativo"], r2["pagamento"], r2["ativo"], r3["pagamento"], r3["ativo"]) == ("processando", False, "processando", False, "aprovado", True)
+         and links == [] and "sessao" not in r2 and titulos("g@x.com") == ["Pagamento aprovado. Acesso liberado."], titulos("g@x.com"))
+    _, r = assinar("g2@x.com"); mock("/__cobrar", {"preapproval_id": r["preapproval_id"], "status": "rejected"}); _, r1 = ativar(r["preapproval_id"], r["n"])
+    caso("G. cartao recusado: pagamento recusado, sem acesso e sem e-mail de liberacao", (r1["pagamento"], r1["ativo"], titulos("g2@x.com")) == ("recusado", False, []) and http_(f"{API}?acao=dados", None, {"x-radar-sessao": r1["sessao"]})[0] == 402)
+    _, r1 = ativar(pre, "", sessao("g2@x.com")); caso("G. sessao de outra conta nao vale: segue o link por e-mail", r1.get("ja_ativado") and "sessao" not in r1)
     # E. falha no GET do MP
     _, r = assinar("e@x.com"); c = mock("/__cobrar", {"preapproval_id": r["preapproval_id"]}); mock("/__falhar", {"vezes": 1}); t0 = time.time()
     st1, _ = webhook("payment", c["payment"]["id"], "ev-e"); p1 = sql("select processado from radar.eventos where id='real:ev-e'"); seg = time.time() - t0

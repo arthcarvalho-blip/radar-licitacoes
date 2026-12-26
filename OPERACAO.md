@@ -89,6 +89,24 @@ A busca do PNCP informa em `total` quantos editais existem para o termo. O robô
 - O `vigia-radar` abre a issue para todos esses casos.
 - Limite conhecido: o servidor recusa a compra avulsa com relatório de mais de 36 h, mesmo que o site ainda mostre a lista mantida. As páginas mostram a data da própria lista (`gerado_brt`).
 
+### Vencedores e preços homologados (26/12/2026)
+
+`salvar` põe na fila `radar.coleta_resultados` os editais que encerram em até 2 dias. O workflow `resultados` (13h10 e 20h10 de Brasília) roda `gerador/resultados.py`, que consulta no PNCP os já encerrados e grava todas as linhas em `radar.resultados`. Só admin consulta: `?acao=resultados_consulta&setor=&uf=&cnpj_orgao=&limite=`.
+
+| `ultimo_status` | Significado | Próxima tentativa |
+|---|---|---|
+| `coletado` | Ao menos uma linha gravada | Nenhuma |
+| `sem_resultado` | Há itens, nenhum com resultado | 2 dias |
+| `sem_itens` | O PNCP não devolveu itens | 3 dias |
+| `erro` | O PNCP não respondeu, ou um valor não coube no campo | 1 dia |
+
+- Depois de 20 tentativas o edital sai da fila com o último status.
+- A coleta não começa, ou para, se o `radar-diario` estiver rodando: os dois usam o PNCP, e pedidos simultâneos dão 429.
+- Falha desta coleta fica no `radar.registro` como `resultados_falhou` ou `fila_resultados_falhou` e não conta para a pausa automática das vendas.
+- `ni_fornecedor` fica inteiro no banco. O CPF sai mascarado em toda resposta, inclusive dentro do nome, e o log não mostra fornecedor.
+- Limite conhecido: edital com parte dos itens homologada já vira `coletado`; os itens homologados depois não são buscados.
+- Testes: `python testes/teste_resultados.py` (sem rede) e `python testes/resultados_local.py` (Postgres e Deno locais; `--real ID` consulta o PNCP).
+
 ## 5. Provas (30/11/2026)
 
 - **Entrega real:** rodada completa no GitHub Actions ([run 46419653088](https://github.com/arthcarvalho-blip/radar-licitacoes/actions/runs/46419653088)), 2h12 para 8 ramos, custo R$ 0.

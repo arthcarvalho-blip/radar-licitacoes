@@ -19,4 +19,17 @@ assert any("mobiliario" in x and "não aparece" in x for x in p), p
 assert not any("limpeza" in x or "epi" in x for x in p), p
 assert v.problemas({"epi": {"gerado_brt": "2026-12-21T06:00", "vendavel": True, "editais": 0}}, ["epi"], agora) == ["`epi`: 0 editais na última rodada"]
 assert "sem data" in v.problemas({"epi": {"vendavel": True}}, ["epi"], agora)[0]
+
+# busca incompleta, páginas perdidas, teto, envio e reconciliação
+def um(**extra): return v.problemas({"epi": {"gerado_brt": "2026-12-21T06:00", "vendavel": True, "editais": 9, **extra}}, ["epi"], agora)
+assert um() == [] and um(busca_incompleta=False, paginas_falhas=[], teto_paginas=False, envio_ok=None) == []
+p = um(busca_incompleta=True, motivo="1 página(s) sem resposta em \"x\": 4", paginas_falhas=[{"termo": "x", "pagina": 4}], rodada_descartada=True)
+assert len(p) == 1 and "x\": 4" in p[0] and "mantida a lista anterior, de 2026-12-21T06:00" in p[0], p
+p = um(paginas_falhas=[{"termo": "x", "pagina": 4}])
+assert len(p) == 1 and "x p4" in p[0] and "parcial" in p[0], p
+p = um(teto_paginas=True, buscas={"x": {"total": 1194, "coletados": 1000}, "y": {"total": 7, "coletados": 7}})
+assert len(p) == 1 and "1000 de 1194" in p[0] and "y" not in p[0].split("(")[1].split(")")[0], p
+assert "não chegou ao servidor" in um(envio_ok=False)[0]
+assert v.problemas_operacao(None) == [] and v.problemas_operacao({"reconciliar": {"ok": True}}) == []
+assert "HTTP 500" in v.problemas_operacao({"reconciliar": {"ok": False, "detalhe": "HTTP 500", "quando": "2026-12-21T08:00"}})[0]
 print("ok")

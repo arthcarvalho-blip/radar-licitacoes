@@ -5,6 +5,8 @@ pela rodada diária) e o site publicado, e lista o que precisa de atenção:
 - ramo com relatório velho (mais de LIMITE_H horas): perto de sair da venda;
 - ramo marcado como não vendável ou com 0 editais;
 - ramo do catálogo que sumiu do saude.json;
+- busca do PNCP que veio incompleta, com páginas perdidas ou cortada no teto de páginas;
+- lista que não chegou ao servidor e reconciliação de assinaturas que falhou;
 - página inicial do site fora do ar.
 Grava a lista em problemas.md (vazio = tudo certo). O workflow abre/atualiza/fecha a issue.
 Uso: python testes/vigia.py   |   teste: python testes/vigia_teste.py
@@ -39,7 +41,23 @@ def problemas(saude, catalogo, agora, limite_h=LIMITE_H):
             lista.append(f"`{ramo}`: marcado como não vendável na última rodada")
         elif not s.get("editais"):
             lista.append(f"`{ramo}`: 0 editais na última rodada")
+        falhas = s.get("paginas_falhas") or []
+        if s.get("busca_incompleta") or falhas:
+            valendo = f"mantida a lista anterior, de {s['gerado_brt']}" if s.get("rodada_descartada") else "a lista no ar é parcial"
+            motivo = s.get("motivo") or ", ".join(f"{f.get('termo')} p{f.get('pagina')}" for f in falhas) or "sem detalhe"
+            lista.append(f"`{ramo}`: busca incompleta na última rodada ({motivo}); {valendo}")
+        if s.get("teto_paginas"):
+            cheios = [f"\"{t}\": {b['coletados']} de {b['total']}" for t, b in (s.get("buscas") or {}).items() if (b.get("total") or 0) > b.get("coletados", 0)]
+            lista.append(f"`{ramo}`: a busca parou no teto de páginas e há mais editais no PNCP ({'; '.join(cheios) or 'total desconhecido'}); aumentar MAX_PAGINAS")
+        if s.get("envio_ok") is False:
+            lista.append(f"`{ramo}`: a lista não chegou ao servidor (3 tentativas); o painel do assinante segue com a versão anterior")
     return lista
+
+
+def problemas_operacao(op):
+    """Passos do radar-diario fora da coleta (saida/operacao.json)."""
+    r = (op or {}).get("reconciliar") or {}
+    return [f"reconciliação das assinaturas falhou em {r.get('quando')} ({r.get('detalhe')})"] if r.get("ok") is False else []
 
 
 def site_no_ar(url=SITE):
@@ -56,6 +74,9 @@ def main():
     saude = json.load(open(os.path.join(raiz, "saida", "saude.json"), encoding="utf-8"))
     catalogo = list(json.load(open(os.path.join(raiz, "gerador", "catalogo.json"), encoding="utf-8")))
     lista = problemas(saude, catalogo, agora_brt())
+    operacao = os.path.join(raiz, "saida", "operacao.json")
+    if os.path.exists(operacao):
+        lista += problemas_operacao(json.load(open(operacao, encoding="utf-8")))
     ok, detalhe = site_no_ar()
     if not ok:
         lista.append(f"site {SITE} não respondeu ({detalhe})")

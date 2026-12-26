@@ -482,9 +482,12 @@ async function rota(req: Request, url: URL) {
     return json({ ok: true, gravados: linhas.length });
   }
   if (acao === "salvar") { // gerador diário (GitHub Actions) entrega o relatório conferido
-    const { ramo, linhas, chamadas, conferencia } = await req.json();
+    const { ramo, linhas, chamadas, conferencia, gerado } = await req.json();
     if (!RAMOS[ramo] || !Array.isArray(linhas)) return recusa("corpo_invalido", "ramo/linhas");
-    await sql`insert into radar.relatorios (ramo, linhas, chamadas, conferencia) values (${ramo}, ${sql.json(linhas)}, ${chamadas ?? 0}, ${sql.json(conferencia ?? {})})`;
+    const quando = gerado ? new Date(gerado) : new Date(); // hora da rodada, igual em todo reenvio; data no futuro ficaria sempre como a mais nova
+    if (isNaN(quando.getTime()) || quando.getTime() > Date.now() + 6e5) return recusa("corpo_invalido", "gerado");
+    await sql`insert into radar.relatorios (ramo, gerado, linhas, chamadas, conferencia) values (${ramo}, ${quando}, ${sql.json(linhas)}, ${chamadas ?? 0}, ${sql.json(conferencia ?? {})})
+      on conflict (ramo, gerado) do update set linhas=excluded.linhas, chamadas=excluded.chamadas, conferencia=excluded.conferencia`;
     await registrar("relatorio", { ramo, linhas: linhas.length }, amb);
     return json({ ok: true, ramo, linhas: linhas.length });
   }

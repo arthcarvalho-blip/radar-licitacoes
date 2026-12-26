@@ -18,7 +18,7 @@ def porta():
     with socket.socket() as s: s.bind(("127.0.0.1", 0)); return s.getsockname()[1]
 
 
-PG, PF, PM, PB, PA, PX, PS = (porta() for _ in range(7))  # PA: Asaas falso; PX e PS: radar-asaas com base de produção e de sandbox
+PG, PF, PM, PB, PA, PX, PS, PV = (porta() for _ in range(8))  # PA: Asaas falso; PX, PS e PV: radar-asaas com base de produção, de sandbox e de produção com valor de teste
 API, MOCK = f"http://127.0.0.1:{PF}/radar", f"http://127.0.0.1:{PM}/radar-mpmock"
 DB = f"postgres://postgres@127.0.0.1:{PG}/postgres"
 
@@ -185,13 +185,13 @@ def main():
         falso = http.server.ThreadingHTTPServer(("127.0.0.1", PA), asaas_local.Asaas); threading.Thread(target=falso.serve_forever, daemon=True).start()
         trocas = [("https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar-mpmock", MOCK), ("https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar", API),
                   ("https://api.mercadopago.com", MOCK), ("https://api.brevo.com/v3/smtp/email", f"http://127.0.0.1:{PB}/")]
-        for nome, p, base in (("radar", PF, ""), ("radar-mpmock", PM, ""), ("radar-asaas", PX, "producao"), ("radar-asaas", PS, "sandbox/v3")):
+        for nome, p, base in (("radar", PF, ""), ("radar-mpmock", PM, ""), ("radar-asaas", PX, "producao"), ("radar-asaas", PS, "sandbox/v3"), ("radar-asaas", PV, "producao/v3")):
             t = open(os.path.join(RAIZ, "supabase", "functions", nome, "index.ts"), encoding="utf-8").read()
             for a, b in trocas: t = t.replace(a, b)
             assert ".supabase.co" not in t and "mercadopago.com" not in t and "brevo.com" not in t, "endereço de produção sobrou na cópia de teste"
             arq = os.path.join(tmp, nome + ".ts"); open(arq, "w", encoding="utf-8").write(t)
             env = {**os.environ, "DENO_SERVE_ADDRESS": f"tcp:127.0.0.1:{p}", "SUPABASE_DB_URL": DB, "MP_ACCESS_TOKEN": TOKEN, "MP_WEBHOOK_SECRET": SEGREDO, "BREVO_API_KEY": "x", "RADAR_EMAIL_REMETENTE": "t@x.com",
-                   "ASAAS_BASE_URL": f"http://127.0.0.1:{PA}/{base}", "ASAAS_API_KEY": asaas_local.CHAVE, "ASAAS_WEBHOOK_TOKEN": asaas_local.TOKEN,
+                   "ASAAS_BASE_URL": f"http://127.0.0.1:{PA}/{base}", "ASAAS_API_KEY": asaas_local.CHAVE, "ASAAS_WEBHOOK_TOKEN": asaas_local.TOKEN, "ASAAS_VALOR_TESTE_CENTAVOS": "500" if p == PV else "",
                    "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"}
             procs.append(subprocess.Popen(["deno", "run", "-A", "--node-modules-dir=none", arq], env=env, stdout=open(f"{tmp}/{nome}.log", "w"), stderr=subprocess.STDOUT, cwd=tmp))
             for _ in range(120):
@@ -200,7 +200,7 @@ def main():
             else: raise SystemExit(open(f"{tmp}/{nome}.log").read())
         if "--so-asaas" not in sys.argv: testes()
         sql("truncate radar.registro; update radar.config set valor='false' where chave='pausado'")
-        asaas_local.testes(sys.modules[__name__], f"http://127.0.0.1:{PX}/radar-asaas", f"http://127.0.0.1:{PS}/radar-asaas", API)
+        asaas_local.testes(sys.modules[__name__], f"http://127.0.0.1:{PX}/radar-asaas", f"http://127.0.0.1:{PS}/radar-asaas", f"http://127.0.0.1:{PV}/radar-asaas", API)
         print(f"{sum(res)}/{len(res)} passaram")
         falhou = not all(res)
         if "--e2e" in sys.argv:

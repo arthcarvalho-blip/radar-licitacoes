@@ -62,6 +62,8 @@ R$ 597,00, pagamento único, 365 dias a partir da confirmação, sem renovação
 | `ASAAS_BASE_URL` | sandbox `https://api-sandbox.asaas.com/v3`; produção `https://api.asaas.com/v3` |
 | `ASAAS_API_KEY` | chave de API da mesma conta (sandbox começa com `$aact_hmlg_`, produção com `$aact_prod_`) |
 | `ASAAS_WEBHOOK_TOKEN` | texto aleatório de 32 a 255 caracteres, sem espaço, diferente da chave de API |
+| `ASAAS_USER_AGENT` | nome mandado ao Asaas em cada chamada; sem ele vai `LicitacoesNoRadar/1.0` |
+| `ASAAS_VALOR_TESTE_CENTAVOS` | só durante o teste real (`500` = R$ 5,00). Enquanto existir, `criar_pix` só aceita a chave de admin e o público recebe "em teste". Apagar para vender a R$ 597,00 |
 
 **Conta Asaas:** cadastrar uma chave Pix. Sem ela o QR Code só vale até 23h59 do mesmo dia.
 
@@ -69,16 +71,16 @@ R$ 597,00, pagamento único, 365 dias a partir da confirmação, sem renovação
 - URL: `https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar-asaas?acao=webhook`
 - Versão da API: v3. Ativo: sim. Fila de sincronização ativa: sim. Tipo de envio: sequencial.
 - Token de autenticação: o mesmo texto de `ASAAS_WEBHOOK_TOKEN`. O Asaas o manda no cabeçalho `asaas-access-token`; diferente disso a função responde 401.
-- Eventos: `PAYMENT_RECEIVED`, `PAYMENT_CONFIRMED`, `PAYMENT_REFUNDED`, `PAYMENT_CHARGEBACK_REQUESTED`, `PAYMENT_CHARGEBACK_DISPUTE`, `PAYMENT_AWAITING_CHARGEBACK_REVERSAL`.
+- Eventos: `PAYMENT_RECEIVED`, `PAYMENT_CONFIRMED`, `PAYMENT_REFUNDED`, `PAYMENT_PARTIALLY_REFUNDED`, `PAYMENT_CHARGEBACK_REQUESTED`, `PAYMENT_CHARGEBACK_DISPUTE`, `PAYMENT_AWAITING_CHARGEBACK_REVERSAL`.
 - O Asaas espera 10 s pela resposta e pausa a fila depois de 15 falhas seguidas. Se pausar, reativar nessa mesma tela; o `asaas-reconciliar` cobre os pagamentos perdidos.
 
 **Rotas** (`?acao=`): `criar_pix` (POST), `webhook` (POST), `status` (GET, `pedido_id` e `token`); com `x-radar-admin`: `reconciliar` e, só no sandbox, `simular_pagamento&payment_id=pay_…`.
 
 **Sandbox:** com a URL de sandbox, `criar_pix` exige a chave de admin e o site responde "ainda está em teste": ninguém ganha acesso com dinheiro de mentira. `valor` (R$ 5,00 a R$ 597,00) só vale com a chave de admin.
 
-**Reembolso do anual:** o cliente escreve para contato@editaisnoradar.com.br em até 7 dias; estornar a cobrança no painel do Asaas. O aviso `PAYMENT_REFUNDED` corta o acesso sozinho.
+**Reembolso do anual:** o cliente escreve para contato@editaisnoradar.com.br em até 7 dias; estornar a cobrança no painel do Asaas. O aviso `PAYMENT_REFUNDED` corta o acesso sozinho. A taxa não volta, e o estorno integral pode falhar por saldo. Estorno parcial (`PAYMENT_PARTIALLY_REFUNDED`) corta o acesso quando devolve tudo o que entrou (valor menos taxa); menos que isso, o acesso continua.
 
-**Entrar em produção:** trocar os três segredos pelos de produção, criar o webhook na conta de produção e fazer uma compra real de R$ 5,00 com a chave de admin.
+**Entrar em produção:** trocar os três segredos pelos de produção, criar o webhook na conta de produção, pôr `ASAAS_VALOR_TESTE_CENTAVOS=500`, fazer uma compra real de R$ 5,00 com a chave de admin e apagar essa variável antes de publicar no site.
 
 **Fica para depois:** cartão pelo Asaas e botão de reembolso do anual no painel.
 

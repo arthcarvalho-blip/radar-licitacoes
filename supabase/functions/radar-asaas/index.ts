@@ -1,7 +1,7 @@
 // Radar de Licitações — plano anual no PIX pelo Asaas (pagamento único, 365 dias). Trilho paralelo ao Mercado Pago (função radar).
 // Rotas (?acao=): criar_pix, webhook, status | admin: reconciliar, simular_pagamento (só sandbox)
 // Libera só com o pagamento relido na API do Asaas. O acesso em si é conferido na função radar (validadeAtiva).
-// Com ASAAS_BASE_URL de sandbox, criar_pix exige a chave de admin: ninguém de fora ganha acesso com dinheiro de mentira.
+// Com ASAAS_BASE_URL de sandbox ou ASAAS_VALOR_TESTE_CENTAVOS preenchido, criar_pix exige a chave de admin: ninguém de fora compra um ano com dinheiro de mentira ou por R$ 5.
 import postgres from "npm:postgres@3.4.5";
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { max: 3, prepare: false });
@@ -9,6 +9,7 @@ const SITE = Deno.env.get("RADAR_SITE") ?? "https://licitacoesnoradar.com.br";
 const BASE = (Deno.env.get("ASAAS_BASE_URL") ?? "").trim().replace(/\/+$/, "").replace(/\/v3$/, ""); // aceita com ou sem /v3 no fim
 const CHAVE = (Deno.env.get("ASAAS_API_KEY") ?? "").trim(), TOKEN = (Deno.env.get("ASAAS_WEBHOOK_TOKEN") ?? "").trim();
 const SANDBOX = /sandbox/i.test(BASE), AMB = SANDBOX ? "teste" : "real";
+const AGENTE = (Deno.env.get("ASAAS_USER_AGENT") ?? "").trim() || "LicitacoesNoRadar/1.0", VALOR_TESTE = (Deno.env.get("ASAAS_VALOR_TESTE_CENTAVOS") ?? "").trim();
 const PRECO = 59700, MIN_CENTAVOS = 500, DIAS = 365, RENOVA_ANTES_D = 30, MAX_CRIAR_IP_H = 20, LINK_MIN = 30;
 const DESCRICAO = "Licitações no Radar — plano anual (12 meses)";
 const PAGO = ["RECEIVED", "CONFIRMED", "RECEIVED_IN_CASH"], ABERTO = ["PENDING", "OVERDUE"];
@@ -49,7 +50,7 @@ class ErroAsaas extends Error { constructor(public status: number, public public
 // Uma tentativa curta por chamada: o Asaas espera 10 s pela resposta do webhook e ele mesmo reenvia.
 async function asaas(metodo: string, caminho: string, corpo?: unknown, ms = 8000) {
   const r = await fetch(`${BASE}/v3${caminho}`, { method: metodo, signal: AbortSignal.timeout(ms), body: corpo ? JSON.stringify(corpo) : undefined,
-    headers: { access_token: CHAVE, "User-Agent": "LicitacoesNoRadar", ...(corpo ? { "Content-Type": "application/json" } : {}) } });
+    headers: { access_token: CHAVE, "User-Agent": AGENTE, ...(corpo ? { "Content-Type": "application/json" } : {}) } });
   const b = await r.json().catch(() => ({}));
   if (!r.ok) throw new ErroAsaas(r.status, String(b?.errors?.[0]?.description ?? ""), `asaas_${r.status}: ${JSON.stringify(b?.errors ?? b).slice(0, 200)}`);
   return b;
@@ -130,12 +131,12 @@ async function criarPix(req: Request, admin: boolean) {
   if (!emailOk(email)) return recusa("email_invalido", "Digite um e-mail válido.");
   if (telefone && !/^\d{10,11}$/.test(telefone)) return recusa("telefone_invalido", "Digite o telefone com DDD.");
   if (!BASE || !CHAVE) return recusa("vendas_ainda_fechadas", "O PIX anual ainda não foi ativado. Nada foi cobrado.", 503);
-  if (SANDBOX && !admin) return recusa("vendas_ainda_fechadas", "O PIX anual ainda está em teste. Nada foi cobrado.", 503);
+  if ((SANDBOX || VALOR_TESTE) && !admin) return recusa("vendas_ainda_fechadas", "O PIX anual ainda está em teste. Nada foi cobrado.", 503);
   let valor = PRECO;
-  if (b?.valor !== undefined) { // valor de teste: no sandbox (que já exige admin) ou, em produção, só com a chave de admin
-    valor = Math.round(Number(b.valor) * 100);
+  if (b?.valor !== undefined || VALOR_TESTE) { // valor de teste, do pedido ou da variável: sempre com a chave de admin
+    valor = b?.valor !== undefined ? Math.round(Number(b.valor) * 100) : Number(VALOR_TESTE);
     if (!admin) return recusa("so_admin", "Valor de teste exige chave.", 403);
-    if (!(valor >= MIN_CENTAVOS && valor <= PRECO)) return recusa("valor_invalido", `O valor de teste vai de ${brl(MIN_CENTAVOS)} a ${brl(PRECO)}.`);
+    if (!(Number.isInteger(valor) && valor >= MIN_CENTAVOS && valor <= PRECO)) return recusa("valor_invalido", `O valor de teste vai de ${brl(MIN_CENTAVOS)} a ${brl(PRECO)}.`);
   }
   if ((await cfg("pausado")) === true) return recusa("vendas_pausadas", "Vendas pausadas temporariamente. Nada foi cobrado.", 503);
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
@@ -174,6 +175,17 @@ async function criarPix(req: Request, admin: boolean) {
   }
 }
 
+// O Asaas não devolve a taxa: estornar tudo o que entrou (valor menos taxa) é reembolso e corta o acesso; menos que isso é desconto e o acesso continua.
+async function estornoParcial(pid: string) {
+  const [ped] = await sql`select id, valor_centavos, liquido_centavos from radar.pedidos where payment_id=${pid} and gateway='asaas' and estado='pago'`;
+  if (!ped) return;
+  const p = await asaas("GET", `/payments/${encodeURIComponent(pid)}`, undefined, 2500);
+  const devolvido = (p.refunds ?? []).filter((r: any) => r.status !== "CANCELLED").reduce((s: number, r: any) => s + Math.round(Number(r.value) * 100), 0);
+  const total = devolvido >= (ped.liquido_centavos ?? ped.valor_centavos);
+  if (total) await sql`update radar.pedidos set estado='reembolsado', status_pagamento='refunded', atualizado=now() where id=${ped.id} and estado='pago'`;
+  await registrar(total ? "reembolso" : "estorno_parcial", { pid, devolvido, motivo: "asaas:PAYMENT_PARTIALLY_REFUNDED" });
+}
+
 async function webhook(req: Request) {
   if (TOKEN.length < 32 || !await iguais(req.headers.get("asaas-access-token") ?? "", TOKEN)) { await registrar("webhook_rejeitado", { gateway: "asaas" }); return json({ ok: false }, 401); }
   const corpo = await req.json().catch(() => null), evento = String(corpo?.event ?? ""), pid = String(corpo?.payment?.id ?? "");
@@ -187,6 +199,8 @@ async function webhook(req: Request) {
       const p = await asaas("GET", `/payments/${encodeURIComponent(pid)}`, undefined, 2500);
       if (ABERTO.includes(p.status)) throw new Error("aviso_de_pago_mas_api_diz_aberto");
       await liberar(p);
+    } else if (pid && evento === "PAYMENT_PARTIALLY_REFUNDED") {
+      await estornoParcial(pid);
     } else if (pid && (evento === "PAYMENT_REFUNDED" || evento.startsWith("PAYMENT_CHARGEBACK"))) {
       const [r] = await sql`update radar.pedidos set estado='reembolsado', status_pagamento=${evento === "PAYMENT_REFUNDED" ? "refunded" : "charged_back"}, atualizado=now()
         where payment_id=${pid} and gateway='asaas' and estado<>'reembolsado' returning id`;

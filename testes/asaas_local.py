@@ -39,8 +39,8 @@ class Asaas(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
 
 
-def testes(t, api, api_sandbox, api_radar):
-    """t = módulo pagamento_local; api = função com base de produção; api_sandbox = a mesma função com base de sandbox."""
+def testes(t, api, api_sandbox, api_valor, api_radar):
+    """t = módulo pagamento_local; api = função com base de produção; api_sandbox = a mesma com base de sandbox; api_valor = produção com ASAAS_VALOR_TESTE_CENTAVOS=500."""
     sql, http_, caso = t.sql, t.http_, t.caso; adm = {"x-radar-admin": t.ADMIN}
     ip = lambda: {"x-forwarded-for": f"10.9.0.{next(ids)}"}
     criar = lambda email, base=api, h=None, **x: http_(f"{base}?acao=criar_pix", {"nome": "Maria Teste", "cpfCnpj": CPF, "email": email, **x}, {**ip(), **(h or {})})
@@ -97,6 +97,13 @@ def testes(t, api, api_sandbox, api_radar):
     _, r = criar("menor@x.com"); pagar(r); Asaas.cobrancas[r["payment_id"]]["value"] = 5; aviso("PAYMENT_RECEIVED", r["payment_id"]); caso("B. valor diferente do pedido nao libera", pedido(r, "estado") == "pendente")
     st1, _ = aviso("PAYMENT_OVERDUE", bia["payment_id"]); Asaas.cobrancas["pay_999"] = {"id": "pay_999", "status": "RECEIVED", "value": 9}; st2, _ = aviso("PAYMENT_RECEIVED", "pay_999")
     caso("B. outros eventos e cobranca de outro produto da conta: 200 e nada muda", (st1, st2) == (200, 200) and pedido(bia, "estado") == "pago")
+
+    # valor de teste em produção e estorno parcial
+    st1, x1 = criar("fora@z.com", api_valor); st2, r = criar("dono@z.com", api_valor, adm)
+    caso("G. com o valor de teste ligado, publico e recusado (503) e so o admin cria, por R$ 5", (st1, x1["motivo"], st2) == (503, "vendas_ainda_fechadas", 200) and Asaas.cobrancas[r["payment_id"]]["value"] == 5)
+    estornar = lambda r, *v: (Asaas.cobrancas[r["payment_id"]].update(refunds=[{"value": x, "status": s} for x, s in v]), aviso("PAYMENT_PARTIALLY_REFUNDED", r["payment_id"]))[1][0]
+    pagar(r); aviso("PAYMENT_RECEIVED", r["payment_id"]); estornar(r, (1, "DONE"), (2.01, "CANCELLED")); meio = (pedido(r, "estado"), dados("dono@z.com")); st = estornar(r, (1, "DONE"), (2.01, "DONE"))
+    caso("G. estorno parcial de R$ 1 mantem o acesso; R$ 3,01 (tudo menos a taxa) corta", meio == ("pago", 200) and (st, pedido(r, "estado"), dados("dono@z.com")) == (200, "reembolsado", 402), meio)
 
     # webhook perdido, estorno e contestação, e o trilho do Mercado Pago intacto
     _, r = criar("perdido@x.com"); pagar(r); sql(f"update radar.pedidos set criado=now()-interval '20 minutes' where id={r['pedido_id']}"); _, x = http_(f"{api}?acao=reconciliar", {}, adm)

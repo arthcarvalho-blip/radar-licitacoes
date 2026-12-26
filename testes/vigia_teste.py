@@ -32,4 +32,6 @@ assert len(p) == 1 and "1000 de 1194" in p[0] and "y" not in p[0].split("(")[1].
 assert "não chegou ao servidor" in um(envio_ok=False)[0]
 assert v.problemas_operacao(None) == [] and v.problemas_operacao({"reconciliar": {"ok": True}}) == []
 assert "HTTP 500" in v.problemas_operacao({"reconciliar": {"ok": False, "detalhe": "HTTP 500", "quando": "2026-12-21T08:00"}})[0]
+assert "PAUSADAS" in v.vendas_pausadas({"ok": False, "motivo": "vendas_pausadas"})
+assert v.vendas_pausadas({"ok": True}) is None and v.vendas_pausadas({"ok": False, "motivo": "relatorio_desatualizado"}) is None
 print("ok")

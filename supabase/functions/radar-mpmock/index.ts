@@ -38,13 +38,18 @@ Deno.serve(async (req) => {
   const q = new URL(req.url).searchParams;
   if (req.method === "POST" && p === "/preapproval") {
     const b = await req.json(); const id = "pre" + crypto.randomUUID().replaceAll("-", "").slice(0, 20);
-    const pa = { id, status: "pending", external_reference: b.external_reference, payer_email: b.payer_email, auto_recurring: b.auto_recurring, back_url: b.back_url,
+    const cabecalhos = Object.fromEntries(["x-meli-session-id", "x-device-session-id", "x-idempotency-key"].map((h) => [h, req.headers.get(h)]));
+    if (cabecalhos["x-idempotency-key"]) { // mesma chave e mesmo pagador: devolve a assinatura já criada (é o que se espera do MP; não documentado para /preapproval)
+      const [ja] = await sql`select corpo from radar.mp_mock where id like 'pre-%' and corpo->'cabecalhos'->>'x-idempotency-key'=${cabecalhos["x-idempotency-key"]} and corpo->>'payer_email'=${b.payer_email}`;
+      if (ja) return j(ja.corpo);
+    }
+    const pa = { id, status: "pending", external_reference: b.external_reference, payer_email: b.payer_email, auto_recurring: b.auto_recurring, back_url: b.back_url, cabecalhos, cancelamentos: 0,
       init_point: `https://simulador.invalid/subscriptions/checkout?preapproval_id=${id}`, next_payment_date: null };
     await sql`insert into radar.mp_mock values (${"pre-" + id}, ${sql.json(pa)})`; return j(pa, 201);
   }
   let m = p.match(/^\/preapproval\/([\w-]+)$/);
   if (m && req.method === "GET") { const [r] = await sql`select corpo from radar.mp_mock where id=${"pre-" + m[1]}`; return r ? j(r.corpo) : j({ message: "not found" }, 404); }
-  if (m && req.method === "PUT") { const b = await req.json(); await sql`update radar.mp_mock set corpo = corpo || ${sql.json({ status: String(b.status) })} where id=${"pre-" + m[1]}`; return j({ id: m[1], status: b.status }); }
+  if (m && req.method === "PUT") { const b = await req.json(); await sql`update radar.mp_mock set corpo = corpo || ${sql.json({ status: String(b.status) })} || jsonb_build_object('cancelamentos', coalesce((corpo->>'cancelamentos')::int,0) + 1) where id=${"pre-" + m[1]}`; return j({ id: m[1], status: b.status }); }
   if (req.method === "POST" && p === "/__cobrar") { // cliente autorizou o cartão (1ª vez) ou chegou o mês: assinatura authorized + pagamento novo
     const b = await req.json(); const [r] = await sql`select corpo from radar.mp_mock where id=${"pre-" + b.preapproval_id}`;
     if (!r) return j({ message: "not found" }, 404);

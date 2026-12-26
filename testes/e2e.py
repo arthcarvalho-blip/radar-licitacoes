@@ -4,10 +4,10 @@ Uso: RADAR_ADMIN=... python testes/e2e.py [ramo_com_relatorio]  -> testes/eviden
 """
 import datetime as dt, hashlib, hmac, json, os, random, sys, time, urllib.error, urllib.parse, urllib.request
 
-API = "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar"
-MOCK = "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar-mpmock"
+API = os.environ.get("RADAR_API", "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar")  # testes/pagamento_local.py troca pelos locais
+MOCK = os.environ.get("RADAR_MOCK", "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar-mpmock")
 ADM = os.environ["RADAR_ADMIN"]
-SEG = json.load(open(os.path.expanduser("~/.radar/teste.json")))  # token do simulador e segredo do webhook de teste (fora do repositório)
+SEG = json.load(open(os.environ.get("RADAR_TESTE_JSON") or os.path.expanduser("~/.radar/teste.json")))  # token do simulador e segredo do webhook de teste (fora do repositório)
 RAMO = sys.argv[1] if len(sys.argv) > 1 else "mobiliario"
 res = []
 

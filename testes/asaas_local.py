@@ -58,6 +58,7 @@ def testes(t, api, api_sandbox, api_valor, api_radar):
          and pedido(r, "gateway||'|'||tipo||'|'||estado||'|'||valor_centavos||'|'||payment_id||'|'||ambiente") == f"asaas|anual_pix|pendente|500|{r['payment_id']}|teste", {k: r[k] for k in ("pedido_id", "payment_id", "valor_centavos", "expiracao")})
     amanha = (dt.datetime.now(dt.timezone(dt.timedelta(hours=-3))) + dt.timedelta(days=1)).date().isoformat()
     caso("A. cobranca no Asaas com os campos do pedido", (cob["billingType"], cob["value"], cob["dueDate"], cob["externalReference"], cob["description"]) == ("PIX", 5, amanha, f"radar:{r['pedido_id']}", "Licitações no Radar — plano anual (12 meses)"))
+    caso("A. prazo mostrado ao cliente e o vencimento (amanha), nao o ano do QR", r["expiracao"] == f"{amanha} 23:59:59", r["expiracao"])
     st, r = criar("bia@x.com"); caso("A. producao cobra R$ 597,00", st == 200 and Asaas.cobrancas[r["payment_id"]]["value"] == 597 and pedido(r, "valor_centavos") == "59700"); bia = r
     st1, _ = criar("x@x.com", api_sandbox); st2, _ = criar("x@x.com", valor=5); caso("A. sandbox sem admin (503) e valor de teste sem admin (403) recusados", (st1, st2) == (503, 403), [st1, st2])
     ruins = [criar("x@x.com", nome="ab"), criar("x@x.com", cpfCnpj="123"), criar("sem-arroba"), criar("x@x.com", telefone="12"), criar("x@x.com", cpfCnpj="11111111111")]

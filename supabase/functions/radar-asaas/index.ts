@@ -175,7 +175,7 @@ async function criarPix(req: Request, admin: boolean) {
     const qr = await asaas("GET", `/payments/${encodeURIComponent(pg.id)}/pixQrCode`);
     if (!qr.encodedImage || !qr.payload) throw new Error("qr_vazio");
     await registrar("checkout_anual_pix", { pid: pg.id, pedido: String(ped.id) }, amb);
-    return json({ ok: true, pedido_id: String(ped.id), token: ped.token, payment_id: pg.id, valor_centavos: valor, qr_image: qr.encodedImage, copy_paste: qr.payload, expiracao: qr.expirationDate ?? null });
+    return json({ ok: true, pedido_id: String(ped.id), token: ped.token, payment_id: pg.id, valor_centavos: valor, qr_image: qr.encodedImage, copy_paste: qr.payload, expiracao: `${vence} 23:59:59` }); // o Asaas aceita o QR por 1 ano; para o cliente vale o vencimento, o mesmo prazo de status(). Pago depois disso, o webhook libera do mesmo jeito
   } catch (e) { // rota pública: não conta como 'erro', para ninguém de fora conseguir pausar as vendas
     await sql`update radar.pedidos set estado='falhou', atualizado=now() where id=${ped.id} and estado='pendente'`;
     await registrar("asaas_criar_falhou", { pedido: String(ped.id), e: String(e).slice(0, 200) });

@@ -1,10 +1,13 @@
 """Testes de aceite do pagamento, inteiros nesta máquina: Postgres temporário, as duas funções em Deno,
 Mercado Pago simulado (radar-mpmock) e um servidor de e-mail falso. Não toca no servidor publicado nem manda e-mail.
 O ambiente "real" da função é exercitado aqui, com os endereços do Mercado Pago e do Brevo trocados numa cópia temporária.
-Precisa de: postgres (initdb, pg_ctl), psql e deno. Uso: python testes/pagamento_local.py [--e2e]
+Precisa de: postgres (initdb, pg_ctl), psql e deno. Uso: python testes/pagamento_local.py [--e2e | --so-asaas]
 --e2e também roda testes/e2e_assinatura.py e testes/e2e.py contra as funções locais.
+Depois do Mercado Pago roda o plano anual no PIX (testes/asaas_local.py); --so-asaas roda só essa parte.
 """
 import datetime as dt, glob, hashlib, hmac, http.server, itertools, json, os, shutil, socket, subprocess, sys, tempfile, threading, time, urllib.error, urllib.request
+
+import asaas_local
 
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI)
 ADMIN, TOKEN, SEGREDO = "a" * 40, "token-simulador", "segredo-webhook"
@@ -15,7 +18,7 @@ def porta():
     with socket.socket() as s: s.bind(("127.0.0.1", 0)); return s.getsockname()[1]
 
 
-PG, PF, PM, PB = porta(), porta(), porta(), porta()
+PG, PF, PM, PB, PA, PX, PS, PV = (porta() for _ in range(8))  # PA: Asaas falso; PX, PS e PV: radar-asaas com base de produção, de sandbox e de produção com valor de teste
 API, MOCK = f"http://127.0.0.1:{PF}/radar", f"http://127.0.0.1:{PM}/radar-mpmock"
 DB = f"postgres://postgres@127.0.0.1:{PG}/postgres"
 
@@ -106,6 +109,13 @@ def testes():
     adm = {"x-radar-admin": ADMIN}; corpo = {"ids": [q1, q2, "nao-existe-1"], "cancelar": True}
     st, r = http_(f"{API}?acao=assinaturas_mp", corpo, adm); caso("Limpeza de pendentes: cancela a pendente e nao toca na que cobra", st == 200 and [x.get("depois") for x in r["assinaturas"]] == ["cancelled", "authorized", None]
          and mock(f"/preapproval/{q2}")["status"] == "authorized" and http_(f"{API}?acao=assinaturas_mp", corpo)[0] == 404, r["assinaturas"])
+    # Cancelada direto no Mercado Pago (fora do site): só o aviso conta, e é ele que muda o banco
+    _, r = assinar("fora@x.com"); pf = r["preapproval_id"]; c = mock("/__cobrar", {"preapproval_id": pf}); webhook("payment", c["payment"]["id"]); webhook("subscription_preapproval", pf)
+    antes = sql(f"select status from radar.assinaturas where preapproval_id='{pf}'"); sql(f"update radar.mp_mock set corpo=corpo||'{{\"status\":\"cancelled\"}}' where id='pre-{pf}'")
+    st, _ = webhook("subscription_preapproval", pf); depois = sql(f"select status from radar.assinaturas where preapproval_id='{pf}'"); s = sessao("fora@x.com"); a1 = http_(f"{API}?acao=dados", None, s)[0]
+    sql(f"update radar.pedidos set validade=now()-interval '1 minute' where payment_id='{c['payment']['id']}'"); a2 = http_(f"{API}?acao=dados", None, s)[0]
+    caso("Webhook subscription_preapproval: cancelada no MP vira cancelled no banco; acesso vai ate o fim do periodo pago e depois fecha", [st, antes, depois, a1, a2] == [200, "authorized", "cancelled", 200, 402], [st, antes, depois, a1, a2])
+    st, _ = webhook("tipo_novo_do_mp", "123456", "ev-novo"); caso("Webhook de tipo desconhecido: gravado com o tipo e respondido 200", st == 200 and sql("select tipo||processado from radar.eventos where id='real:ev-novo'") == "tipo_novo_do_mptrue")
     # D. pendente -> aprovado
     _, r = assinar("d@x.com"); pre = r["preapproval_id"]; c = mock("/__cobrar", {"preapproval_id": pre, "status": "pending"}); pid = c["payment"]["id"]
     s = sessao("d@x.com"); meus = lambda e="d@x.com": sum(1 for p, _ in emails if p == e)
@@ -164,6 +174,7 @@ def main():
         subprocess.run([*como, f"{pgbin}/initdb", "-D", dados, "-U", "postgres", "-A", "trust"], check=True, capture_output=True, cwd="/")
         subprocess.run([*como, f"{pgbin}/pg_ctl", "-D", dados, "-w", "-l", f"{tmp}/pg.log", "-o", f"-p {PG} -k /tmp -c listen_addresses=127.0.0.1", "start"], check=True, stdout=subprocess.DEVNULL, cwd="/")
         subprocess.run(["psql", DB, "-Xq", "-v", "ON_ERROR_STOP=1", "-f", os.path.join(AQUI, "esquema_local.sql")], check=True)
+        for m in ("20261227_asaas.sql", "20261227_asaas_expirado.sql") * 2: subprocess.run(["psql", DB, "-Xq", "-v", "ON_ERROR_STOP=1", "-f", os.path.join(RAIZ, "supabase", "migrations", m)], check=True, stderr=subprocess.DEVNULL)  # duas vezes: pode repetir
         sha = hashlib.sha256(ADMIN.encode()).hexdigest()
         sql(f"insert into radar.config (chave, valor) values ('admin_sha','\"{sha}\"'),('mock_token','\"{TOKEN}\"'),('segredo_teste','\"{SEGREDO}\"')")
         for ramo in ("mobiliario", "limpeza"):
@@ -171,21 +182,25 @@ def main():
             open(f, "w", encoding="utf-8").write(f"insert into radar.relatorios (ramo, linhas, conferencia) values ('{ramo}', $q${json.dumps(d['linhas'], ensure_ascii=False)}$q$, '{{}}');")
             subprocess.run(["psql", DB, "-Xq", "-v", "ON_ERROR_STOP=1", "-f", f], check=True)
         brevo = http.server.ThreadingHTTPServer(("127.0.0.1", PB), Brevo); threading.Thread(target=brevo.serve_forever, daemon=True).start()
+        falso = http.server.ThreadingHTTPServer(("127.0.0.1", PA), asaas_local.Asaas); threading.Thread(target=falso.serve_forever, daemon=True).start()
         trocas = [("https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar-mpmock", MOCK), ("https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar", API),
                   ("https://api.mercadopago.com", MOCK), ("https://api.brevo.com/v3/smtp/email", f"http://127.0.0.1:{PB}/")]
-        for nome, p in (("radar", PF), ("radar-mpmock", PM)):
+        for nome, p, base in (("radar", PF, ""), ("radar-mpmock", PM, ""), ("radar-asaas", PX, "producao"), ("radar-asaas", PS, "sandbox/v3"), ("radar-asaas", PV, "producao/v3")):
             t = open(os.path.join(RAIZ, "supabase", "functions", nome, "index.ts"), encoding="utf-8").read()
             for a, b in trocas: t = t.replace(a, b)
             assert ".supabase.co" not in t and "mercadopago.com" not in t and "brevo.com" not in t, "endereço de produção sobrou na cópia de teste"
             arq = os.path.join(tmp, nome + ".ts"); open(arq, "w", encoding="utf-8").write(t)
             env = {**os.environ, "DENO_SERVE_ADDRESS": f"tcp:127.0.0.1:{p}", "SUPABASE_DB_URL": DB, "MP_ACCESS_TOKEN": TOKEN, "MP_WEBHOOK_SECRET": SEGREDO, "BREVO_API_KEY": "x", "RADAR_EMAIL_REMETENTE": "t@x.com",
+                   "ASAAS_BASE_URL": f"http://127.0.0.1:{PA}/{base}", "ASAAS_API_KEY": asaas_local.CHAVE, "ASAAS_WEBHOOK_TOKEN": asaas_local.TOKEN, "ASAAS_VALOR_TESTE_CENTAVOS": "500" if p == PV else "",
                    "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"}
             procs.append(subprocess.Popen(["deno", "run", "-A", "--node-modules-dir=none", arq], env=env, stdout=open(f"{tmp}/{nome}.log", "w"), stderr=subprocess.STDOUT, cwd=tmp))
             for _ in range(120):
                 try: socket.create_connection(("127.0.0.1", p), 1).close(); break
                 except OSError: time.sleep(0.5)
             else: raise SystemExit(open(f"{tmp}/{nome}.log").read())
-        testes()
+        if "--so-asaas" not in sys.argv: testes()
+        sql("truncate radar.registro; update radar.config set valor='false' where chave='pausado'")
+        asaas_local.testes(sys.modules[__name__], f"http://127.0.0.1:{PX}/radar-asaas", f"http://127.0.0.1:{PS}/radar-asaas", f"http://127.0.0.1:{PV}/radar-asaas", API)
         print(f"{sum(res)}/{len(res)} passaram")
         falhou = not all(res)
         if "--e2e" in sys.argv:

@@ -117,6 +117,8 @@ A busca do PNCP informa em `total` quantos editais existem para o termo. O robô
 | `teto_paginas` | O termo tem mais editais do que `MAX_PAGINAS` × 100 | Substitui a anterior e fica marcada |
 | `envio_ok` | `false`: as 3 tentativas de envio falharam; `null`: não houve envio | O painel segue com a versão anterior e a próxima rodada reenvia |
 | `buscas` | `total` e `coletados` de cada termo | |
+| `termos_removidos` | Expressões tiradas da busca de propósito (`termos_removidos` no catálogo). Alimentos: "alimentos", 3.337 editais em 26/12, passa do teto de 15 páginas | Nada; o vigia não avisa |
+| `com_sinal`, `sem_sinal`, `excluidos`, `total` | Só em alimentos, uniformes e mobiliário: editais com palavra do setor no objeto, sem nenhuma, e retirados. `total` = com + sem | `excluidos` não entram. `sem_sinal` entram marcados com `setor_sinal: "baixo"`; acima de 40% o vigia avisa (`VIGIA_SEM_SINAL_PCT`) |
 
 - `gerado_brt` é a hora da lista que está valendo; `rodada_brt`, a da última tentativa.
 - Página que falha não encerra o termo: as seguintes são buscadas. Só depois de 3 seguidas sem resposta o termo para, e as restantes contam como perdidas.

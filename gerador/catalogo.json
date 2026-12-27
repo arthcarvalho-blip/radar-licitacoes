@@ -3,7 +3,7 @@
   "epi": {"nome": "EPI (equipamento de proteção individual)", "termos": ["equipamento de proteção individual", "equipamentos de proteção individual"]},
   "escritorio": {"nome": "Material de escritório e expediente", "termos": ["material de expediente", "material de escritório"]},
   "alimentos": {"nome": "Gêneros alimentícios", "termos": ["gêneros alimentícios"],
-    "busca": ["gêneros alimentícios", "merenda escolar", "cesta básica", "hortifruti", "alimentos"],
+    "busca": ["gêneros alimentícios", "merenda escolar", "cesta básica", "hortifruti"],
     "positivos": ["generos alimenticios", "genero alimenticio", "alimento", "alimentos", "merenda", "cesta basica", "hortifruti", "hortifrutigranjeiro", "fruta", "frutas", "legume", "legumes", "verdura", "verduras", "carne", "carnes", "frango", "leite", "pao", "paes", "arroz", "feijao", "acucar", "oleo", "cafe", "macarrao", "biscoito", "bolacha", "iogurte", "queijo", "ovo", "ovos", "suco", "sucos", "polpa", "polpas", "mantimento", "mantimentos"],
     "exclusoes": ["servico de alimentacao", "servicos de alimentacao", "alimentacao terceirizada"]},
   "construcao": {"nome": "Material de construção", "termos": ["material de construção"]},

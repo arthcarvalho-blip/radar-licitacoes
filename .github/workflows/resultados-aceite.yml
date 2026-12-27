@@ -1,5 +1,5 @@
 name: resultados-aceite
-on: {push: {branches: [claude/resultados-aceite]}}
+on: {push: {branches: [claude/resultados-aceite-2]}}
 concurrency: {group: resultados, cancel-in-progress: false}
 permissions: {contents: read, actions: read}
 jobs:

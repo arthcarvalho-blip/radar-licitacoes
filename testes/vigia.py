@@ -18,7 +18,7 @@ import datetime as dt, json, os, sys, urllib.request
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 LIMITE_H = float(os.environ.get("VIGIA_LIMITE_H", "30"))
-LIMITE_MIN = float(os.environ.get("VIGIA_LIMITE_MIN", "280"))  # o radar-diario é cortado aos 350 min
+LIMITE_MIN = float(os.environ.get("VIGIA_LIMITE_MIN", "280"))  # só avisa; a coleta para aos 320 (LIMITE_COLETA_MIN) e o GitHub corta aos 350
 SEM_SINAL_PCT = float(os.environ.get("VIGIA_SEM_SINAL_PCT") or 40)
 SITE = os.environ.get("VIGIA_SITE", "https://licitacoesnoradar.com.br/")
 
@@ -65,7 +65,7 @@ def problemas(saude, catalogo, agora, limite_h=LIMITE_H, sem_sinal_pct=SEM_SINAL
     total = max((s["tempo_rodada_s"] for s in tempos.values()), default=0) / 60
     if total > LIMITE_MIN:
         lentos = sorted(((s.get("tempo_s") or 0, r) for r, s in tempos.items() if s["tempo_rodada_s"] / 60 == total), reverse=True)[:3]
-        lista.append(f"a rodada levou {total:.0f} min (aviso acima de {LIMITE_MIN:.0f}; o GitHub corta aos 350); mais lentos: "
+        lista.append(f"a rodada levou {total:.0f} min (aviso acima de {LIMITE_MIN:.0f}; a coleta para aos 320); mais lentos: "
                      + ", ".join(f"{r} {t / 60:.0f} min" for t, r in lentos) + ". Reduzir a variável MAX_PAGINAS")
     return lista
 

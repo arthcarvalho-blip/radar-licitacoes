@@ -14,7 +14,14 @@ FREIO_429 = 45  # segundos que TODAS as threads esperam depois de um 429
 TAM_PAGINA = 100
 MAX_PAGINAS = max(5, int(os.environ.get("MAX_PAGINAS") or 15))  # teto de páginas da busca por termo
 ESPERA_ENVIO = (2, 6, 18)  # segundos depois de cada tentativa de envio que falhou (a última não espera)
+LIMITE_COLETA_MIN = float(os.environ.get("LIMITE_COLETA_MIN") or 320)  # a coleta para aqui e publica o que tem; o GitHub mata a rodada aos 350, sem publicar nada
 _trava, _proximo = threading.Lock(), 0.0
+_fim_coleta = float("inf")  # time.monotonic() em que a coleta para; rodar() define
+
+
+class TempoEsgotado(Exception):
+    """A rodada chegou a LIMITE_COLETA_MIN: nenhum pedido novo ao PNCP."""
+    def __str__(self): return "tempo da rodada esgotado"
 
 
 def vez():
@@ -34,6 +41,7 @@ def get(url, tentativas=4, fila=False):
     erro = None
     for t in range(tentativas):  # limite de tentativas com espera crescente
         if fila: vez()
+        if time.monotonic() >= _fim_coleta: raise TempoEsgotado
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40) as r:
                 return json.load(r)
@@ -48,9 +56,9 @@ def get(url, tentativas=4, fila=False):
     raise erro
 
 
-def busca(termo, pag, tentativas=20, limite=300):
+def busca(termo, pag, tentativas=20, limite=120):
     """Uma página da busca. Medido no GitHub em 27/12: o PNCP derruba parte das conexões em menos de 1 s e aceita a seguinte;
-    por isso espera curta e fixa (10 s) e mais tentativas, com no máximo `limite` segundos por página."""
+    por isso espera curta e fixa (5 s) e mais tentativas. Nenhuma tentativa começa depois de `limite` segundos na mesma página."""
     q = urllib.parse.urlencode({"q": f'"{termo}"', "tipos_documento": "edital", "ordenacao": "-data", "pagina": pag,
                                 "tam_pagina": TAM_PAGINA, "status": "recebendo_proposta"})
     fim = time.monotonic() + limite
@@ -58,9 +66,10 @@ def busca(termo, pag, tentativas=20, limite=300):
         try:
             return get("https://pncp.gov.br/api/search/?" + q, tentativas=1)
         except Exception as e:
-            if isinstance(e, urllib.error.HTTPError) and e.code in (404, 422): raise
-            if t == tentativas or time.monotonic() >= fim: raise
-            time.sleep(FREIO_429 if isinstance(e, urllib.error.HTTPError) and e.code == 429 else 10)
+            espera = FREIO_429 if isinstance(e, urllib.error.HTTPError) and e.code == 429 else 5
+            if isinstance(e, TempoEsgotado) or isinstance(e, urllib.error.HTTPError) and e.code in (404, 422): raise
+            if t == tentativas or time.monotonic() + espera >= fim: raise
+            time.sleep(espera)
 
 
 def buscar_termo(termo):
@@ -70,13 +79,13 @@ def buscar_termo(termo):
     for pag in range(1, MAX_PAGINAS + 1):
         try:
             # depois de uma página perdida o PNCP costuma estar fora: menos insistência até voltar, para não estourar os 350 min da rodada
-            j = busca(termo, pag, *((6, 90) if seguidas else ()))
+            j = busca(termo, pag, *((10, 60) if seguidas else ()))
         except Exception as e:
             falhas.append({"termo": termo, "pagina": pag, "erro": str(e)[:80]}); seguidas += 1
             if total is not None and pag * TAM_PAGINA >= total: break  # era a última página
-            if seguidas == 3:  # busca fora do ar: as que faltam contam como perdidas, sem mais espera
+            if seguidas == 3 or isinstance(e, TempoEsgotado):  # busca fora do ar ou fim do tempo: as que faltam contam como perdidas, sem mais espera
                 fim = MAX_PAGINAS if total is None else min(MAX_PAGINAS, -(-total // TAM_PAGINA))
-                falhas += [{"termo": termo, "pagina": p, "erro": "não tentada: 3 páginas seguidas falharam"} for p in range(pag + 1, fim + 1)]
+                falhas += [{"termo": termo, "pagina": p, "erro": "não tentada: " + ("tempo da rodada esgotado" if isinstance(e, TempoEsgotado) else "3 páginas seguidas falharam")} for p in range(pag + 1, fim + 1)]
                 break
             continue
         seguidas = 0; pedidas += 1
@@ -201,13 +210,14 @@ def gerar(ramo):
     motivos = [f"{len(b['falhas'])} página(s) sem resposta em \"{t}\": {', '.join(str(f['pagina']) for f in b['falhas'])}" for t, b in buscas.items() if b["falhas"]]
     motivos += [f"\"{t}\": {b['coletados']} editais coletados de {b['total']} informados pelo PNCP" for t, b in buscas.items() if b["falta"]]
     chamadas -= sum(chave(n) in _oficiais for n in achados)  # reaproveitados de outro ramo: não são pedido novo
-    rows, divergencias = [], 0
+    rows, divergencias, sem_tempo = [], 0, []
 
     def um(par):  # PNCP lento (~19 s/consulta em 06/12): consultas em paralelo, no ritmo da fila única
         ncp, item = par
         try:
             det = oficial(ncp)
         except Exception as e:
+            if isinstance(e, TempoEsgotado): sem_tempo.append(ncp)
             return item, None, f"sem registro oficial {ncp}: {str(e)[:60]}"
         return item, det, None
     with concurrent.futures.ThreadPoolExecutor(max_workers=int(os.environ.get("PNCP_THREADS", "4"))) as ex:
@@ -219,6 +229,7 @@ def gerar(ramo):
         r = montar(item, det, cfg)
         if item.get("uf") and r["uf"] != item.get("uf"): divergencias += 1  # busca x registro oficial
         rows.append(r)
+    if sem_tempo: motivos.append(f"rodada parou aos {LIMITE_COLETA_MIN:.0f} min: {len(sem_tempo)} de {len(achados)} editais ficaram sem conferência")
     agora = agora_brt(); excluidos = sum(r.get("setor_sinal") == "excluido" for r in rows)
     rows, prob = conferir(rows, agora)
     rows.sort(key=lambda r: (r["fim_propostas"], -r["valor_estimado"]))
@@ -268,14 +279,22 @@ def decidir(antes, rows, conf):
 
 
 def rodar(ramos):
-    t0, coletados = time.monotonic(), []
+    global _fim_coleta
+    t0, coletados = time.monotonic(), []; _fim_coleta = t0 + LIMITE_COLETA_MIN * 60
     saude = {r: s for r, s in (ler("saude.json") or {}).items() if r in CATALOGO}  # ramo não refeito agora mantém o que a última rodada anotou
+    ramos = sorted(ramos, key=lambda r: "rodada parou" not in (saude.get(r, {}).get("motivo") or ""))  # quem ficou sem tempo na última rodada vai primeiro
     for ramo in ramos:
         antes = ler(f"{ramo}.json"); s = saude.setdefault(ramo, {})
         ca = (antes or {}).get("conferencia", {})
         # retomada: ramo já gerado há pouco não é refeito, a não ser que tenha saído incompleto
         if not os.environ.get("FORCAR") and recente(ca, float(os.environ.get("RETOMADA_H") or 12)) and not ca.get("busca_incompleta"):
             print(ramo, "já gerado, pulando", flush=True); valendo = antes
+        elif time.monotonic() >= _fim_coleta:  # não deu tempo de começar: fica a lista anterior e o ramo sai marcado, nunca em silêncio
+            motivo = f"não coletado: a rodada parou aos {LIMITE_COLETA_MIN:.0f} min"
+            valendo = manter_bom(antes) or {"linhas": [], **(antes or {}), "conferencia": {**ca, "vendavel": False}}
+            gravar(f"{ramo}.json", {"ramo": ramo, **valendo})
+            s.update(rodada_brt=agora_brt(), tempo_s=0, busca_incompleta=True, motivo=motivo, paginas_falhas=[], teto_paginas=False, buscas={}, rodada_descartada=True)
+            print(ramo, motivo, flush=True)
         else:
             rows, conf = gerar(ramo); coletados.append(ramo)
             print(ramo, {k: conf[k] for k in ("achados_na_busca", "aprovados", "sem_registro_oficial", "chamadas", "tempo_s", "vendavel", "busca_incompleta", "teto_paginas")}, sinais(rows, conf), flush=True)

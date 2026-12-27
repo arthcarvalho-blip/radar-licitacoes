@@ -12,14 +12,14 @@ esperas = []; g.time.sleep = esperas.append
 pncp = {}  # estado do PNCP e do servidor falsos
 
 
-def zerar(**k): pncp.clear(); pncp.update({"total": 0, "sem_total": False, "falha": set(), "curta": set(), "buscas": [], "oficiais": [], "envios": [], "envio_falha": 0}, **k); g._oficiais.clear(); esperas.clear()
+def zerar(**k): pncp.clear(); pncp.update({"total": 0, "sem_total": False, "falha": set(), "instavel": {}, "curta": set(), "buscas": [], "oficiais": [], "envios": [], "envio_falha": 0}, **k); g._oficiais.clear(); esperas.clear()
 
 
 def urlopen_falso(req, timeout=0):
     u = urllib.parse.urlparse(req.full_url)
     if "/api/search/" in u.path:
         pag = int(urllib.parse.parse_qs(u.query)["pagina"][0]); pncp["buscas"].append(pag)
-        if pag in pncp["falha"]: raise ConnectionError("Remote end closed connection")
+        if pag in pncp["falha"] or pncp["buscas"].count(pag) <= pncp["instavel"].get(pag, 0): raise ConnectionError("Remote end closed connection")
         ids = range((pag - 1) * 100 + 1, min(pag * 100, pncp["total"]) + 1)
         if pag in pncp["curta"]: ids = list(ids)[:60]
         j = {"items": [{"numero_controle_pncp": f"{i:014d}-1-{i:06d}/2026", "uf": "SP"} for i in ids]}
@@ -67,7 +67,7 @@ with cenario(anterior(24), total=720, falha={4}) as (lista, saude, _):
     s = saude["epi"]
     print("A. páginas pedidas:", sorted(set(pncp["buscas"])), "| tentativas na p4:", pncp["buscas"].count(4), "| lista:", [l["id"] for l in lista["linhas"]], "de", lista["conferencia"]["gerado_brt"])
     print("   saude:", json.dumps({k: v for k, v in s.items() if k != "buscas"}, ensure_ascii=False))
-    assert set(pncp["buscas"]) == set(range(1, 9)) and pncp["buscas"].count(4) == 6
+    assert set(pncp["buscas"]) == set(range(1, 9)) and pncp["buscas"].count(4) == 40
     assert [l["id"] for l in lista["linhas"]] == ["antiga"] and lista["conferencia"]["gerado_brt"] == s["gerado_brt"] == h(24)
     assert s["busca_incompleta"] and s["rodada_descartada"] and not s["teto_paginas"] and "4" in s["motivo"] and [f["pagina"] for f in s["paginas_falhas"]] == [4] and s["vendavel"] and s["editais"] == 1
     assert monta_site(g.SAIDA); print("   site montado e verificado com a lista mantida")
@@ -83,6 +83,9 @@ with cenario(grande(80), total=720, falha={4}) as (lista, saude, _): assert len(
 with cenario(grande(24), total=720) as (lista, saude, _): assert len(lista["linhas"]) == 720 and not saude["epi"]["rodada_descartada"]  # completa sempre vence
 conf_ = {"vendavel": True, "busca_incompleta": True, "motivo": "x"}
 assert g.decidir(grande(24), [linha(str(i)) for i in range(500)], {**conf_, "excluidos": 250})[1] == ""  # 500 + 250 filtrados > 700: o filtro não faz a rodada parecer menor
+# conexões derrubadas: a página 2 volta na 8ª tentativa; a 4 esgota as 20 e vem na segunda chance, no fim do termo
+with cenario(anterior(24), total=720, instavel={2: 7, 4: 20}) as (lista, saude, _):
+    assert len(lista["linhas"]) == 720 and not saude["epi"]["busca_incompleta"] and not saude["epi"]["paginas_falhas"] and pncp["buscas"][-1] == 4 and pncp["buscas"].count(2) == 8
 # página que responde com menos linhas do que o total promete
 with cenario(anterior(24), total=720, curta={3}) as (lista, saude, _): assert saude["epi"]["busca_incompleta"] and "680 editais coletados de 720" in saude["epi"]["motivo"] and saude["epi"]["rodada_descartada"]
 # completa: substitui; teto: substitui e marca

@@ -122,6 +122,7 @@ A busca do PNCP informa em `total` quantos editais existem para o termo. O robô
 
 - `gerado_brt` é a hora da lista que está valendo; `rodada_brt`, a da última tentativa.
 - Página que falha não encerra o termo: as seguintes são buscadas. Só depois de 3 seguidas sem resposta o termo para, e as restantes contam como perdidas.
+- O PNCP derruba parte das conexões vindas do GitHub e aceita a seguinte (medido em 27/12/2026). Cada página tem até 20 tentativas, a cada 10 s, por no máximo cerca de 5 min; a que mesmo assim faltar ganha outra chance no fim do termo.
 - `MAX_PAGINAS` (variável de ambiente): padrão 15, mínimo 5 (em 26/12 uniformes tinha 1.286 editais e alimentos 1.194). Para mudar sem editar código: GitHub > Settings > Secrets and variables > Actions > Variables > `MAX_PAGINAS`. Rodada acima de 320 min: baixar para 12.
 - `tempo_s` é o tempo do ramo e `tempo_rodada_s`, o total da rodada em que ele foi coletado. O vigia avisa acima de 280 min (o GitHub corta aos 350).
 - Falha de envio não derruba os outros ramos nem o site. O reenvio usa a mesma hora de geração e a rota `salvar` atualiza a mesma linha (`ramo` + `gerado`).

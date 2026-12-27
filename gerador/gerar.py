@@ -43,15 +43,23 @@ def get(url, tentativas=4, fila=False):
             if fila and e.code == 429: frear(); continue
         except Exception as e:
             erro = e
-        time.sleep(5 * 2 ** t)
+        if t < tentativas - 1: time.sleep(5 * 2 ** t)
     raise erro
 
 
-def busca(termo, pag, tentativas=6):
+def busca(termo, pag, tentativas=20, limite=300):
+    """Uma página da busca. Medido no GitHub em 27/12: o PNCP derruba parte das conexões em menos de 1 s e aceita a seguinte;
+    por isso espera curta e fixa (10 s) e mais tentativas, com no máximo `limite` segundos por página."""
     q = urllib.parse.urlencode({"q": f'"{termo}"', "tipos_documento": "edital", "ordenacao": "-data", "pagina": pag,
                                 "tam_pagina": TAM_PAGINA, "status": "recebendo_proposta"})
-    # a busca do PNCP fecha conexões ("Remote end closed connection", 7 vezes em 30/11); 6 tentativas = até ~5 min de espera
-    return get("https://pncp.gov.br/api/search/?" + q, tentativas=tentativas)
+    fim = time.monotonic() + limite
+    for t in range(1, tentativas + 1):
+        try:
+            return get("https://pncp.gov.br/api/search/?" + q, tentativas=1)
+        except Exception as e:
+            if isinstance(e, urllib.error.HTTPError) and e.code in (404, 422): raise
+            if t == tentativas or time.monotonic() >= fim: raise
+            time.sleep(FREIO_429 if isinstance(e, urllib.error.HTTPError) and e.code == 429 else 10)
 
 
 def buscar_termo(termo):
@@ -61,7 +69,7 @@ def buscar_termo(termo):
     for pag in range(1, MAX_PAGINAS + 1):
         try:
             # depois de uma página perdida o PNCP costuma estar fora: menos insistência até voltar, para não estourar os 350 min da rodada
-            j = busca(termo, pag, 3 if seguidas else 6)
+            j = busca(termo, pag, *((6, 90) if seguidas else ()))
         except Exception as e:
             falhas.append({"termo": termo, "pagina": pag, "erro": str(e)[:80]}); seguidas += 1
             if total is not None and pag * TAM_PAGINA >= total: break  # era a última página
@@ -75,6 +83,13 @@ def buscar_termo(termo):
         if type(j.get("total")) is int: total = j["total"]
         time.sleep(max(PAUSA, 5))  # ritmo mais lento só na busca
         if (pag * TAM_PAGINA >= total) if total is not None else (ultima < TAM_PAGINA): break
+    if seguidas < 3:  # segunda chance, no fim do termo, para as páginas perdidas no meio
+        for f in list(falhas):
+            try: j = busca(termo, f["pagina"])
+            except Exception: continue
+            falhas.remove(f); pedidas += 1; itens += j.get("items") or []
+            if type(j.get("total")) is int: total = j["total"]
+            time.sleep(max(PAUSA, 5))
     unicos = len({i.get("numero_controle_pncp") for i in itens})
     teto = total > MAX_PAGINAS * TAM_PAGINA if total is not None else not seguidas and pag == MAX_PAGINAS and ultima == TAM_PAGINA
     esperado = None if total is None else min(total, MAX_PAGINAS * TAM_PAGINA)

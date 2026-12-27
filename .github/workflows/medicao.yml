@@ -1,0 +1,10 @@
+name: medicao-busca
+on: {push: {branches: [claude/medir-busca-5s], paths: [medicao/**]}}
+permissions: {contents: read}
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 medicao/busca.py

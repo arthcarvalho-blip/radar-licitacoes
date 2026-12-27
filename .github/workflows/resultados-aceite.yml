@@ -5,17 +5,9 @@ permissions: {contents: read, actions: read}
 jobs:
   aceite:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 120
     env: {RADAR_URL: "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar", RADAR_ADMIN: "${{ secrets.RADAR_ADMIN }}", GITHUB_TOKEN: "${{ github.token }}"}
     steps:
       - uses: actions/checkout@v4
-      - name: 1a execução, LIMITE=1
-        run: LIMITE=1 python3 gerador/resultados.py
-      - name: 2a execução do mesmo edital
-        run: EDITAL=83256545000190-1-000185/2026 python3 testes/teste_resultados.py
-      - name: Consulta por setor e UF
-        run: |
-          python3 - <<'P'
-          import sys; sys.path.insert(0,'gerador'); import resultados as r
-          for q in ('&setor=mobiliario&uf=SC','&setor=alimentos&uf=SC','&setor=mobiliario&uf=MG'): print(q, r.servidor('resultados_consulta', extra=q))
-          P
+      - name: Piloto do histórico
+        run: FILA=backfill LIMITE=50 MAX_CHAMADAS=3000 python3 gerador/resultados.py

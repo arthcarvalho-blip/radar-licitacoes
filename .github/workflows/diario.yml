@@ -11,6 +11,7 @@ jobs:
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
+        with: {ref: "${{ github.ref_name }}"}  # rodada que esperou na fila pega as listas que a anterior acabou de gravar, em vez de refazer tudo
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - name: Gerar relatórios (PNCP, conferidos no registro oficial)

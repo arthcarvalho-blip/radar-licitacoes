@@ -279,6 +279,8 @@ def rodar(ramos):
     for ramo in CATALOGO:
         d = ler(f"{ramo}.json") or {}; c = d.get("conferencia", {})
         saude[ramo] = {**saude.get(ramo, {}), **sinais(d.get("linhas", []), c), "gerado_brt": c.get("gerado_brt"), "vendavel": bool(c.get("vendavel")), "editais": c.get("aprovados", 0)}
+        if CATALOGO[ramo].get("termos_removidos"): saude[ramo]["termos_removidos"] = CATALOGO[ramo]["termos_removidos"]  # decisão, não falha: o vigia não avisa
+        else: saude[ramo].pop("termos_removidos", None)
     gravar("saude.json", saude)
 
 

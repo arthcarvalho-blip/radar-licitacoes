@@ -1,5 +1,5 @@
 """Teste sem rede da classificação por setor (gerador/classificacao.py + gerador/catalogo.json). Uso: python testes/teste_classificacao.py"""
-import json, os, sys
+import os, sys, tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gerador"))
 import gerar as g
 from classificacao import classificar, norm
@@ -45,4 +45,12 @@ linhas = [g.montar({}, det(o, n), g.CATALOGO["uniformes"]) for n, o in enumerate
 ok, prob = g.conferir(linhas, "2026-12-26T00:00")
 assert [r["setor_sinal"] for r in ok] == ["alto", "baixo"] and prob == []
 assert g.sinais(ok, {"excluidos": 1}) == {"com_sinal": 1, "sem_sinal": 1, "excluidos": 1, "total": 2} and g.sinais(ok, {}) == {}
+
+# termo tirado da busca de propósito aparece no saude.json, dentro do setor, e some se voltar
+with tempfile.TemporaryDirectory() as d:
+    g.SAIDA = d
+    g.rodar([]); s = g.ler("saude.json")
+    assert set(s) == set(g.CATALOGO) and [r for r in s if "termos_removidos" in s[r]] == ["alimentos"] and s["alimentos"]["termos_removidos"] == ["alimentos"]
+    assert "alimentos" not in g.CATALOGO["alimentos"]["busca"]
+    del g.CATALOGO["alimentos"]["termos_removidos"]; g.rodar([]); assert "termos_removidos" not in g.ler("saude.json")["alimentos"]
 print("ok")

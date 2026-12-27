@@ -673,7 +673,7 @@ objeto completo, link oficial no PNCP e link do sistema onde a proposta é envia
 <h2>O que não fazemos</h2><p>Não enviamos propostas, não analisamos edital, não garantimos vitória e não buscamos outros sites. Só ramos e estados do catálogo.</p>
 <h2>Como conferimos</h2><p>A busca do PNCP só serve para achar o edital. Cada linha é lida no registro oficial da compra (API de consulta do PNCP).
 Entra só o que tem órgão, UF, objeto, link e prazo de propostas ainda aberto no momento da geração.</p>""", "como-funciona.html")
-    pagina("Regras, correção e reembolso — Licitações no Radar", "Escopo, correção e reembolso automáticos.", f"""<h1>Regras</h1>
+    pagina("Regras, correção e reembolso — Licitações no Radar", "Preço, atualização, cancelamento e reembolso em até 7 dias.", f"""<h1>Regras</h1>
 <ul><li><b>Preço:</b> {PRECO}. Assinatura mensal com todos os ramos e estados. <b>Renovação automática:</b> cobrada todo mês no mesmo cartão até você cancelar. Cancele quando quiser pelo painel, sem multa: nada mais é cobrado e o acesso continua até o fim do mês já pago.</li>
 <li><b>Plano anual no PIX:</b> {ANUAL}, pagamento único, com acesso por 12 meses a partir da confirmação. Não renova sozinho e nada mais é cobrado.</li>
 <li><b>Prazo:</b> o acesso é liberado assim que o Mercado Pago aprovar a cobrança no cartão ou o PIX for confirmado, o que pode levar alguns minutos.</li>

@@ -240,10 +240,13 @@ def enviar(ramo, rows, conf):
 
 
 def decidir(antes, rows, conf):
-    """Lista que fica valendo: (dado, motivo do descarte da rodada ou ""). Só uma lista anterior completa segura uma rodada incompleta."""
+    """Lista que fica valendo: (dado, motivo do descarte da rodada ou ""). Lista anterior completa segura uma rodada incompleta; anterior parcial só segura se ainda tiver mais editais."""
     novo, ca = {"linhas": rows, "conferencia": conf}, (antes or {}).get("conferencia", {})
     if not conf["vendavel"]: motivo, velho = "rodada reprovada na conferência com o registro oficial", manter_bom(antes)
     elif conf["busca_incompleta"] and not ca.get("busca_incompleta"): motivo, velho = "busca incompleta: " + conf["motivo"], manter_bom(antes)
+    elif conf["busca_incompleta"]:  # duas parciais: conta os editais ainda abertos, somando os que o filtro do setor tirou
+        motivo, velho = "busca incompleta e com menos editais que a lista anterior: " + conf["motivo"], manter_bom(antes)
+        if velho and len(velho["linhas"]) + ca.get("excluidos", 0) <= len(rows) + conf.get("excluidos", 0): velho = None
     else: motivo, velho = "", None
     return (velho, motivo) if velho else (novo, "")
 

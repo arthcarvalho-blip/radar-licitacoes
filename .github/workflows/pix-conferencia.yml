@@ -1,0 +1,34 @@
+name: pix-conferencia
+# Temporário, só neste ramo: gera um PIX anual de conferência (ambiente teste), confere o valor e cancela sem pagar.
+on: {push: {branches: [claude/pix-conferencia]}}
+permissions: {contents: read}
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env: {RADAR_ADMIN: "${{ secrets.RADAR_ADMIN }}"}
+        shell: python
+        run: |
+          import json, os, urllib.request, urllib.error
+          API = "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar-asaas?acao="
+          def chamar(acao, corpo=None, metodo="GET"):
+              r = urllib.request.Request(API + acao, method=metodo, data=None if corpo is None else json.dumps(corpo).encode(),
+                                         headers={"content-type": "application/json", "x-radar-admin": os.environ["RADAR_ADMIN"]})
+              try:
+                  with urllib.request.urlopen(r, timeout=60) as x: return x.status, json.load(x)
+              except urllib.error.HTTPError as x: return x.code, {"erro_http": x.code, "motivo": x.read()[:200].decode("utf-8", "replace")}
+          def resumo(d):  # registro público: nada de token, cliente ou código PIX completo
+              a = d.get("asaas") or {}
+              return {k: a.get(k) for k in ("status", "value", "billingType", "dueDate", "deleted", "paymentDate")} | {"pedido": {k: v for k, v in (d.get("pedido") or {}).items() if k in ("id", "ambiente", "estado", "valor_centavos", "status_pagamento")}}
+          st, c = chamar("criar_pix", {"conferencia_de": "287"}, "POST")
+          pid = c.get("pedido_id")
+          if not pid: raise SystemExit(f"não gerou: {st} {c.get('motivo')}")
+          try:
+              cp = c.get("copy_paste") or ""
+              print("GERADO", st, {"pedido": pid, "valor_centavos": c.get("valor_centavos"), "vence": c.get("expiracao"), "qr_bytes": len(c.get("qr_image") or ""), "copia_e_cola": f"{cp[:20]}… ({len(cp)} caracteres)", "valor_no_codigo": "597.00" in cp})
+              print("ANTES ", resumo(chamar(f"consultar&pedido_id={pid}")[1]))
+          finally:
+              st, x = chamar(f"cancelar_teste&pedido_id={pid}", {}, "POST")
+              print("CANCELAR", st, resumo(x))
+          print("DEPOIS", resumo(chamar(f"consultar&pedido_id={pid}")[1]))

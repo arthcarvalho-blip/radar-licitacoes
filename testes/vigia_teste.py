@@ -29,6 +29,10 @@ p = um(paginas_falhas=[{"termo": "x", "pagina": 4}])
 assert len(p) == 1 and "x p4" in p[0] and "parcial" in p[0], p
 p = um(teto_paginas=True, buscas={"x": {"total": 1194, "coletados": 1000}, "y": {"total": 7, "coletados": 7}})
 assert len(p) == 1 and "1000 de 1194" in p[0] and "y" not in p[0].split("(")[1].split(")")[0], p
+p = um(com_sinal=59, sem_sinal=41, excluidos=7, total=100)
+assert len(p) == 1 and "41 de 100" in p[0] and "40%" in p[0], p
+assert um(com_sinal=60, sem_sinal=40, excluidos=0, total=100) == [] and um(com_sinal=0, sem_sinal=0, excluidos=9, total=0) == []
+assert um(termos_removidos=["alimentos"]) == []  # termo tirado de propósito não é problema
 assert "não chegou ao servidor" in um(envio_ok=False)[0]
 assert um(tempo_s=900, tempo_rodada_s=280 * 60) == []
 p = um(tempo_s=5400, tempo_rodada_s=301 * 60)

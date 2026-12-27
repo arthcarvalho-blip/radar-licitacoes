@@ -88,7 +88,7 @@ CORRECOES = [
     # títulos de bloco: CAIXA ALTA (já no kit) com Sora
     ("</style>", 'h2,h3,h4{font-family:Sora,"Plus Jakarta Sans",system-ui,sans-serif}</style>'),
 ]
-HTML_CRU = {"GRADE_RAMOS", "GRADE_UFS", "LISTA_EDITAIS", "MENSAGEM", "ABERTOS"}  # já montados aqui, com escape feito
+HTML_CRU = {"GRADE_RAMOS", "GRADE_UFS", "LISTA_EDITAIS", "MENSAGEM", "ABERTOS", "AMOSTRA_HOME"}  # já montados aqui, com escape feito
 
 
 def kit(modelo, caminho, extra="", main=None, indexar=None, refs=None, **v):
@@ -171,11 +171,12 @@ def faixa(refs):
     g = data_ref(velhos); horas = (dt.datetime.fromisoformat(AGORA_BRT) - dt.datetime.fromisoformat(g)).total_seconds() / 3600
     quem = "" if len(velhos) == len(refs) else " de " + ", ".join(n for n, _ in velhos)
     return (f'<div id="faixa-data" role="status" style="{FAIXA_CSS}{FAIXA_48H if horas > 48 else ""}">'
-            f"Última atualização{e(quem)}: {dia_br(g)} — a coleta de hoje ainda não chegou</div>")
+            + (f"Última atualização{e(quem)}: {dia_br(g)} — a coleta de hoje ainda não chegou" if horas > 48 else
+               f"Dados de {dia_br(g)[:5]}{e(quem)} — " + ("próxima atualização às 6h10" if AGORA_BRT[11:] < "06:10" else "atualização em andamento")) + "</div>")
 
 
-FAIXA_CSS = "position:relative;z-index:61;background:#ffe48a;color:#4a3500;border-bottom:1px solid #e0b93a;padding:10px 16px;text-align:center;font-weight:600;font-size:.95rem;"
-FAIXA_48H = "color:#b00020;font-weight:800;font-size:1.05rem;border-bottom:3px solid #b00020;"
+FAIXA_CSS = "position:relative;z-index:61;background:#e6ecf4;color:#33475f;border-bottom:1px solid #c5d0de;padding:10px 16px;text-align:center;font-weight:600;font-size:.95rem;"
+FAIXA_48H = "background:#ffe48a;color:#b00020;font-weight:800;font-size:1.05rem;border-bottom:3px solid #b00020;"
 DATA_JS = """<script>
 function radarData(refs){
   if(!refs.length)return;
@@ -190,7 +191,9 @@ function radarData(refs){
   f.hidden=!velhos.length; if(!velhos.length)return;
   const g=antigo(velhos), horas=(Date.parse(agora+'Z')-Date.parse(g.slice(0,16)+'Z'))/36e5;
   f.style.cssText='__CSS__'+(horas>48?'__48H__':'');
-  f.textContent='Última atualização'+(velhos.length<refs.length?' de '+velhos.map(r=>r[0]).join(', '):'')+': '+br(g)+' — a coleta de hoje ainda não chegou'}
+  const quem=velhos.length<refs.length?' de '+velhos.map(r=>r[0]).join(', '):'';
+  f.textContent=horas>48?'Última atualização'+quem+': '+br(g)+' — a coleta de hoje ainda não chegou'
+    :'Dados de '+br(g).slice(0,5)+quem+' — '+(agora.slice(11)<'06:10'?'próxima atualização às 6h10':'atualização em andamento')}
 </script>""".replace("__CSS__", FAIXA_CSS).replace("__48H__", FAIXA_48H)
 
 
@@ -207,6 +210,8 @@ def tabela(linhas, n=10):
 
 
 def soma(linhas): return sum(l["valor_estimado"] for l in linhas if 0 < (l["valor_estimado"] or 0) <= 1e9)  # acima de R$ 1 bi é erro do PNCP
+def unicos(dados):  # o mesmo edital pode estar em mais de um ramo; nos totais ele conta uma vez
+    return list({l["id"]: l for v in dados.values() for l in v}.values())
 def curto(v): return next((f"R$ {v / d:.1f} {u}".replace(".", ",") for d, u in ((1e9, "bi"), (1e6, "mi"), (1e3, "mil")) if v >= d), brl(v))
 
 
@@ -222,6 +227,26 @@ def cartoes(linhas, n=10):
         for k, x in v.items(): c = c.replace("{{" + k + "}}", e(x))
         out.append(c.replace('<span class="seal"></span>', "").replace('<span class="seal">', f'<span class="seal" data-fim="{e(l["fim_propostas"][:10])}">'))
     return "".join(out)
+
+
+def amostra_home(dados, gerado):
+    """3 editais reais para a tabela da página inicial, só dos ramos da coleta mais recente: prazo de 3 a 20 dias, objeto curto que cita o ramo,
+    com valor e os dois links, de órgãos e estados diferentes. Campo que faltar sai como "—"."""
+    dia = max(gerado.values(), default="")[:10]
+    def dias(l): return (dt.date.fromisoformat(l["fim_propostas"][:10]) - dt.date.fromisoformat(HOJE_ISO)).days
+    def falta(l): return sum(not l.get(k) for k in ("valor_estimado", "link", "link_sistema_origem"))
+    def serve(r, l): return l.get("fim_propostas") and 3 <= dias(l) <= 20 and len(l["objeto"]) >= 35 and l["objeto"][0].isalpha() and any(
+        t in l["objeto"].lower() for t in CAT[r]["termos"]) and not re.search(r"\d[\d./-]{9,}\d", l["objeto"])
+    cand = sorted(((falta(l), len(l["objeto"]), l["id"], r, l) for r, v in dados.items() if gerado[r][:10] == dia for l in v if serve(r, l)), key=lambda c: c[:3])
+    linhas, vistos = [], set()
+    for *_, ramo, l in cand:
+        if len(linhas) < 3 and not vistos & {ramo, l["uf"], l["orgao"]}: linhas.append(l); vistos |= {ramo, l["uf"], l["orgao"]}
+    def link(u, t): return f'<a href="{e(u)}" target="_blank" rel="nofollow noopener">{t}</a>' if u else f"<span>{t}: —</span>"
+    return "".join(
+        f'<div class="dash-row real{" is-hot" if dias(l) <= 7 else ""}"><span title="{e(nome_proprio(l["orgao"]))}">{e(nome_proprio(l["orgao"])) or "—"}</span><span>{e(l["uf"]) or "—"}</span>'
+        f'<b>{e(curto(l["valor_estimado"])) if l["valor_estimado"] else "—"}</b><span class="dash-chip">{l["fim_propostas"][8:10]}/{l["fim_propostas"][5:7]}</span>'
+        f'<span class="dash-obj"><em>{e((l["objeto"].capitalize() if l["objeto"].isupper() else l["objeto"])[:110])}</em>{link(l["link"], "Edital no PNCP")}{link(l.get("link_sistema_origem"), "Sistema de proposta")}</span></div>'
+        for l in sorted(linhas, key=lambda l: l["fim_propostas"]))
 
 
 def item_ramo(ramo, n):
@@ -260,7 +285,7 @@ def bloco_compra(ramo, uf, n, valor_total):
     return f"""<div class=box><h2 style="margin-top:0">Lista completa: {n} editais de {e(CAT[ramo]['nome'].lower())} em {e(UFN[uf])}</h2>
 <p>No painel do assinante: órgão, município, modalidade, valor estimado (soma {e(brl(valor_total))}),
 abertura e encerramento das propostas, objeto completo e link oficial de cada edital, com filtro por estado e download para Excel.
-A assinatura vale para <b>todos os ramos e estados</b>, atualizados todo dia de manhã.</p>
+A assinatura vale para <b>todos os ramos e estados</b>, atualizados todos os dias.</p>
 <p><b>{PRECO}</b> no cartão de crédito pelo Mercado Pago, com renovação automática todo mês. Cancele quando quiser pelo painel. Ou <a href="{BASE}/assinar-pix.html">{ANUAL} por 12 meses no PIX</a>, pagamento único.</p>{botao(ramo, uf)}
 <p class=mu>Reembolso em até 7 dias pelo próprio painel.</p></div>"""
 
@@ -400,7 +425,7 @@ if($('px-pagar')){
 
 def paginas_assinatura(dados, refs):
     """Checkout (assinar.html), volta do Mercado Pago (painel/ativar.html) e dashboard do assinante (painel/index.html)."""
-    todas = sorted((l for v in dados.values() for l in v), key=lambda l: l["fim_propostas"] or "9")
+    todas = sorted(unicos(dados), key=lambda l: l["fim_propostas"] or "9")
     amostra = [l for l in todas if l["fim_propostas"][:10] > HOJE_ISO][:3] or todas[:3]
     n_ufs = len({l["uf"] for l in todas})
     pagina(f"Assinar — Licitações no Radar — {PRECO}", "Todos os ramos e estados, atualizados todo dia, num painel com filtros e Excel. Renovação automática no cartão, cancele quando quiser.", FORM_CSS + f"""
@@ -408,12 +433,12 @@ def paginas_assinatura(dados, refs):
 <section class=ck><div class=ck-l>
 <span class=ck-tag><i></i>{atualizado(refs)}</span>
 <h1 class=ck-h>Todas as licitações abertas do Brasil, <em>num painel só</em></h1>
-<p class=ck-p>Todo dia de manhã lemos os editais que estão recebendo propostas no PNCP, conferimos cada um no registro oficial e entregamos no seu painel, com filtros e Excel.</p>
+<p class=ck-p>Todos os dias lemos os editais que estão recebendo propostas no PNCP, conferimos cada um no registro oficial e entregamos no seu painel, com filtros e Excel.</p>
 <div class=ck-st><div><b>{format(len(todas), ',').replace(',', '.')}</b>{abertos("Editais abertos", refs)}</div><div><b>{sum(1 for l in todas if prazo(l['fim_propostas'], HOJE_ISO))}</b><span>encerram em até 7 dias</span></div><div><b>{n_ufs}</b><span>estados com editais</span></div></div>
 <ol class=ck-pas><li><b>1</b><span>Digite seu e-mail</span></li><li><b>2</b><span>Pague no cartão ou no PIX</span></li><li><b>3</b><span>Acesse o painel assim que o pagamento for aprovado</span></li></ol></div>
 <div class=ck-card><div class=ck-top><span>Plano mensal</span><span class=ck-sel>Acesso após aprovação</span></div>
 <div class=ck-pr><small>R$</small>{PRECO_REAIS}<sup>,{PRECO_CENT}</sup><span>/mês</span></div><p class=ck-dia>Menos de R$ 2 por dia · cancele quando quiser</p>
-<ul class=ck-inc><li>Todos os ramos ({len(dados)}) e os 27 estados</li><li>Editais novos todo dia de manhã</li><li>Filtros por ramo, estado e palavra</li><li>Download para Excel</li><li>Link oficial de cada edital</li></ul>
+<ul class=ck-inc><li>Todos os ramos ({len(dados)}) e os 27 estados</li><li>Editais novos todos os dias</li><li>Filtros por ramo, estado e palavra</li><li>Download para Excel</li><li>Link oficial de cada edital</li></ul>
 <form id=fa class=ck-f action="{API}" method=get><input type=hidden name=acao value=assinar>
 <label for=em>Seu e-mail <span>(é com ele que você entra)</span></label>
 <input id=em name=email type=email required autocomplete=email placeholder="voce@empresa.com.br">
@@ -583,7 +608,7 @@ $('xls').onclick=async()=>{const b=$('xls'); b.disabled=true; b.textContent='Ger
     const filtro=[F.r&&$('fr').selectedOptions[0].text,F.u,F.t&&'busca: '+F.t].filter(Boolean).join(' · ')||'nenhum (tudo)';
     const rs=X.utils.aoa_to_sheet([['Licitações no Radar — resumo'],['Gerado em',new Date().toLocaleString('pt-BR')],['Filtros',filtro],['Editais',f.length],['Valor estimado (ignora valores acima de R$ 1 bi)',somaValor(f)],[],['Ramo','Editais'],...conta(f,'nome_ramo'),[],['UF','Editais'],...conta(f,'uf')]);
     if(rs.B5)rs.B5.z='#,##0.00'; rs['!cols']=[{wch:48},{wch:20}];
-    const cu=X.utils.aoa_to_sheet([['Como usar esta planilha'],['1. Na aba Editais, use as setas do cabeçalho para filtrar por ramo, estado, prazo ou valor.'],['2. Clique em "Abrir" para ver o edital no PNCP ou enviar a proposta no sistema do órgão.'],['3. Antes de enviar proposta, leia o edital oficial: prazos e regras podem mudar.'],['4. A lista é atualizada todo dia de manhã no painel. Baixe de novo para ter a versão mais nova.'],[],['Dados públicos do PNCP. Serviço independente, sem vínculo com o governo.']]);
+    const cu=X.utils.aoa_to_sheet([['Como usar esta planilha'],['1. Na aba Editais, use as setas do cabeçalho para filtrar por ramo, estado, prazo ou valor.'],['2. Clique em "Abrir" para ver o edital no PNCP ou enviar a proposta no sistema do órgão.'],['3. Antes de enviar proposta, leia o edital oficial: prazos e regras podem mudar.'],['4. A lista é atualizada todos os dias no painel. Baixe de novo para ter a versão mais nova.'],[],['Dados públicos do PNCP. Serviço independente, sem vínculo com o governo.']]);
     cu['!cols']=[{wch:100}];
     const wb=X.utils.book_new(); X.utils.book_append_sheet(wb,ws,'Editais'); X.utils.book_append_sheet(wb,rs,'Resumo'); X.utils.book_append_sheet(wb,cu,'Como usar');
     X.writeFile(wb,'licitacoes-no-radar-'+agoraBR().slice(0,10)+'.xlsx');
@@ -618,7 +643,7 @@ def main():
         validas = {uf: v for uf, v in sorted(por_uf.items()) if uf in UFN and uf != "BR"}
         ufs |= set(validas)
         urls.append(pagina_ramo("02-ramo.html", f"{ramo}/index.html", ramo, "BR", linhas, f"Licitações abertas de {nome}",
-                                "Editais recebendo propostas em todo o Brasil, atualizados todo dia de manhã.", ref,
+                                "Editais recebendo propostas em todo o Brasil, atualizados todos os dias.", ref,
                                 f"Licitações abertas de {nome.lower()} em {dia} — {len(linhas)} editais",
                                 f"{len(linhas)} editais de {nome.lower()} recebendo propostas no Brasil. Lista grátis dos que encerram primeiro e painel completo.",
                                 GRADE_UFS="".join(item_uf(ramo, uf, len(v)) for uf, v in validas.items())))
@@ -629,10 +654,12 @@ def main():
                                     f"{len(v)} editais de {nome.lower()} em {UFN[uf]} recebendo propostas. Prazo, órgão e link oficial.",
                                     LINK_RAMO=f"{BASE}/{ramo}/"))
         itens.append(item_ramo(ramo, len(linhas)))
-    todas = [l for v in dados.values() for l in v]
+    todas = unicos(dados)
     urls.insert(0, kit("01-inicial.html", "index.html", TITULO_PAGINA="Licitações no Radar — editais abertos por ramo e estado, atualizados todo dia",
                        DESCRICAO="Editais recebendo propostas no PNCP por ramo e estado, conferidos com o registro oficial. Lista grátis e painel completo.",
-                       GRADE_RAMOS="".join(itens) or "<li>atualizando…</li>", TOTAL_EDITAIS=len(todas), TOTAL_VALOR=curto(soma(todas)), N_ESTADOS=len(ufs),
+                       GRADE_RAMOS="".join(itens) or "<li>atualizando…</li>", TOTAL_EDITAIS=f"{len(todas):,}".replace(",", "."), TOTAL_VALOR=curto(soma(todas)),
+                       N_URGENTES=sum(1 for l in todas if prazo(l["fim_propostas"], HOJE_ISO)), AMOSTRA_HOME=amostra_home(dados, gerado),
+                       LINHA_PRECO=f"Assinatura: {PRECO} no cartão ou {ANUAL}/ano no PIX (12 meses)", N_ESTADOS=len(ufs),
                        ATUALIZADO=atualizado(refs), ABERTOS=abertos("Editais abertos", refs), refs=refs))
     for a in ("hero.mp4", "hero.jpg", "favicon.svg"):
         os.makedirs(os.path.join(DOCS, "assets"), exist_ok=True); shutil.copy(os.path.join(KIT, "assets", a), os.path.join(DOCS, "assets", a))
@@ -642,17 +669,17 @@ def main():
 <li>Assine por {PRECO} no cartão de crédito, pelo Mercado Pago. A assinatura renova sozinha todo mês até você cancelar.</li>
 <li>Prefere pagar uma vez só? O <a href="{BASE}/assinar-pix.html">plano anual no PIX</a> custa {ANUAL}, vale por 12 meses e não renova sozinho.</li>
 <li>O painel é liberado assim que o pagamento for aprovado, o que pode levar alguns minutos. Depois, é só digitar seu e-mail no painel: enviamos um link de acesso (sem senha).</li>
-<li>No painel: todos os ramos e estados, atualizados todo dia de manhã, com filtros e download para Excel.</li></ol>
+<li>No painel: todos os ramos e estados, atualizados todos os dias, com filtros e download para Excel.</li></ol>
 <h2>O que vem em cada edital</h2><p>Número de controle PNCP, órgão, UF, município, modalidade, valor estimado, data de abertura e de encerramento das propostas,
 objeto completo, link oficial no PNCP e link do sistema onde a proposta é enviada.</p>
 <h2>O que não fazemos</h2><p>Não enviamos propostas, não analisamos edital, não garantimos vitória e não buscamos outros sites. Só ramos e estados do catálogo.</p>
 <h2>Como conferimos</h2><p>A busca do PNCP só serve para achar o edital. Cada linha é lida no registro oficial da compra (API de consulta do PNCP).
 Entra só o que tem órgão, UF, objeto, link e prazo de propostas ainda aberto no momento da geração.</p>""", "como-funciona.html")
-    pagina("Regras, correção e reembolso — Licitações no Radar", "Escopo, correção e reembolso automáticos.", f"""<h1>Regras</h1>
+    pagina("Regras, correção e reembolso — Licitações no Radar", "Preço, atualização, cancelamento e reembolso em até 7 dias.", f"""<h1>Regras</h1>
 <ul><li><b>Preço:</b> {PRECO}. Assinatura mensal com todos os ramos e estados. <b>Renovação automática:</b> cobrada todo mês no mesmo cartão até você cancelar. Cancele quando quiser pelo painel, sem multa: nada mais é cobrado e o acesso continua até o fim do mês já pago.</li>
 <li><b>Plano anual no PIX:</b> {ANUAL}, pagamento único, com acesso por 12 meses a partir da confirmação. Não renova sozinho e nada mais é cobrado.</li>
 <li><b>Prazo:</b> o acesso é liberado assim que o Mercado Pago aprovar a cobrança no cartão ou o PIX for confirmado, o que pode levar alguns minutos.</li>
-<li><b>Atualização:</b> todo dia de manhã. Entram só editais com prazo de proposta ainda aberto, conferidos no registro oficial.</li>
+<li><b>Atualização:</b> todos os dias. Entram só editais com prazo de proposta ainda aberto, conferidos no registro oficial.</li>
 <li><b>Reembolso:</b> vale para qualquer plano, mensal ou anual no PIX, a pedido, em até 7 dias de cada pagamento. <b>O acesso daquele pagamento termina no momento do reembolso</b> e a renovação, quando houver, é cancelada. No mensal, peça pelo próprio painel. No anual no PIX, peça por <a href="mailto:{CONTATO}">{CONTATO}</a>.</li>
 <li><b>Contestação no cartão (chargeback) ou disputa:</b> o acesso é suspenso automaticamente enquanto o pagamento não estiver aprovado.</li>
 <li><b>Dados:</b> públicos, do PNCP. Da sua conta guardamos o e-mail de acesso e os números da assinatura e dos pagamentos. Não há senha: o acesso é por link enviado ao seu e-mail. Os dados do cartão ficam só no Mercado Pago. No PIX anual, nome e CPF/CNPJ vão para o Asaas, que emite a cobrança; no nosso banco eles não ficam.</li></ul>""", "regras.html")

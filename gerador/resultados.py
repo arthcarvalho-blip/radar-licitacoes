@@ -5,7 +5,8 @@ Uso: RADAR_URL=... RADAR_ADMIN=... python gerador/resultados.py
 Ajustes por ambiente: LIMITE (editais, 50), MAX_CHAMADAS (pedidos ao PNCP, 800), PAUSA (segundos entre pedidos, 3), FILA (backfill = histórico; vazio = dia a dia).
 O log do Actions é público: só contagens e o número do edital, nunca nome ou documento de fornecedor.
 """
-import collections, json, os, re, sys, time, unicodedata, urllib.error, urllib.request
+import collections, json, os, re, sys, time, urllib.error, urllib.request
+from classificacao import norm, padrao
 
 BASE = "https://pncp.gov.br/api/pncp"
 UA = {"User-Agent": "radar-licitacoes/1.0 (dados abertos PNCP)", "Accept": "application/json"}
@@ -18,20 +19,6 @@ ESPERAS = (5, 20, 60)  # depois de cada tentativa que falhou por 5xx ou rede (a 
 TAM_PAGINA = 500  # sem tamanhoPagina o PNCP devolve só 10 itens (visto em 26/12/2026)
 CONFERIR_DIARIO = 120  # segundos entre uma olhada e outra no radar-diario
 CATALOGO = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalogo.json"), encoding="utf-8"))
-
-try:
-    from classificacao import norm, padrao  # módulo da "Classificação confiável"
-except ImportError:  # ainda não publicado: mesma regra, só o necessário
-    def norm(texto):
-        t = "".join(c for c in unicodedata.normalize("NFKD", (texto or "").lower()) if not unicodedata.combining(c))
-        return re.sub(r"\s+", " ", re.sub(r"[-‐-―]", " ", t)).strip()
-
-    def padrao(termos):
-        formas = set()
-        for t in map(norm, termos):
-            formas.add(t)
-            if " " not in t and len(t) > 3: formas |= {t + "s", t.removesuffix("s")}
-        return re.compile(r"\b(?:" + "|".join(map(re.escape, sorted(formas))) + r")\b")
 
 
 class Parar(Exception):

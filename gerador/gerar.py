@@ -3,6 +3,7 @@ Cada linha é conferida com o registro oficial da compra (API de consulta do PNC
 Uso: python gerador/gerar.py [ramo ...]  -> saida/<ramo>.json  (+ envia ao servidor se RADAR_URL e RADAR_ADMIN existirem)
 """
 import concurrent.futures, datetime as dt, json, os, re, sys, threading, time, urllib.error, urllib.parse, urllib.request
+from classificacao import classificar
 
 CATALOGO = json.load(open(os.path.join(os.path.dirname(__file__), "catalogo.json"), encoding="utf-8"))
 UA = {"User-Agent": "radar-licitacoes/1.0 (dados abertos PNCP)", "Accept": "application/json"}
@@ -98,12 +99,13 @@ def oficial(ncp):
     return _oficiais[k]
 
 
-def montar(item, det):
-    """Linha final: campos do registro oficial; a busca só serve para achar o edital."""
+def montar(item, det, cfg=None):
+    """Linha final: campos do registro oficial; a busca só serve para achar o edital. Setor com `positivos` no catálogo ganha `setor_sinal`.
+    A consulta oficial não traz os itens da compra: o sinal sai só do objeto."""
     uo = det.get("unidadeOrgao") or {}
     ncp = det.get("numeroControlePNCP") or item.get("numero_controle_pncp")
     k = chave(ncp)
-    return {"id": ncp, "orgao": (det.get("orgaoEntidade") or {}).get("razaoSocial") or item.get("orgao_nome"),
+    r = {"id": ncp, "orgao": (det.get("orgaoEntidade") or {}).get("razaoSocial") or item.get("orgao_nome"),
             "uf": uo.get("ufSigla") or item.get("uf"), "municipio": uo.get("municipioNome") or item.get("municipio_nome"),
             "modalidade": det.get("modalidadeNome") or item.get("modalidade_licitacao_nome"),
             "valor_estimado": float(det.get("valorTotalEstimado") or 0),
@@ -112,12 +114,15 @@ def montar(item, det):
             "objeto": re.sub(r"\s+", " ", det.get("objetoCompra") or item.get("description") or "")[:600],
             "link": f"https://pncp.gov.br/app/editais/{k[0]}/{k[1]}/{k[2]}" if k else "",
             "link_sistema_origem": det.get("linkSistemaOrigem") or ""}
+    sinal = classificar(det.get("objetoCompra") or item.get("description"), cfg or {})  # texto inteiro, sem o corte de 600 letras
+    return {**r, "setor_sinal": sinal} if sinal else r
 
 
 def conferir(rows, agora):
-    """Critérios objetivos. Retorna (linhas aprovadas, problemas). Linha reprovada não vai ao cliente."""
+    """Critérios objetivos. Retorna (linhas aprovadas, problemas). Linha reprovada não vai ao cliente. Edital de outro setor sai sem contar como problema."""
     ok, prob, vistos = [], [], set()
     for r in rows:
+        if r.get("setor_sinal") == "excluido": continue
         falta = [c for c in ("id", "orgao", "uf", "objeto", "link", "fim_propostas") if not r.get(c)]
         if falta: prob.append(f"{r.get('id')}: sem {','.join(falta)}"); continue
         if r["id"] in vistos: prob.append(f"{r['id']}: duplicado"); continue
@@ -145,6 +150,13 @@ def manter_bom(antes, horas=72):
     return {**antes, "linhas": linhas, "conferencia": {**antes["conferencia"], "aprovados": len(linhas), "mantido_de_rodada_anterior": True}} if linhas else None
 
 
+def sinais(linhas, conf):
+    """Contagem do setor para o saude.json; total = com_sinal + sem_sinal (o que fica na lista). Vazio em setor sem filtro."""
+    if "excluidos" not in conf: return {}
+    sem = sum(l.get("setor_sinal") == "baixo" for l in linhas)
+    return {"com_sinal": len(linhas) - sem, "sem_sinal": sem, "excluidos": conf["excluidos"], "total": len(linhas)}
+
+
 def gravar(nome, dado):
     """Troca atômica: quem lê vê o arquivo antigo inteiro ou o novo inteiro."""
     os.makedirs(SAIDA, exist_ok=True)
@@ -165,7 +177,7 @@ def ler(nome):
 def gerar(ramo):
     """Coleta e confere um ramo. Não grava: quem decide se a lista nova substitui a anterior é rodar()."""
     cfg = CATALOGO[ramo]; t0 = time.time(); achados, log, chamadas, falhas_det, buscas = {}, [], 0, 0, {}
-    for termo in cfg["termos"]:
+    for termo in cfg.get("busca") or cfg["termos"]:
         its, pedidas, buscas[termo] = buscar_termo(termo); chamadas += pedidas
         for i in its: achados.setdefault(i.get("numero_controle_pncp"), i)
     paginas_falhas = [f for b in buscas.values() for f in b["falhas"]]
@@ -188,10 +200,10 @@ def gerar(ramo):
         chamadas += 1
         if erro: falhas_det += 1; log.append(erro); continue
         if not det: falhas_det += 1; continue
-        r = montar(item, det)
+        r = montar(item, det, cfg)
         if item.get("uf") and r["uf"] != item.get("uf"): divergencias += 1  # busca x registro oficial
         rows.append(r)
-    agora = agora_brt()
+    agora = agora_brt(); excluidos = sum(r.get("setor_sinal") == "excluido" for r in rows)
     rows, prob = conferir(rows, agora)
     rows.sort(key=lambda r: (r["fim_propostas"], -r["valor_estimado"]))
     taxa_falha = falhas_det / max(1, len(achados))
@@ -205,6 +217,7 @@ def gerar(ramo):
             "problemas": prob[:50], "log": log[:50], "gerado_brt": agora,
             # identidade da rodada: calculada uma vez e repetida em toda tentativa de envio (chave ramo+gerado no banco, em milissegundos)
             "gerado": dt.datetime.now(dt.timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")}
+    if cfg.get("positivos"): conf["excluidos"] = excluidos
     return rows, conf
 
 
@@ -246,7 +259,7 @@ def rodar(ramos):
             print(ramo, "já gerado, pulando", flush=True); valendo = antes
         else:
             rows, conf = gerar(ramo); coletados.append(ramo)
-            print(ramo, {k: conf[k] for k in ("achados_na_busca", "aprovados", "sem_registro_oficial", "chamadas", "tempo_s", "vendavel", "busca_incompleta", "teto_paginas")}, flush=True)
+            print(ramo, {k: conf[k] for k in ("achados_na_busca", "aprovados", "sem_registro_oficial", "chamadas", "tempo_s", "vendavel", "busca_incompleta", "teto_paginas")}, sinais(rows, conf), flush=True)
             valendo, descarte = decidir(antes, rows, conf)
             gravar(f"{ramo}.json", {"ramo": ramo, **valendo})
             pendente = s.get("envio_ok") is False  # a lista anterior nunca chegou ao servidor
@@ -264,8 +277,10 @@ def rodar(ramos):
     for ramo in coletados: saude[ramo]["tempo_rodada_s"] = total_s
     print(f"rodada: {total_s // 60} min, {len(coletados)} ramo(s) coletado(s)", flush=True)
     for ramo in CATALOGO:
-        c = (ler(f"{ramo}.json") or {}).get("conferencia", {})
-        saude[ramo] = {**saude.get(ramo, {}), "gerado_brt": c.get("gerado_brt"), "vendavel": bool(c.get("vendavel")), "editais": c.get("aprovados", 0)}
+        d = ler(f"{ramo}.json") or {}; c = d.get("conferencia", {})
+        saude[ramo] = {**saude.get(ramo, {}), **sinais(d.get("linhas", []), c), "gerado_brt": c.get("gerado_brt"), "vendavel": bool(c.get("vendavel")), "editais": c.get("aprovados", 0)}
+        if CATALOGO[ramo].get("termos_removidos"): saude[ramo]["termos_removidos"] = CATALOGO[ramo]["termos_removidos"]  # decisão, não falha: o vigia não avisa
+        else: saude[ramo].pop("termos_removidos", None)
     gravar("saude.json", saude)
 
 

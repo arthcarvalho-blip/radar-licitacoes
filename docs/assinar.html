@@ -692,12 +692,12 @@ details{background:var(--card);border:1px solid var(--li);border-radius:12px;pad
 <section class=ck><div class=ck-l>
 <span class=ck-tag><i></i>Atualizado em 26/12/2026 às 20:03</span>
 <h1 class=ck-h>Todas as licitações abertas do Brasil, <em>num painel só</em></h1>
-<p class=ck-p>Todo dia de manhã lemos os editais que estão recebendo propostas no PNCP, conferimos cada um no registro oficial e entregamos no seu painel, com filtros e Excel.</p>
+<p class=ck-p>Todos os dias lemos os editais que estão recebendo propostas no PNCP, conferimos cada um no registro oficial e entregamos no seu painel, com filtros e Excel.</p>
 <div class=ck-st><div><b>3.324</b><span data-abertos="Editais abertos">Editais abertos em 26/12/2026</span></div><div><b>637</b><span>encerram em até 7 dias</span></div><div><b>27</b><span>estados com editais</span></div></div>
 <ol class=ck-pas><li><b>1</b><span>Digite seu e-mail</span></li><li><b>2</b><span>Pague no cartão ou no PIX</span></li><li><b>3</b><span>Acesse o painel assim que o pagamento for aprovado</span></li></ol></div>
 <div class=ck-card><div class=ck-top><span>Plano mensal</span><span class=ck-sel>Acesso após aprovação</span></div>
 <div class=ck-pr><small>R$</small>59<sup>,90</sup><span>/mês</span></div><p class=ck-dia>Menos de R$ 2 por dia · cancele quando quiser</p>
-<ul class=ck-inc><li>Todos os ramos (8) e os 27 estados</li><li>Editais novos todo dia de manhã</li><li>Filtros por ramo, estado e palavra</li><li>Download para Excel</li><li>Link oficial de cada edital</li></ul>
+<ul class=ck-inc><li>Todos os ramos (8) e os 27 estados</li><li>Editais novos todos os dias</li><li>Filtros por ramo, estado e palavra</li><li>Download para Excel</li><li>Link oficial de cada edital</li></ul>
 <form id=fa class=ck-f action="https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar" method=get><input type=hidden name=acao value=assinar>
 <label for=em>Seu e-mail <span>(é com ele que você entra)</span></label>
 <input id=em name=email type=email required autocomplete=email placeholder="voce@empresa.com.br">
@@ -775,7 +775,7 @@ if($('px-pagar')){
 </script></div></main>
 <footer class="site-footer"><div class="wrap">
 <div class="cols">
-<div><a class="brand" href="https://licitacoesnoradar.com.br/" aria-label="Licitações no Radar — página inicial"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#logo-mark"/></svg><span>Licitações no Radar<small>Serviço independente</small></span></a><p style="margin-top:14px;max-width:46ch">Todo dia de manhã, os editais abertos no PNCP, conferidos e organizados por ramo e por estado.</p></div>
+<div><a class="brand" href="https://licitacoesnoradar.com.br/" aria-label="Licitações no Radar — página inicial"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#logo-mark"/></svg><span>Licitações no Radar<small>Serviço independente</small></span></a><p style="margin-top:14px;max-width:46ch">Todos os dias, os editais abertos no PNCP, conferidos e organizados por ramo e por estado.</p></div>
 <div><h4>Planilhas</h4><ul><li><a href="https://licitacoesnoradar.com.br/#ramos">Oportunidades do meu setor</a></li><li><a href="https://licitacoesnoradar.com.br/#como-funciona">Ver como funciona</a></li></ul></div>
 <div><h4>Ajuda</h4><ul><li><a href="https://licitacoesnoradar.com.br/#faq">Perguntas frequentes</a></li><li><a href="https://licitacoesnoradar.com.br/como-funciona.html">Como funciona</a></li><li><a href="https://licitacoesnoradar.com.br/regras.html">Regras e reembolso</a></li><li><a href="https://licitacoesnoradar.com.br/fornecedores.html">Para fornecedores</a></li><li><a href="https://licitacoesnoradar.com.br/painel/">Área do assinante</a></li></ul></div>
 </div>
@@ -866,7 +866,9 @@ function radarData(refs){
   const f=document.getElementById('faixa-data'); if(!f)return;
   f.hidden=!velhos.length; if(!velhos.length)return;
   const g=antigo(velhos), horas=(Date.parse(agora+'Z')-Date.parse(g.slice(0,16)+'Z'))/36e5;
-  f.style.cssText='position:relative;z-index:61;background:#ffe48a;color:#4a3500;border-bottom:1px solid #e0b93a;padding:10px 16px;text-align:center;font-weight:600;font-size:.95rem;'+(horas>48?'color:#b00020;font-weight:800;font-size:1.05rem;border-bottom:3px solid #b00020;':'');
-  f.textContent='Última atualização'+(velhos.length<refs.length?' de '+velhos.map(r=>r[0]).join(', '):'')+': '+br(g)+' — a coleta de hoje ainda não chegou'}
+  f.style.cssText='position:relative;z-index:61;background:#e6ecf4;color:#33475f;border-bottom:1px solid #c5d0de;padding:10px 16px;text-align:center;font-weight:600;font-size:.95rem;'+(horas>48?'background:#ffe48a;color:#b00020;font-weight:800;font-size:1.05rem;border-bottom:3px solid #b00020;':'');
+  const quem=velhos.length<refs.length?' de '+velhos.map(r=>r[0]).join(', '):'';
+  f.textContent=horas>48?'Última atualização'+quem+': '+br(g)+' — a coleta de hoje ainda não chegou'
+    :'Dados de '+br(g).slice(0,5)+quem+' — '+(agora.slice(11)<'06:10'?'próxima atualização às 6h10':'atualização em andamento')}
 </script><script>radarData([["Material de limpeza", "2026-12-26T17:36"], ["EPI (equipamento de proteção individual)", "2026-12-26T06:27"], ["Material de escritório e expediente", "2026-12-26T17:55"], ["Gêneros alimentícios", "2026-12-26T19:03"], ["Material de construção", "2026-12-26T19:05"], ["Equipamentos e material de informática", "2026-12-26T19:14"], ["Uniformes e fardamento", "2026-12-26T20:03"], ["Mobiliário", "2026-12-26T08:13"]])</script></body>
 </html>

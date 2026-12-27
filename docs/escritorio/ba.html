@@ -755,7 +755,7 @@ h2,h3,h4{font-family:Sora,"Plus Jakarta Sans",system-ui,sans-serif}</style>
 </main>
 <footer class="site-footer"><div class="wrap">
 <div class="cols">
-<div><a class="brand" href="https://licitacoesnoradar.com.br/" aria-label="Licitações no Radar — página inicial"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#logo-mark"/></svg><span>Licitações no Radar<small>Serviço independente</small></span></a><p style="margin-top:14px;max-width:46ch">Todo dia de manhã, os editais abertos no PNCP, conferidos e organizados por ramo e por estado.</p></div>
+<div><a class="brand" href="https://licitacoesnoradar.com.br/" aria-label="Licitações no Radar — página inicial"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#logo-mark"/></svg><span>Licitações no Radar<small>Serviço independente</small></span></a><p style="margin-top:14px;max-width:46ch">Todos os dias, os editais abertos no PNCP, conferidos e organizados por ramo e por estado.</p></div>
 <div><h4>Planilhas</h4><ul><li><a href="https://licitacoesnoradar.com.br/#ramos">Oportunidades do meu setor</a></li><li><a href="https://licitacoesnoradar.com.br/#como-funciona">Ver como funciona</a></li></ul></div>
 <div><h4>Ajuda</h4><ul><li><a href="https://licitacoesnoradar.com.br/#faq">Perguntas frequentes</a></li><li><a href="https://licitacoesnoradar.com.br/como-funciona.html">Como funciona</a></li><li><a href="https://licitacoesnoradar.com.br/regras.html">Regras e reembolso</a></li><li><a href="https://licitacoesnoradar.com.br/fornecedores.html">Para fornecedores</a></li><li><a href="https://licitacoesnoradar.com.br/painel/">Área do assinante</a></li></ul></div>
 </div>
@@ -847,7 +847,9 @@ function radarData(refs){
   const f=document.getElementById('faixa-data'); if(!f)return;
   f.hidden=!velhos.length; if(!velhos.length)return;
   const g=antigo(velhos), horas=(Date.parse(agora+'Z')-Date.parse(g.slice(0,16)+'Z'))/36e5;
-  f.style.cssText='position:relative;z-index:61;background:#ffe48a;color:#4a3500;border-bottom:1px solid #e0b93a;padding:10px 16px;text-align:center;font-weight:600;font-size:.95rem;'+(horas>48?'color:#b00020;font-weight:800;font-size:1.05rem;border-bottom:3px solid #b00020;':'');
-  f.textContent='Última atualização'+(velhos.length<refs.length?' de '+velhos.map(r=>r[0]).join(', '):'')+': '+br(g)+' — a coleta de hoje ainda não chegou'}
+  f.style.cssText='position:relative;z-index:61;background:#e6ecf4;color:#33475f;border-bottom:1px solid #c5d0de;padding:10px 16px;text-align:center;font-weight:600;font-size:.95rem;'+(horas>48?'background:#ffe48a;color:#b00020;font-weight:800;font-size:1.05rem;border-bottom:3px solid #b00020;':'');
+  const quem=velhos.length<refs.length?' de '+velhos.map(r=>r[0]).join(', '):'';
+  f.textContent=horas>48?'Última atualização'+quem+': '+br(g)+' — a coleta de hoje ainda não chegou'
+    :'Dados de '+br(g).slice(0,5)+quem+' — '+(agora.slice(11)<'06:10'?'próxima atualização às 6h10':'atualização em andamento')}
 </script><script>radarData([["Material de escritório e expediente", "2026-12-26T17:55"]])</script></body>
 </html>

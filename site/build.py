@@ -210,6 +210,8 @@ def tabela(linhas, n=10):
 
 
 def soma(linhas): return sum(l["valor_estimado"] for l in linhas if 0 < (l["valor_estimado"] or 0) <= 1e9)  # acima de R$ 1 bi é erro do PNCP
+def unicos(dados):  # o mesmo edital pode estar em mais de um ramo; nos totais ele conta uma vez
+    return list({l["id"]: l for v in dados.values() for l in v}.values())
 def curto(v): return next((f"R$ {v / d:.1f} {u}".replace(".", ",") for d, u in ((1e9, "bi"), (1e6, "mi"), (1e3, "mil")) if v >= d), brl(v))
 
 
@@ -423,7 +425,7 @@ if($('px-pagar')){
 
 def paginas_assinatura(dados, refs):
     """Checkout (assinar.html), volta do Mercado Pago (painel/ativar.html) e dashboard do assinante (painel/index.html)."""
-    todas = sorted((l for v in dados.values() for l in v), key=lambda l: l["fim_propostas"] or "9")
+    todas = sorted(unicos(dados), key=lambda l: l["fim_propostas"] or "9")
     amostra = [l for l in todas if l["fim_propostas"][:10] > HOJE_ISO][:3] or todas[:3]
     n_ufs = len({l["uf"] for l in todas})
     pagina(f"Assinar — Licitações no Radar — {PRECO}", "Todos os ramos e estados, atualizados todo dia, num painel com filtros e Excel. Renovação automática no cartão, cancele quando quiser.", FORM_CSS + f"""
@@ -652,7 +654,7 @@ def main():
                                     f"{len(v)} editais de {nome.lower()} em {UFN[uf]} recebendo propostas. Prazo, órgão e link oficial.",
                                     LINK_RAMO=f"{BASE}/{ramo}/"))
         itens.append(item_ramo(ramo, len(linhas)))
-    todas = [l for v in dados.values() for l in v]
+    todas = unicos(dados)
     urls.insert(0, kit("01-inicial.html", "index.html", TITULO_PAGINA="Licitações no Radar — editais abertos por ramo e estado, atualizados todo dia",
                        DESCRICAO="Editais recebendo propostas no PNCP por ramo e estado, conferidos com o registro oficial. Lista grátis e painel completo.",
                        GRADE_RAMOS="".join(itens) or "<li>atualizando…</li>", TOTAL_EDITAIS=f"{len(todas):,}".replace(",", "."), TOTAL_VALOR=curto(soma(todas)),

@@ -43,7 +43,8 @@ def get(url, tentativas=4, fila=False):
             if fila and e.code == 429: frear(); continue
         except Exception as e:
             erro = e
-        if t < tentativas - 1: time.sleep(5 * 2 ** t)
+        # conexão derrubada na hora: a seguinte costuma passar, então a espera é curta; lentidão e erro do servidor: espera crescente
+        if t < tentativas - 1: time.sleep(10 if isinstance(getattr(erro, "reason", erro), ConnectionError) else min(5 * 2 ** t, 60))
     raise erro
 
 
@@ -110,7 +111,7 @@ _oficiais = {}  # (cnpj, ano, sequencial) -> registro oficial; vale para a execu
 def oficial(ncp):
     k = chave(ncp)
     if not k: return None
-    if k not in _oficiais: _oficiais[k] = get(f"https://pncp.gov.br/api/consulta/v1/orgaos/{k[0]}/compras/{k[1]}/{k[2]}", tentativas=8, fila=True)  # falha não entra no cache
+    if k not in _oficiais: _oficiais[k] = get(f"https://pncp.gov.br/api/consulta/v1/orgaos/{k[0]}/compras/{k[1]}/{k[2]}", tentativas=12, fila=True)  # falha não entra no cache
     return _oficiais[k]
 
 

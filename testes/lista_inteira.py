@@ -3,7 +3,7 @@ Uso: python testes/lista_inteira.py"""
 import contextlib, datetime as dt, io, json, os, re, shutil, subprocess, sys, tempfile, urllib.error, urllib.parse
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(RAIZ, "gerador"))
-for v in ("RADAR_URL", "RADAR_ADMIN", "FORCAR", "ENVIAR_MESMO_FALHO", "RETOMADA_H", "MAX_PAGINAS"): os.environ.pop(v, None)
+for v in ("RADAR_URL", "RADAR_ADMIN", "FORCAR", "ENVIAR_MESMO_FALHO", "RETOMADA_H", "MAX_PAGINAS", "LIMITE_COLETA_MIN"): os.environ.pop(v, None)
 os.environ["PNCP_PAUSA"] = "0"
 import gerar as g
 
@@ -125,6 +125,20 @@ del os.environ["RADAR_URL"], os.environ["RADAR_ADMIN"]
 with cenario(ramos=("epi", "limpeza"), total=1) as (_, saude, _s):
     print("D. ramos com o edital:", [r for r, s in saude.items() if s["editais"] == 1], "| consultas oficiais:", len(pncp["oficiais"]))
     assert len(pncp["oficiais"]) == 1 and all(s["editais"] == 1 for s in saude.values())
+
+# E. trava de tempo: o relógio anda 1 s por consulta oficial; o setor da vez sai pela metade, o seguinte nem começa, os dois ficam marcados
+relogio, limite = g.time.monotonic, g.LIMITE_COLETA_MIN; g.time.monotonic = lambda: float(len(pncp["oficiais"])); g.LIMITE_COLETA_MIN = 1
+with cenario(anterior(24), ramos=("limpeza", "epi"), total=300) as (lista, saude, _):
+    print("E. trava de tempo:", {r: s["motivo"] for r, s in saude.items()})
+    assert len(pncp["oficiais"]) < 70 and all(s["busca_incompleta"] for s in saude.values())
+    assert "sem conferência" in saude["limpeza"]["motivo"] and not saude["limpeza"]["vendavel"]
+    assert saude["epi"]["motivo"].startswith("não coletado") and saude["epi"]["rodada_descartada"] and saude["epi"]["vendavel"] and lista["linhas"][0]["id"] == "antiga" and saude["epi"]["gerado_brt"] == h(24)
+with cenario(anterior(80), ramos=("limpeza", "epi"), total=300) as (_, saude, _s): assert not saude["epi"]["vendavel"]  # lista anterior com mais de 72 h não segue à venda
+with cenario(ramos=("limpeza", "epi"), total=5, saude={"epi": {"motivo": "não coletado: a rodada parou aos 320 min"}}) as (_, _s, texto): assert texto.index("epi {") < texto.index("limpeza {")  # quem ficou de fora vai primeiro
+g.LIMITE_COLETA_MIN = 0  # acaba antes da busca: páginas não tentadas aparecem
+with cenario(total=300) as (_, saude, _s): assert saude["epi"]["motivo"].startswith("não coletado") and not pncp["buscas"]
+g._fim_coleta = 0; assert g.buscar_termo("x")[2]["falhas"][-1]["erro"] == "não tentada: tempo da rodada esgotado"
+g.time.monotonic, g.LIMITE_COLETA_MIN, g._fim_coleta = relogio, limite, float("inf")
 
 # gravação interrompida não estraga o arquivo que já existe
 with tempfile.TemporaryDirectory() as d:

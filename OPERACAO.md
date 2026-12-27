@@ -113,7 +113,7 @@ A busca do PNCP informa em `total` quantos editais existem para o termo. O robô
 
 | Campo | Significado | O que acontece com a lista |
 |---|---|---|
-| `busca_incompleta`, com `motivo` e `paginas_falhas` | Página perdida depois das tentativas, ou coletados abaixo do `total` | A rodada é descartada e a lista completa anterior continua, com a hora original, por até 72 h (`rodada_descartada`). Sem lista completa anterior, a parcial é publicada e marcada |
+| `busca_incompleta`, com `motivo` e `paginas_falhas` | Página perdida depois das tentativas, ou coletados abaixo do `total` | A rodada é descartada e a lista completa anterior continua, com a hora original, por até 72 h (`rodada_descartada`). Se a anterior também era parcial, fica a que tem mais editais abertos (contando os `excluidos`), pelo mesmo limite. Sem anterior, a parcial é publicada e marcada |
 | `teto_paginas` | O termo tem mais editais do que `MAX_PAGINAS` × 100 | Substitui a anterior e fica marcada |
 | `envio_ok` | `false`: as 3 tentativas de envio falharam; `null`: não houve envio | O painel segue com a versão anterior e a próxima rodada reenvia |
 | `buscas` | `total` e `coletados` de cada termo | |

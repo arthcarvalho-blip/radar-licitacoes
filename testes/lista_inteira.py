@@ -75,6 +75,14 @@ with cenario(anterior(24), total=720, falha={4}) as (lista, saude, _):
 for antes in (None, anterior(80), anterior(24, busca_incompleta=True)):
     with cenario(antes, total=720, falha={4}) as (lista, saude, _):
         assert len(lista["linhas"]) == 620 and lista["conferencia"]["busca_incompleta"] and saude["epi"]["busca_incompleta"] and not saude["epi"]["rodada_descartada"]
+# duas parciais: fica a que tem mais editais abertos, até 72 h (em 27/12 alimentos caiu de 1.000 para 300)
+grande = lambda horas, **c: {**(a := anterior(horas, busca_incompleta=True, **c)), "linhas": [linha(f"antiga{i}") for i in range(700)] + [{**linha("vencida"), "fim_propostas": "2020-01-01T00:00"}]}
+with cenario(grande(24), total=720, falha={4}) as (lista, saude, _):
+    assert len(lista["linhas"]) == 700 and lista["conferencia"]["gerado_brt"] == h(24) and lista["conferencia"]["busca_incompleta"] and saude["epi"]["rodada_descartada"] and saude["epi"]["busca_incompleta"]
+with cenario(grande(80), total=720, falha={4}) as (lista, saude, _): assert len(lista["linhas"]) == 620 and not saude["epi"]["rodada_descartada"]  # passou de 72 h
+with cenario(grande(24), total=720) as (lista, saude, _): assert len(lista["linhas"]) == 720 and not saude["epi"]["rodada_descartada"]  # completa sempre vence
+conf_ = {"vendavel": True, "busca_incompleta": True, "motivo": "x"}
+assert g.decidir(grande(24), [linha(str(i)) for i in range(500)], {**conf_, "excluidos": 250})[1] == ""  # 500 + 250 filtrados > 700: o filtro não faz a rodada parecer menor
 # página que responde com menos linhas do que o total promete
 with cenario(anterior(24), total=720, curta={3}) as (lista, saude, _): assert saude["epi"]["busca_incompleta"] and "680 editais coletados de 720" in saude["epi"]["motivo"] and saude["epi"]["rodada_descartada"]
 # completa: substitui; teto: substitui e marca

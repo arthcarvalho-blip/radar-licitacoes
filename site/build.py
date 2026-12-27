@@ -14,6 +14,8 @@ PRECO_REAIS, PRECO_CENT = PRECO_NUM.split(".")
 PRECO = f"R$ {PRECO_REAIS},{PRECO_CENT}/mês"  # assinatura: 30 dias de acesso ao painel, todos os ramos e estados (Arthur, 30/11)
 ANUAL = "R$ 597"  # plano anual no PIX: pagamento único, 12 meses; o valor cobrado é PRECO em supabase/functions/radar-asaas/index.ts
 API_PIX = API + "-asaas"
+ANUAL_CENT, MES_CENT = int(ANUAL[3:].replace(".", "")) * 100, int(PRECO_REAIS + PRECO_CENT)
+def reais(cent): return f"R$ {cent // 100},{cent % 100:02d}"  # contas do bloco de planos: saem dos dois preços acima, nunca escritas à mão
 DIFERENCA = (f"No mensal você paga {PRECO} no cartão de crédito, com renovação automática até cancelar. No anual você paga {ANUAL} uma vez só, no PIX, e usa por 12 meses, "
              "sem renovação automática: economiza 2 meses em relação ao mensal. O acesso é o mesmo nos dois: todos os ramos, os 27 estados e o download para Excel.")
 INDEXNOW = "8d1c2f0a6b7e4c39a5f1e2d3c4b5a697"  # chave pública do IndexNow (Bing/Yandex), não é segredo
@@ -59,6 +61,7 @@ def prazo(fim, hoje_iso):
 
 
 KIT = os.path.join(os.path.dirname(__file__), "kit")
+PREMIUM = open(os.path.join(KIT, "premium.css"), encoding="utf-8").read()  # visual v5 (27/12): camada única de estilo, vale para todas as páginas
 CONTATO = "contato@editaisnoradar.com.br"  # caixa de contato do serviço, a mesma dos e-mails de divulgação
 # O texto do kit v4 foi escrito para compra avulsa; o produto é assinatura mensal. Corrige só fatos (botões de crescimento ficam como estão).
 CORRECOES = [
@@ -86,7 +89,7 @@ CORRECOES = [
      '<li><a href="{{URL_HOME}}regras.html">Regras e reembolso</a></li><li><a href="{{URL_HOME}}fornecedores.html">Para fornecedores</a></li><li><a href="{{URL_HOME}}painel/">Área do assinante</a></li></ul>'),
     ('</nav><a class="btn btn--sm header-cta"', '<a href="{{URL_HOME}}fornecedores.html">Para fornecedores</a><a href="{{URL_HOME}}painel/">Área do assinante</a></nav><a class="btn btn--sm header-cta"'),
     # títulos de bloco: CAIXA ALTA (já no kit) com Sora
-    ("</style>", 'h2,h3,h4{font-family:Sora,"Plus Jakarta Sans",system-ui,sans-serif}</style>'),
+    ("</style>", 'h2,h3,h4{font-family:Sora,"Plus Jakarta Sans",system-ui,sans-serif}' + PREMIUM + "</style>"),
 ]
 HTML_CRU = {"GRADE_RAMOS", "GRADE_UFS", "LISTA_EDITAIS", "MENSAGEM", "ABERTOS", "AMOSTRA_HOME"}  # já montados aqui, com escape feito
 
@@ -250,10 +253,10 @@ def amostra_home(dados, gerado):
 
 
 def item_ramo(ramo, n):
-    u = f'<use href="#i-{ramo}"/>'
+    u, qtd = f'<use href="#i-{ramo}"/>', f"{n:,}".replace(",", ".")
     return (f'<li><a class="card-ramo" href="{BASE}/{ramo}/"><span class="ico-wrap"><span class="i4" style="--dl:-0s" aria-hidden="true"><span class="cube"><span class="tile"></span>'
             + "".join(f'<svg class="l{i}" viewBox="0 0 24 24">{u}</svg>' for i in (1, 2, 3))
-            + f'</span></span></span><strong>{e(CAT[ramo]["nome"])}</strong><span class="qtd"><b>{n}</b> editais abertos</span></a></li>')
+            + f'</span></span></span><strong>{e(CAT[ramo]["nome"])}</strong><span class="qtd"><b>{qtd}</b> editais abertos</span></a></li>')
 
 
 def item_uf(ramo, uf, n):
@@ -448,7 +451,7 @@ def paginas_assinatura(dados, refs):
 <li><svg viewBox="0 0 24 24" aria-hidden=true><path d="M5 12l5 5L20 7"/></svg>Sem fidelidade e sem multa</li></ul>
 <p class=ck-fine>Cobrança no cartão de crédito, renovada automaticamente todo mês até você cancelar pelo painel.</p></div>
 {cartao_pix(len(dados))}</section>
-<h2>Exemplos do que está no painel</h2>{tabela(amostra, 3)}<p class=mu>+ {max(len(todas) - len(amostra), 0)} editais no painel do assinante.</p>
+<h2>Editais que já estão no painel</h2>{tabela(amostra, 3)}<p class=mu>+ {max(len(todas) - len(amostra), 0)} editais no painel do assinante.</p>
 <h2>Perguntas frequentes</h2>
 <details><summary>Qual a diferença entre mensal e anual?</summary><p>{DIFERENCA}</p></details>
 <details><summary>Como recebo o acesso?</summary><p>No mensal, você cadastra o cartão no Mercado Pago e volta para o nosso site. No anual, você paga o PIX pelo QR Code ou copia-e-cola. Nos dois, o acesso é liberado assim que o pagamento for aprovado e enviamos um link de acesso para o seu e-mail.</p></details>
@@ -659,7 +662,8 @@ def main():
                        DESCRICAO="Editais recebendo propostas no PNCP por ramo e estado, conferidos com o registro oficial. Lista grátis e painel completo.",
                        GRADE_RAMOS="".join(itens) or "<li>atualizando…</li>", TOTAL_EDITAIS=f"{len(todas):,}".replace(",", "."), TOTAL_VALOR=curto(soma(todas)),
                        N_URGENTES=sum(1 for l in todas if prazo(l["fim_propostas"], HOJE_ISO)), AMOSTRA_HOME=amostra_home(dados, gerado),
-                       LINHA_PRECO=f"Assinatura: {PRECO} no cartão ou {ANUAL}/ano no PIX (12 meses)", N_ESTADOS=len(ufs),
+                       PRECO_REAIS=PRECO_REAIS, PRECO_CENT=PRECO_CENT, ANUAL_NUM=ANUAL[3:], ANUAL_MES=reais(ANUAL_CENT // 12),
+                       ANUAL_ECONOMIA=reais(12 * MES_CENT - ANUAL_CENT), N_RAMOS=len(dados), LINHA_PRECO=f"Assinatura: {PRECO} no cartão ou {ANUAL}/ano no PIX (12 meses)", N_ESTADOS=len(ufs),
                        ATUALIZADO=atualizado(refs), ABERTOS=abertos("Editais abertos", refs), refs=refs))
     for a in ("hero.mp4", "hero.jpg", "favicon.svg"):
         os.makedirs(os.path.join(DOCS, "assets"), exist_ok=True); shutil.copy(os.path.join(KIT, "assets", a), os.path.join(DOCS, "assets", a))

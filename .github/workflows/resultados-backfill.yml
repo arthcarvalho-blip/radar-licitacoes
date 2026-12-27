@@ -1,0 +1,28 @@
+name: resultados-backfill
+
+# Robô sem IA: vencedores e preços do histórico (editais encerrados desde 30/11/2026), na ordem de supabase/backfill_resultados.sql.
+# Horários (16h10 e 23h10 de Brasília): depois do radar-diario, que começa às 6h10 e pode ir até o meio-dia, e depois da coleta do dia (13h10 e 20h10).
+# Mesmo grupo do workflow `resultados`: as duas coletas nunca rodam juntas. Se o radar-diario estiver rodando, esta não começa, ou para.
+on:
+  schedule: [{cron: "10 19 * * *"}, {cron: "10 2 * * *"}]
+  workflow_dispatch:
+concurrency: {group: resultados, cancel-in-progress: false}
+permissions: {contents: read, actions: read}
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Coletar histórico
+        env:
+          RADAR_URL: "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar"
+          RADAR_ADMIN: "${{ secrets.RADAR_ADMIN }}"
+          GITHUB_TOKEN: "${{ github.token }}"
+          FILA: backfill
+          LIMITE: "200"
+          MAX_CHAMADAS: "500"
+          PAUSA: "3"
+        run: python gerador/resultados.py

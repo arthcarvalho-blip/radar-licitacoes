@@ -78,7 +78,7 @@ h2{letter-spacing:-.015em;line-height:1.12}
 .grid-ramos .card-ramo::after{content:"";position:absolute;right:24px;top:40px;width:9px;height:9px;border:solid var(--ouro-e);border-width:1.8px 1.8px 0 0;transform:rotate(45deg);transition:transform .3s var(--ease)}.grid-ramos .card-ramo:hover::after{transform:translateX(4px) rotate(45deg)}
 .card-uf{min-height:0}.card-uf .uf{font-family:Sora,sans-serif;font-weight:700;background:none;color:var(--navy);-webkit-text-fill-color:var(--navy)}
 
-/* painel de exemplo */
+/* painel ilustrado */
 .led{padding:1px;box-shadow:0 50px 90px -40px #000;background:rgba(246,220,156,.5)}.led::before,.led::after{display:none}
 .led,.led-in,.led .dash{border-radius:16px}.dash-btn{border-radius:8px;animation:none}
 .dash-row,.dash-row:nth-child(n){box-shadow:none;background:#fff}

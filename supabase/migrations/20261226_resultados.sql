@@ -8,6 +8,7 @@ create table if not exists radar.coleta_resultados (
   ultima_tentativa timestamptz,
   ultimo_status text,
   proximo_em timestamptz,
+  prioridade smallint not null default 0, -- 0 = dia a dia (rota salvar); 1 a 4 = histórico, na ordem de supabase/backfill_resultados.sql
   criado_em timestamptz not null default now(),
   atualizado_em timestamptz not null default now()
 );

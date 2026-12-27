@@ -2,7 +2,7 @@
 Pede a fila ao servidor (resultados_pendentes), consulta um edital por vez e devolve as linhas (resultados_salvar).
 Repetir a coleta do mesmo edital não duplica: a chave de cada linha é calculada no servidor.
 Uso: RADAR_URL=... RADAR_ADMIN=... python gerador/resultados.py
-Ajustes por ambiente: LIMITE (editais, 50), MAX_CHAMADAS (pedidos ao PNCP, 800), PAUSA (segundos entre pedidos, 3).
+Ajustes por ambiente: LIMITE (editais, 50), MAX_CHAMADAS (pedidos ao PNCP, 800), PAUSA (segundos entre pedidos, 3), FILA (backfill = histórico; vazio = dia a dia).
 O log do Actions é público: só contagens e o número do edital, nunca nome ou documento de fornecedor.
 """
 import collections, json, os, re, sys, time, unicodedata, urllib.error, urllib.request
@@ -12,6 +12,7 @@ UA = {"User-Agent": "radar-licitacoes/1.0 (dados abertos PNCP)", "Accept": "appl
 LIMITE = int(os.environ.get("LIMITE") or 50)
 MAX_CHAMADAS = int(os.environ.get("MAX_CHAMADAS") or 800)
 PAUSA = float(os.environ.get("PAUSA") or 3)
+FILA = os.environ.get("FILA") or ""
 FREIO_429, MAX_429 = 60, 10  # segundos parados a cada 429; recusas seguidas da mesma chamada até desistir do edital
 ESPERAS = (5, 20, 60)  # depois de cada tentativa que falhou por 5xx ou rede (a última não espera)
 TAM_PAGINA = 500  # sem tamanhoPagina o PNCP devolve só 10 itens (visto em 26/12/2026)
@@ -41,7 +42,7 @@ class Falhou(Exception):
     """O PNCP não respondeu a uma chamada depois de todas as tentativas."""
 
 
-chamadas, _ultima, _olhou = 0, 0.0, 0.0
+chamadas, recusas_429, _ultima, _olhou = 0, 0, 0.0, 0.0
 
 
 def chave(ncp):
@@ -90,7 +91,7 @@ def diario_rodando():
 
 def pncp(caminho):
     """GET com ritmo. Devolve lista; 204, corpo vazio e 404 = []."""
-    global chamadas, _ultima, _olhou
+    global chamadas, recusas_429, _ultima, _olhou
     falhas = recusas = 0
     while True:
         if chamadas >= MAX_CHAMADAS: raise Parar(f"limite de {MAX_CHAMADAS} chamadas")
@@ -108,7 +109,7 @@ def pncp(caminho):
         except urllib.error.HTTPError as e:
             if e.code == 404: return []
             if e.code == 429:
-                recusas += 1
+                recusas += 1; recusas_429 += 1
                 if recusas >= MAX_429: raise Falhou("HTTP 429")
                 time.sleep(FREIO_429); continue
             if e.code < 500: raise Falhou(f"HTTP {e.code}")
@@ -168,8 +169,9 @@ def main():
     global _olhou
     if diario_rodando():
         print("::notice::o radar-diario está rodando; a coleta de resultados fica para o próximo horário"); return 0
-    _olhou = time.monotonic()
-    fila = servidor("resultados_pendentes", extra=f"&limite={LIMITE}")
+    _olhou = t0 = time.monotonic()
+    fila = servidor("resultados_pendentes", extra=f"&limite={LIMITE}" + (f"&fila={FILA}" if FILA else ""))
+    por_setor, por_uf = collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter)
     contagem, linhas_total, nao_salvos, feitos = collections.Counter(), 0, 0, 0
     print(f"{len(fila)} edital(is) na fila desta rodada", flush=True)
     for ed in fila:
@@ -190,9 +192,11 @@ def main():
         except Exception as e:
             nao_salvos += 1; feitos += 1; print(f"  {numero}: não foi salvo ({type(e).__name__}{f' {e.code}' if isinstance(e, urllib.error.HTTPError) else ''})", flush=True)
             continue
-        feitos += 1; contagem[status] += 1; linhas_total += len(linhas)
+        feitos += 1; contagem[status] += 1; por_setor[ed.get("setor")][status] += 1; por_uf[ed.get("uf")][status] += 1; linhas_total += len(linhas)
         print(f"  {numero}: {status}, {len(linhas)} linha(s), {r['novas']} nova(s), {chamadas - antes} chamada(s)", flush=True)
     print(f"fim: {dict(contagem)}, {linhas_total} linha(s), {chamadas} chamada(s) ao PNCP, {len(fila) - feitos} edital(is) desta rodada ficaram na fila", flush=True)
+    print(f"tempo: {(time.monotonic() - t0) / 60:.1f} min; {chamadas / max(1, feitos):.1f} chamada(s) por edital; {recusas_429} recusa(s) 429", flush=True)
+    for nome, d in (("setor", por_setor), ("UF", por_uf)): print(f"por {nome}: " + "; ".join(f"{k}: {dict(v)}" for k, v in sorted(d.items(), key=lambda x: str(x[0]))), flush=True)
     return 1 if nao_salvos else 0
 
 

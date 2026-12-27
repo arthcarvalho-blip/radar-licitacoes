@@ -67,6 +67,14 @@ def testes():
     caso("rotas só com a chave de admin", [rota(a, c, None)[0] for a, c in (("resultados_pendentes", None), ("resultados_salvar", {}), ("resultados_consulta", None))] == [404] * 3)
     st, p = rota("resultados_pendentes&limite=2"); caso("pendentes: respeita o limite, só prazo encerrado", st == 200 and len(p) == 2 and set(p[0]) == {"numero_controle", "cnpj_orgao", "ano", "sequencial", "uf", "orgao_nome", "setor", "encerramento", "tentativas"}
          and {x["sequencial"] for x in rota("resultados_pendentes")[1]} == {1, 2, 3}, p[0])
+    # histórico: fila própria, por prioridade, uma passada por todos antes das novas tentativas
+    hist = lambda n, dias, uf: linha(n, -dias, uf=uf); H = {"epi": [hist(101, 9, "MG")], "mobiliario": [hist(102, 9, "MG"), hist(103, 9, "MG")], "alimentos": [hist(103, 9, "MG"), hist(104, 9, "SP"), hist(1, 9, "SP")], "uniformes": [hist(105, 9, "MG"), hist(106, -3, "MG"), hist(107, 60, "MG")]}
+    for k, v in H.items(): P.sql(f"insert into radar.relatorios (ramo, gerado, linhas) values ('{k}', '2026-12-10', $q${json.dumps(v)}$q$)")
+    bf = open(os.path.join(P.RAIZ, "supabase", "backfill_resultados.sql"), encoding="utf-8").read(); P.sql(bf); P.sql(bf)
+    caso("histórico: só encerrados desde 30/11, na ordem pedida, sem mexer no que já estava na fila", P.sql("select string_agg(sequencial||':'||prioridade||':'||setor, ' ' order by prioridade, sequencial) from radar.coleta_resultados where sequencial>100 or prioridade>0") == "103:1:alimentos 105:1:uniformes 104:2:alimentos 102:3:mobiliario 101:4:epi")
+    P.sql("update radar.coleta_resultados set tentativas=1 where sequencial=103"); s = lambda q: [x["sequencial"] for x in rota("resultados_pendentes" + q)[1]]
+    caso("histórico e dia a dia não se misturam; nova tentativa vai para o fim", s("&fila=backfill") == [105, 104, 102, 101, 103] and set(s("")) == {1, 2, 3}, s("&fila=backfill"))
+    P.sql("delete from radar.coleta_resultados where sequencial>100")
     # coleta: 1 com resultados, 2 sem itens (204), 3 com itens sem resultado
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Pncp); threading.Thread(target=srv.serve_forever, daemon=True).start()
     r.BASE = f"http://127.0.0.1:{srv.server_port}"; raiz = lambda n: f"/v1/orgaos/{CNPJ}/compras/2026/{n}/itens"

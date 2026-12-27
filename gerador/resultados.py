@@ -48,7 +48,7 @@ def mapear(item, r):
     """Um resultado do PNCP -> uma linha de radar.resultados. Em registro de preços há vários por item, e todos entram."""
     data = lambda k: (r.get(k) or "")[:10] or None
     texto = lambda v: None if v is None or v == "" else str(v)
-    return {"numero_item": item["numeroItem"], "descricao_item": item.get("descricao"), "unidade_medida": item.get("unidadeMedida"),
+    return {"numero_item": item["numeroItem"], "descricao_item": item.get("descricao"), "unidade_medida": (item.get("unidadeMedida") or "").strip() or None,
             "quantidade_homologada": r.get("quantidadeHomologada"), "valor_unitario_homologado": r.get("valorUnitarioHomologado"),
             "valor_total_homologado": r.get("valorTotalHomologado"), "percentual_desconto": r.get("percentualDesconto"),
             "ni_fornecedor": texto(r.get("niFornecedor")), "tipo_pessoa": texto(r.get("tipoPessoa")), "nome_fornecedor": r.get("nomeRazaoSocialFornecedor"),

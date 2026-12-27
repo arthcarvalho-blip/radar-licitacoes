@@ -18,3 +18,8 @@ Não verificado: Lighthouse (não rodou neste ambiente). Fontes: Google Fonts; f
 ## v4.3
 - Primeiro bloco: fundo azul-marinho com brilho dourado, título em serifa (Fraunces, via Google Fonts; cai para Georgia se não carregar), título começa em "Editais abertos...".
 - Faixa de números mais discreta (cartões claros, detalhe dourado) e com contagem animada em todos os números (aceita prefixo/sufixo como "R$ ... mi").
+
+## v5 — visual premium (27/12/2026)
+- `premium.css`: camada única de estilo, somada ao fim do CSS de todas as páginas por `PREMIUM` em `site/build.py`. Só azul-marinho e dourado, ícones de traço único, varredura de radar no topo e nos planos.
+- Página inicial: bloco `#planos` depois de "Antes de comprar". Economia no ano e valor por mês são calculados dos dois preços em `site/build.py`; não escrever à mão.
+- `fornecedores.html` (projeto vizinho) mantém as próprias cores.

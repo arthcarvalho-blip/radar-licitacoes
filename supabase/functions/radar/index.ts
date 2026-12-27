@@ -696,8 +696,10 @@ async function rotaResultados(req: Request, url: URL, acao: string): Promise<Res
   const filtro = (k: string) => (url.searchParams.get(k) ?? "").trim() || null;
 
   if (acao === "resultados_pendentes") { // só prazo já encerrado; o que espera há mais tempo vem primeiro, senão os editais novos nunca deixam a vez para as novas tentativas
+    // fila=backfill: histórico, separado do dia a dia; primeiro uma passada por todos, na ordem de prioridade, e só depois as novas tentativas
     return json(await sql`select numero_controle, cnpj_orgao, ano, sequencial, uf, orgao_nome, setor, encerramento, tentativas from radar.coleta_resultados
-      where proximo_em <= now() and encerramento <= now() and tentativas < ${MAX_TENTATIVAS_RESULTADO} order by proximo_em, encerramento desc limit ${limite(50, 200)}`);
+      where proximo_em <= now() and encerramento <= now() and tentativas < ${MAX_TENTATIVAS_RESULTADO} and (prioridade > 0) = ${url.searchParams.get("fila") === "backfill"}
+      order by case when prioridade > 0 then (tentativas > 0)::int else 0 end, prioridade, proximo_em, encerramento desc limit ${limite(50, 200)}`);
   }
 
   if (acao === "resultados_salvar") {

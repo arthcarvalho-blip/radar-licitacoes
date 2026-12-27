@@ -66,6 +66,15 @@ def unitario():
         except r.Parar: pass
     finally:
         r.urllib.request.urlopen, r.time.sleep = abrir, dormir; r.chamadas, r.MAX_CHAMADAS = 0, 800
+    # PNCP fora do ar: 3 editais seguidos sem resposta encerram a rodada; um que responde zera a conta
+    salvos, guardado = [], (r.servidor, r.coletar, r.salvar, r.diario_rodando)
+    def coletar(ed):
+        if ed["cai"]: raise r.Falhou("URLError")
+        return "sem_resultado", []
+    r.coletar, r.diario_rodando, r.salvar = coletar, lambda: False, lambda n, s, l: salvos.append(s) or {"novas": 0}
+    r.servidor = lambda *a, **k: [{"numero_controle": str(i), "cai": c == "x"} for i, c in enumerate("xx.xxx..")]
+    try: assert r.main() == 0 and salvos == ["erro", "erro", "sem_resultado", "erro", "erro", "erro"], salvos
+    finally: r.servidor, r.coletar, r.salvar, r.diario_rodando = guardado
     print("unitário: ok")
 
 

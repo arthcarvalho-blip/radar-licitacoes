@@ -16,6 +16,7 @@ PAUSA = float(os.environ.get("PAUSA") or 3)
 FILA = os.environ.get("FILA") or ""
 FREIO_429, MAX_429 = 60, 10  # segundos parados a cada 429; recusas seguidas da mesma chamada até desistir do edital
 ESPERAS = (5, 20, 60)  # depois de cada tentativa que falhou por 5xx ou rede (a última não espera)
+MAX_SEGUIDAS = 3  # editais seguidos sem resposta do PNCP até encerrar a rodada: é queda, e o resto da fila não gasta tentativa
 TAM_PAGINA = 500  # sem tamanhoPagina o PNCP devolve só 10 itens (visto em 26/12/2026)
 CONFERIR_DIARIO = 120  # segundos entre uma olhada e outra no radar-diario
 CATALOGO = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalogo.json"), encoding="utf-8"))
@@ -159,16 +160,16 @@ def main():
     _olhou = t0 = time.monotonic()
     fila = servidor("resultados_pendentes", extra=f"&limite={LIMITE}" + (f"&fila={FILA}" if FILA else ""))
     por_setor, por_uf = collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter)
-    contagem, linhas_total, nao_salvos, feitos = collections.Counter(), 0, 0, 0
+    contagem, linhas_total, nao_salvos, feitos, seguidas = collections.Counter(), 0, 0, 0, 0
     print(f"{len(fila)} edital(is) na fila desta rodada", flush=True)
     for ed in fila:
         numero, antes = ed["numero_controle"], chamadas
         try:
-            status, linhas = coletar(ed)
+            status, linhas = coletar(ed); seguidas = 0
         except Parar as e:
             print(f"parou: {e}", flush=True); break
         except Falhou as e:
-            status, linhas = "erro", []; print(f"  {numero}: PNCP não respondeu ({e})", flush=True)
+            status, linhas = "erro", []; seguidas += 1; print(f"  {numero}: PNCP não respondeu ({e})", flush=True)
         try:
             try:
                 r = salvar(numero, status, linhas)
@@ -181,6 +182,8 @@ def main():
             continue
         feitos += 1; contagem[status] += 1; por_setor[ed.get("setor")][status] += 1; por_uf[ed.get("uf")][status] += 1; linhas_total += len(linhas)
         print(f"  {numero}: {status}, {len(linhas)} linha(s), {r['novas']} nova(s), {chamadas - antes} chamada(s)", flush=True)
+        if seguidas >= MAX_SEGUIDAS:
+            print(f"::warning::PNCP fora do ar: {seguidas} editais seguidos sem resposta; o resto da fila fica para o próximo horário", flush=True); break
     print(f"fim: {dict(contagem)}, {linhas_total} linha(s), {chamadas} chamada(s) ao PNCP, {len(fila) - feitos} edital(is) desta rodada ficaram na fila", flush=True)
     print(f"tempo: {(time.monotonic() - t0) / 60:.1f} min; {chamadas / max(1, feitos):.1f} chamada(s) por edital; {recusas_429} recusa(s) 429", flush=True)
     for nome, d in (("setor", por_setor), ("UF", por_uf)): print(f"por {nome}: " + "; ".join(f"{k}: {dict(v)}" for k, v in sorted(d.items(), key=lambda x: str(x[0]))), flush=True)

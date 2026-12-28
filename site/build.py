@@ -266,8 +266,8 @@ def curto(v): return next((f"R$ {v / d:.1f} {u}".replace(".", ",") for d, u in (
 
 LISTA_JS = """<script>(function(s){
   const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
-  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
-  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia'), curto=lista.querySelector('[data-bloco=curto]');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0;if(curto)curto.hidden=!lista.querySelector('.edital[data-curto]')};
   tirar();
   const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
   while(cartoes().length<__N__&&novos.length)lista.insertBefore(novos.shift(),reserva);
@@ -275,22 +275,44 @@ LISTA_JS = """<script>(function(s){
 })(document.currentScript)</script>"""
 
 
+BLOCOS = (("tempo", "Dá tempo", "Editais com mais prazo para montar a proposta."),
+          ("curto", "Prazo curto", "Dispensas, que costumam ter prazo menor, e editais que fecham nos próximos dias."))
+
+
+def prazo_curto(l):
+    """Dispensa ou edital que fecha em menos de 5 dias: vai para o segundo bloco da lista grátis (acordado em 28/12)."""
+    if (l["modalidade"] or "").startswith("Dispensa"): return True
+    return bool(l["fim_propostas"]) and (dt.date.fromisoformat(l["fim_propostas"][:10]) - dt.date.fromisoformat(HOJE_ISO)).days < 5
+
+
+def numero(l):
+    """'76175884000187-1-000544/2026' -> '544/2026': sequencial e ano do registro no PNCP, que diferenciam dois editais do mesmo órgão."""
+    m = re.search(r"-(\d+)/(\d{4})$", l["id"])
+    return f"{int(m[1])}/{m[2]}" if m else l["id"]
+
+
 def cartoes(linhas, n=10):
     """Cartões do kit (cartao-edital.html); o próprio modelo desfoca os últimos. Edital com prazo vencido não aparece: sai na montagem e,
-    como a página fica horas no ar, também no navegador (LISTA_JS), que põe no lugar os da reserva: tantos quantos vencem até o meio-dia de amanhã."""
+    como a página fica horas no ar, também no navegador (LISTA_JS), que põe no lugar os da reserva: tantos quantos vencem até o meio-dia de amanhã.
+    Dois blocos: "Dá tempo" primeiro e até 5 cartões de "Prazo curto" no fim. Só o prazo curto vence com a página no ar, então a reserva é dele."""
     m = open(os.path.join(KIT, "cartao-edital.html"), encoding="utf-8").read()
     m = m[m.index("<article"):]
     vivos = [l for l in linhas if not l["fim_propostas"] or l["fim_propostas"] > AGORA_BRT]
     limite = (dt.date.fromisoformat(HOJE_ISO) + dt.timedelta(days=1)).isoformat() + "T12:00"
-    reserva = min(sum(1 for l in vivos if l["fim_propostas"] and l["fim_propostas"] <= limite), 120)
-    out = []
-    for l in vivos[:n + reserva]:
+    curtos = [l for l in vivos if prazo_curto(l)]
+    folga = [l for l in vivos if not prazo_curto(l)][:n - min(len(curtos), n // 2)]
+    reserva = min(sum(1 for l in curtos if l["fim_propostas"] and l["fim_propostas"] <= limite), 120)
+    out, n_curtos = [], n - len(folga)
+    for l in folga + curtos[:n_curtos + reserva]:
         v = {"PRAZO": fmt_data(l["fim_propostas"]), "SELO": prazo(l["fim_propostas"], HOJE_ISO), "ORGAO": nome_proprio(l["orgao"], l["municipio"]),
-             "MUNICIPIO_UF": f"{l['municipio'] or ''}/{l['uf']}".lstrip("/"), "VALOR": brl(l["valor_estimado"]), "OBJETO": l["objeto"][:220], "LINK_PNCP": l["link"]}
-        c = m.replace('<article class="edital"', f'<article class="edital" data-ate="{e(l["fim_propostas"][:16])}"', 1)
+             "MUNICIPIO_UF": f"{l['municipio'] or ''}/{l['uf']}".lstrip("/"), "VALOR": brl(l["valor_estimado"]), "OBJETO": l["objeto"][:220], "LINK_PNCP": l["link"], "NUMERO": numero(l)}
+        c = m.replace('<article class="edital"', f'<article class="edital" data-ate="{e(l["fim_propostas"][:16])}"{" data-curto" if prazo_curto(l) else ""}', 1)
         for k, x in v.items(): c = c.replace("{{" + k + "}}", e(x))
         out.append(c.replace('<span class="seal"></span>', "").replace('<span class="seal">', f'<span class="seal" data-fim="{e(l["fim_propostas"][:10])}">'))
-    return ("".join(out[:n]) + f'<p class="lista-vazia"{" hidden" if out else ""}>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p>'
+    def bloco(i, cs):
+        chave, tit, sub = BLOCOS[i]
+        return f'<div class="lista-tit" data-bloco="{chave}"><h3>{tit}</h3><p>{sub}</p></div>' + "".join(cs) if cs else ""
+    return (bloco(0, out[:len(folga)]) + bloco(1, out[len(folga):n]) + f'<p class="lista-vazia"{" hidden" if out else ""}>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p>'
             + (f"<template>{''.join(out[n:])}</template>" if out[n:] else "") + LISTA_JS.replace("__N__", str(n)))
 
 
@@ -500,7 +522,7 @@ def paginas_assinatura(dados, refs):
 <div id=erro class=av hidden>Digite um e-mail válido para continuar. <b>Nada foi cobrado.</b></div>
 <section class=ck><div class=ck-l>
 <span class=ck-tag><i></i>{atualizado(refs)}</span>
-<h1 class=ck-h>Todas as licitações abertas do Brasil, <em>num painel só</em></h1>
+<h1 class=ck-h>Os editais abertos de {len(dados)} setores, separados por estado, <em>num painel só</em></h1>
 <p class=ck-p>Todos os dias lemos os editais que estão recebendo propostas no PNCP, conferimos cada um no registro oficial e entregamos no seu painel, com filtros e Excel.</p>
 <div class=ck-st><div><b>{format(len(todas), ',').replace(',', '.')}</b>{abertos("Editais abertos", refs)}</div><div><b>{sum(1 for l in todas if prazo(l['fim_propostas'], HOJE_ISO))}</b><span>encerram em até 7 dias</span></div><div><b>{n_ufs}</b><span>estados com editais</span></div></div>
 <ol class=ck-pas><li><b>1</b><span>Digite seu e-mail</span></li><li><b>2</b><span>Pague no cartão ou no PIX</span></li><li><b>3</b><span>Entre na Área do assinante assim que o pagamento for aprovado</span></li></ol></div>
@@ -716,7 +738,7 @@ def main():
         urls.append(pagina_ramo("02-ramo.html", f"{ramo}/index.html", ramo, "BR", linhas, f"Licitações abertas de {nome}",
                                 "Editais recebendo propostas em todo o Brasil, atualizados todos os dias.", ref,
                                 f"Licitações abertas de {nome.lower()} em {dia} — {len(linhas)} editais",
-                                f"{len(linhas)} editais de {nome.lower()} recebendo propostas no Brasil. Lista grátis dos que encerram primeiro e painel completo.",
+                                f"{len(linhas)} editais de {nome.lower()} recebendo propostas no Brasil. Lista grátis e painel completo.",
                                 GRADE_UFS="".join(item_uf(ramo, uf, len(v)) for uf, v in validas.items())))
         for uf, v in validas.items():
             urls.append(pagina_ramo("03-ramo-estado.html", f"{ramo}/{uf.lower()}.html", ramo, uf, v, f"Licitações de {nome} em {UFN[uf]}",
@@ -737,7 +759,7 @@ def main():
         os.makedirs(os.path.join(DOCS, "assets"), exist_ok=True); shutil.copy(os.path.join(KIT, "assets", a), os.path.join(DOCS, "assets", a))
     shutil.copy(os.path.join(KIT, "assets", "favicon.svg"), os.path.join(DOCS, "favicon.svg"))
     pagina("Como funciona — Licitações no Radar", "Como o relatório é feito, o que vem na planilha e como receber.", f"""<h1>Como funciona</h1>
-<ol><li>Veja grátis, em cada página de ramo e estado, quantos editais estão abertos e os que encerram primeiro.</li>
+<ol><li>Veja grátis, em cada página de ramo e estado, quantos editais estão abertos e uma parte deles, com link oficial.</li>
 <li>Assine por {PRECO} no cartão de crédito, pelo Mercado Pago. A assinatura renova sozinha todo mês até você cancelar.</li>
 <li>Prefere pagar uma vez só? O <a href="{BASE}/assinar-pix.html">plano anual no PIX</a> sai por {ANUAL_MES}/mês: {ANUAL} à vista, 12 meses, e não renova sozinho.</li>
 <li>O painel é liberado assim que o pagamento for aprovado, o que pode levar alguns minutos. Depois, é só digitar seu e-mail na Área do assinante: enviamos um link de acesso (sem senha).</li>

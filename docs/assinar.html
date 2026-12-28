@@ -778,6 +778,9 @@ main.casca .ck-fine{color:#5b6880}
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
 /* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
 .lista:not(.is-locked)+.lock-cta{margin-top:18px}
+/* lista grátis em dois blocos e número do edital no cartão */
+.lista-tit{display:grid;gap:4px;margin-top:4px}.lista-tit:not(:first-child){margin-top:26px}.lista-tit h3{font-size:1.1rem;color:var(--navy)}.lista-tit p{margin:0;color:var(--tx-2);font-size:.92rem}
+.edital-foot{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}.edital-num{color:var(--tx-2);font-size:.86rem;font-weight:600}
 </style>
 </head>
 <body><div id="faixa-data" role="status" hidden></div>
@@ -855,7 +858,7 @@ details{background:var(--card);border:1px solid var(--li);border-radius:12px;pad
 <div id=erro class=av hidden>Digite um e-mail válido para continuar. <b>Nada foi cobrado.</b></div>
 <section class=ck><div class=ck-l>
 <span class=ck-tag><i></i>Atualizado em 28/12/2026 às 10:03</span>
-<h1 class=ck-h>Todas as licitações abertas do Brasil, <em>num painel só</em></h1>
+<h1 class=ck-h>Os editais abertos de 8 setores, separados por estado, <em>num painel só</em></h1>
 <p class=ck-p>Todos os dias lemos os editais que estão recebendo propostas no PNCP, conferimos cada um no registro oficial e entregamos no seu painel, com filtros e Excel.</p>
 <div class=ck-st><div><b>3.218</b><span data-abertos="Editais abertos">Editais abertos em 28/12/2026</span></div><div><b>653</b><span>encerram em até 7 dias</span></div><div><b>27</b><span>estados com editais</span></div></div>
 <ol class=ck-pas><li><b>1</b><span>Digite seu e-mail</span></li><li><b>2</b><span>Pague no cartão ou no PIX</span></li><li><b>3</b><span>Entre na Área do assinante assim que o pagamento for aprovado</span></li></ol></div>

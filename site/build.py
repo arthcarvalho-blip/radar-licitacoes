@@ -131,7 +131,7 @@ HTML_CRU = {"REEMBOLSO", "GRADE_RAMOS", "GRADE_UFS", "LISTA_EDITAIS", "MENSAGEM"
 
 def pontos(*lugares):
     """Pontos que acendem quando a varredura do radar passa: (ângulo a partir do alto, distância do centro em %). A volta leva 11 s e começa em 62 graus."""
-    return "".join(f'<i class="pt" style="left:{50 + r * math.sin(math.radians(a)):.1f}%;top:{50 - r * math.cos(math.radians(a)):.1f}%;animation-delay:{(a - 62) % 360 / 360 * 11 - 11:.2f}s"></i>' for a, r in lugares)
+    return "".join(f'<i class="pt" style="left:{50 + r * math.sin(math.radians(a)):.1f}%;top:{50 - r * math.cos(math.radians(a)):.1f}%;--t:{(a - 62) % 360 / 360 * 11 - 11:.2f}s"></i>' for a, r in lugares)
 PONTOS = f'<span class="pts" aria-hidden="true">{pontos((20, 44), (75, 47), (118, 45), (165, 43), (212, 46), (262, 47), (300, 44), (342, 40))}</span>'
 RADAR = f'<div class="radar" aria-hidden="true">{pontos((25, 32), (80, 21), (140, 38), (195, 26), (238, 41), (275, 30), (318, 37), (350, 18))}</div>'
 

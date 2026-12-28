@@ -697,7 +697,7 @@ h3{font-weight:700;letter-spacing:.01em}
     var target=parseFloat(raw);if(isNaN(target))return;
     var t0=null,dur=1700;
     function f(n){try{return n.toLocaleString('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec})}catch(e){return n.toFixed(dec)}}
-    (function step(t){if(!t0)t0=t;var p=Math.min((t-t0)/dur,1),e=1-Math.pow(1-p,4);el.textContent=pre+f(target*e)+suf;if(p<1)requestAnimationFrame(step);else el.textContent=txt})(performance.now?performance.now():0);
+    requestAnimationFrame(function step(t){if(t0===null)t0=t;var p=Math.max(0,Math.min((t-t0)/dur,1)),e=1-Math.pow(1-p,4);el.textContent=pre+f(target*e)+suf;if(p<1)requestAnimationFrame(step);else el.textContent=txt});
   }
   if(hasIO){var co=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){count(e.target);co.unobserve(e.target)}})},{threshold:.6});$('[data-count]').forEach(function(e){co.observe(e)})}
 

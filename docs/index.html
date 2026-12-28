@@ -785,12 +785,12 @@ main.casca .ck-fine{color:#5b6880}
 .cta-band .radar{width:620px;right:-180px;top:50%;margin-top:-310px}.cta-band>div:not(.radar){position:relative;z-index:1}
 .herovid .pts{position:absolute;z-index:-1;left:50%;top:50%;width:128%;aspect-ratio:1;margin:-64% 0 0 -64%}
 @media(max-width:560px){.herovid .pts{width:112%;margin:-56% 0 0 -56%}}
+@view-transition{navigation:auto}
+.site-header{view-transition-name:topo}
 @media(prefers-reduced-motion:no-preference){
- @view-transition{navigation:auto}
- .site-header{view-transition-name:topo}
  .fx{animation:corre 70s linear infinite}.faixa-uf:hover .fx,.faixa-uf.fora .fx{animation-play-state:paused}
  @keyframes corre{to{transform:translateX(-50%)}}
- .pt{animation:acende 11s linear infinite}
+ .pt{animation:acende 11s linear var(--t) infinite}
  @keyframes acende{0%{opacity:1;transform:scale(1.9)}9%{opacity:.95;transform:scale(1)}60%,99%{opacity:.18;transform:scale(1)}100%{opacity:1;transform:scale(1.9)}}
   .hero::before,.dark::before{content:"";display:block;position:absolute;inset:-20%;pointer-events:none;-webkit-mask:none;mask:none;background:radial-gradient(closest-side,rgba(74,124,214,.26),transparent) 0 0/60% 70% no-repeat;animation:passeia 19s ease-in-out infinite alternate}
  @keyframes passeia{from{transform:translate(-6%,-4%)}to{transform:translate(48%,26%)}}
@@ -828,6 +828,17 @@ main.casca .ck-fine{color:#5b6880}
  .pl{transition:opacity .7s var(--ease),transform .7s var(--ease),border-color .3s}.pl:hover{border-color:rgba(246,220,156,.6)}
   @supports selector(::details-content){.faq{interpolate-size:allow-keywords}.faq details::details-content{height:0;overflow:clip;opacity:0;transition:height .4s var(--ease),opacity .35s,content-visibility .4s allow-discrete}.faq details[open]::details-content{height:auto;opacity:1}}
 }
+@media(prefers-reduced-motion:reduce){
+ .js .mv{opacity:0}.js .mv-in{animation:surge 1s ease-out var(--mvd,0s) backwards!important}
+ @keyframes surge{from{opacity:0}}
+ .radar::before,.herovid::before{animation:varre 22s linear infinite!important}
+ .pt{animation:clareia 22s linear calc(var(--t)*2) infinite!important}
+ @keyframes clareia{0%,100%{opacity:1}50%,96%{opacity:.18}}
+ .mv-in .i4 .l3{stroke-dasharray:70;animation:desenha-s 1.6s ease-out calc(var(--mvd,0s) + .2s) backwards!important}
+ @keyframes desenha-s{from{stroke-dashoffset:70}to{stroke-dashoffset:0}}
+ .faq details[open] .ans{animation:surge .5s ease-out!important}
+ .btn,.card-ramo,.edital,.pl,.site-footer a{transition:border-color .3s,box-shadow .3s,background-color .3s,color .3s!important}
+}
 @media print{.mv{opacity:1!important}}
 </style>
 <script type="application/ld+json">
@@ -849,7 +860,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="hero-note hero-note--free"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Veja grátis uma parte dos editais abertos</span></p>
   <p class="hero-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg><span>Sem cadastro.</span></p>
  </div>
- <div class="herovid"><span class="pts" aria-hidden="true"><i class="pt" style="left:65.0%;top:8.7%;animation-delay:-1.28s"></i><i class="pt" style="left:95.4%;top:37.8%;animation-delay:-10.60s"></i><i class="pt" style="left:89.7%;top:71.1%;animation-delay:-9.29s"></i><i class="pt" style="left:61.1%;top:91.5%;animation-delay:-7.85s"></i><i class="pt" style="left:25.6%;top:89.0%;animation-delay:-6.42s"></i><i class="pt" style="left:3.5%;top:56.5%;animation-delay:-4.89s"></i><i class="pt" style="left:11.9%;top:28.0%;animation-delay:-3.73s"></i><i class="pt" style="left:37.6%;top:12.0%;animation-delay:-2.44s"></i></span><div class="hv-frame"><video autoplay muted loop playsinline preload="metadata" poster="assets/hero.jpg" aria-label="Um trabalhador de EPI e um empresário conversando em um depósito, olhando um tablet"><source src="assets/hero.mp4" type="video/mp4"></video></div>
+ <div class="herovid"><span class="pts" aria-hidden="true"><i class="pt" style="left:65.0%;top:8.7%;--t:-1.28s"></i><i class="pt" style="left:95.4%;top:37.8%;--t:-10.60s"></i><i class="pt" style="left:89.7%;top:71.1%;--t:-9.29s"></i><i class="pt" style="left:61.1%;top:91.5%;--t:-7.85s"></i><i class="pt" style="left:25.6%;top:89.0%;--t:-6.42s"></i><i class="pt" style="left:3.5%;top:56.5%;--t:-4.89s"></i><i class="pt" style="left:11.9%;top:28.0%;--t:-3.73s"></i><i class="pt" style="left:37.6%;top:12.0%;--t:-2.44s"></i></span><div class="hv-frame"><video autoplay muted loop playsinline preload="metadata" poster="assets/hero.jpg" aria-label="Um trabalhador de EPI e um empresário conversando em um depósito, olhando um tablet"><source src="assets/hero.mp4" type="video/mp4"></video></div>
 <span class="float-tag float-tag--a"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg> Conferido no PNCP</span><span class="float-tag float-tag--b"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg> Atualizado em 28/12/2026 às 10:03</span></div>
 </div></section>
 <section class="bigstats" aria-label="Números do dia"><div class="wrap"><ul><li class="reveal" style="--d:0.00s"><span class="bs-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-landmark"/></svg></span><b data-count="1">3.218</b><span data-abertos="Editais abertos">Editais abertos em 28/12/2026</span></li><li class="reveal" style="--d:0.08s"><span class="bs-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg></span><b data-count="1">R$ 8,3 bi</b><span>em valor estimado nos editais</span></li><li class="reveal" style="--d:0.16s"><span class="bs-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg></span><b data-count="1">27</b><span>estados cobertos</span></li><li class="reveal bs-seal" style="--d:.24s"><span class="bs-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg></span><b>PNCP</b><span>fonte oficial dos dados</span><em>Portal Nacional de Contratações Públicas</em></li></ul></div></section>
@@ -907,7 +918,7 @@ main.casca .ck-fine{color:#5b6880}
   <a class="btn btn--ghost" href="https://licitacoesnoradar.com.br/assinar.html">Ver planos <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></div>
  <div class="reveal"><div class="faq"><details><summary>O que vem na planilha?<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="ans"><p>Para cada edital aberto: órgão, município/UF, modalidade, valor estimado, data de abertura e de encerramento das propostas, objeto completo, link oficial do PNCP e link do sistema onde se envia a proposta.</p></div></details><details><summary>Como funciona o pagamento?<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="ans"><p>O mensal é cobrado no cartão de crédito, pelo Mercado Pago. O anual é pago no PIX, pelo Asaas. Não há boleto. Depois da aprovação, você entra na Área do assinante por um link enviado ao seu e-mail, sem senha.</p></div></details><details><summary>Qual a diferença entre mensal e anual?<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="ans"><p>O mensal custa R$ 59,90/mês no cartão, todo mês, e você cancela quando quiser. O anual sai por R$ 49,75/mês: R$ 597 à vista no PIX, pagamento único, 12 meses de acesso, sem cobrança todo mês. No mensal, 12 meses dão R$ 718,80. No anual: R$ 597. Economia de R$ 121,80 — dois meses. O acesso é o mesmo nos dois: todos os ramos, os 27 estados e o download para Excel. Quer testar? Mensal. Quer o ano inteiro pelo menor valor por mês? Anual.</p></div></details><details><summary>Como funciona o reembolso?<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="ans"><p>Vale para qualquer plano, mensal ou anual: você tem até 7 dias depois do pagamento para pedir, sem explicar o motivo. No mensal, peça com um clique na Área do assinante. No anual no PIX, peça por <a href="mailto:contato@editaisnoradar.com.br">contato@editaisnoradar.com.br</a>. Veja a <a href="https://licitacoesnoradar.com.br/regras.html#reembolso">política de reembolso</a>.</p></div></details><details><summary>Com que frequência a planilha é atualizada?<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="ans"><p>Todos os dias buscamos de novo os editais que estão recebendo propostas no PNCP e conferimos cada um no registro oficial. A data da última atualização aparece no topo de cada página.</p><p>Prazos podem mudar depois da publicação. Por isso, confirme sempre no link oficial do PNCP antes de enviar sua proposta.</p></div></details><details><summary>Vocês são do governo?<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="ans"><p>Não. O Licitações no Radar é um serviço independente que organiza dados públicos do PNCP. Não temos vínculo com o governo, com o PNCP ou com os órgãos que publicam os editais. Usamos os dados públicos do PNCP, a fonte oficial das contratações. 98,2% dos municípios já publicaram lá; o restante tem prazo legal até 01/04/2027.</p></div></details><details><summary>Em que formato recebo os dados?<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="ans"><p>Na Área do assinante, com filtros, e em planilha Excel (.xlsx) para baixar, que abre também em Google Planilhas e em outros programas de planilha. Você filtra, ordena e usa como quiser no seu computador ou celular.</p></div></details></div></div>
 </div></section>
-<section style="padding-block:0"><div class="wrap"><div class="cta-band reveal"><div class="radar" aria-hidden="true"><i class="pt" style="left:63.5%;top:21.0%;animation-delay:-1.13s"></i><i class="pt" style="left:70.7%;top:46.4%;animation-delay:-10.45s"></i><i class="pt" style="left:74.4%;top:79.1%;animation-delay:-8.62s"></i><i class="pt" style="left:43.3%;top:75.1%;animation-delay:-6.94s"></i><i class="pt" style="left:15.2%;top:71.7%;animation-delay:-5.62s"></i><i class="pt" style="left:20.1%;top:47.4%;animation-delay:-4.49s"></i><i class="pt" style="left:25.2%;top:22.5%;animation-delay:-3.18s"></i><i class="pt" style="left:46.9%;top:32.3%;animation-delay:-2.20s"></i></div>
+<section style="padding-block:0"><div class="wrap"><div class="cta-band reveal"><div class="radar" aria-hidden="true"><i class="pt" style="left:63.5%;top:21.0%;--t:-1.13s"></i><i class="pt" style="left:70.7%;top:46.4%;--t:-10.45s"></i><i class="pt" style="left:74.4%;top:79.1%;--t:-8.62s"></i><i class="pt" style="left:43.3%;top:75.1%;--t:-6.94s"></i><i class="pt" style="left:15.2%;top:71.7%;--t:-5.62s"></i><i class="pt" style="left:20.1%;top:47.4%;--t:-4.49s"></i><i class="pt" style="left:25.2%;top:22.5%;--t:-3.18s"></i><i class="pt" style="left:46.9%;top:32.3%;--t:-2.20s"></i></div>
 <div><h2>Seu próximo contrato pode estar aqui.</h2><p style="margin-top:10px">Todos os setores e estados num painel, com filtros e Excel.</p><p class="cta-preco">R$ 59,90/mês no cartão ou R$ 49,75/mês no anual (R$ 597 no PIX, 12 meses)</p></div>
 <div class="row"><a class="btn btn--light" href="https://licitacoesnoradar.com.br/assinar.html">Começar a crescer agora <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></div></div></div></section>
 </main>
@@ -946,7 +957,7 @@ main.casca .ck-fine{color:#5b6880}
     var target=parseFloat(raw);if(isNaN(target))return;
     var t0=null,dur=1700;
     function f(n){try{return n.toLocaleString('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec})}catch(e){return n.toFixed(dec)}}
-    (function step(t){if(!t0)t0=t;var p=Math.min((t-t0)/dur,1),e=1-Math.pow(1-p,4);el.textContent=pre+f(target*e)+suf;if(p<1)requestAnimationFrame(step);else el.textContent=txt})(performance.now?performance.now():0);
+    requestAnimationFrame(function step(t){if(t0===null)t0=t;var p=Math.max(0,Math.min((t-t0)/dur,1)),e=1-Math.pow(1-p,4);el.textContent=pre+f(target*e)+suf;if(p<1)requestAnimationFrame(step);else el.textContent=txt});
   }
   if(hasIO){var co=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){count(e.target);co.unobserve(e.target)}})},{threshold:.6});$('[data-count]').forEach(function(e){co.observe(e)})}
 
@@ -994,10 +1005,12 @@ main.casca .ck-fine{color:#5b6880}
 </script>
 <script>(function(){
   var d=document;
-  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!('IntersectionObserver' in window))return;
   // Só esconde o que ainda está abaixo da tela: nada pisca na abertura e, sem JavaScript, tudo aparece.
   var alvo='.grid-cards>li,.trust2 li,.edital:not(.locked),.lock-cta,.faq details,.site-footer .rd>*';
   if(!/\/(painel\/|fornecedores|assinar)/.test(location.pathname))alvo+=',main.casca h2,main.casca ol>li';
+  // Na versão suave o kit não anima os blocos dele; aqui eles só esmaecem.
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)alvo+=',.reveal:not(.grid-cards)';
   var visto=new WeakSet();
   var io=new IntersectionObserver(function(es){
     var n=0;
@@ -1011,7 +1024,7 @@ main.casca .ck-fine{color:#5b6880}
     });
   },{rootMargin:'0px 0px -3% 0px'});
   [].forEach.call(d.querySelectorAll(alvo),function(el){io.observe(el)});
-  d.addEventListener('animationend',function(e){if(e.animationName==='sobe')e.target.classList.remove('mv-in')});
+  d.addEventListener('animationend',function(e){if(e.animationName==='sobe'||(e.animationName==='surge'&&e.target.classList.contains('mv-in')))e.target.classList.remove('mv-in')});
   // Fora da tela, a faixa para.
   var f=d.querySelector('.faixa-uf');
   if(f)new IntersectionObserver(function(es){f.classList.toggle('fora',!es[es.length-1].isIntersecting)}).observe(f);

@@ -1,5 +1,5 @@
 
-/* ===== movimento (28/12): só transform e opacity; tudo desliga com "reduzir movimento" =====
+/* ===== movimento (28/12): só transform e opacity; com "reduzir movimento" ligado no aparelho entra a versão suave, no fim do arquivo =====
    Para voltar ao site parado, tire MOVIMENTO_CSS e MOVIMENTO_JS da montagem em site/build.py. */
 /* rodapé */
 .site-footer .radar{width:640px;right:-240px;bottom:-330px;opacity:.5}
@@ -25,12 +25,12 @@
 .cta-band .radar{width:620px;right:-180px;top:50%;margin-top:-310px}.cta-band>div:not(.radar){position:relative;z-index:1}
 .herovid .pts{position:absolute;z-index:-1;left:50%;top:50%;width:128%;aspect-ratio:1;margin:-64% 0 0 -64%}
 @media(max-width:560px){.herovid .pts{width:112%;margin:-56% 0 0 -56%}}
+@view-transition{navigation:auto}
+.site-header{view-transition-name:topo}
 @media(prefers-reduced-motion:no-preference){
- @view-transition{navigation:auto}
- .site-header{view-transition-name:topo}
  .fx{animation:corre 70s linear infinite}.faixa-uf:hover .fx,.faixa-uf.fora .fx{animation-play-state:paused}
  @keyframes corre{to{transform:translateX(-50%)}}
- .pt{animation:acende 11s linear infinite}
+ .pt{animation:acende 11s linear var(--t) infinite}
  @keyframes acende{0%{opacity:1;transform:scale(1.9)}9%{opacity:.95;transform:scale(1)}60%,99%{opacity:.18;transform:scale(1)}100%{opacity:1;transform:scale(1.9)}}
  /* luz que passeia nos fundos escuros */
  .hero::before,.dark::before{content:"";display:block;position:absolute;inset:-20%;pointer-events:none;-webkit-mask:none;mask:none;background:radial-gradient(closest-side,rgba(74,124,214,.26),transparent) 0 0/60% 70% no-repeat;animation:passeia 19s ease-in-out infinite alternate}
@@ -74,5 +74,18 @@
  .pl{transition:opacity .7s var(--ease),transform .7s var(--ease),border-color .3s}.pl:hover{border-color:rgba(246,220,156,.6)}
  /* perguntas abrem deslizando */
  @supports selector(::details-content){.faq{interpolate-size:allow-keywords}.faq details::details-content{height:0;overflow:clip;opacity:0;transition:height .4s var(--ease),opacity .35s,content-visibility .4s allow-discrete}.faq details[open]::details-content{height:auto;opacity:1}}
+}
+/* versão suave: quem desligou as animações do aparelho vê esmaecimentos e o radar devagar, sem deslocamento, zoom ou faixa correndo.
+   O !important vence a regra do kit que zera toda animação nesse modo. */
+@media(prefers-reduced-motion:reduce){
+ .js .mv{opacity:0}.js .mv-in{animation:surge 1s ease-out var(--mvd,0s) backwards!important}
+ @keyframes surge{from{opacity:0}}
+ .radar::before,.herovid::before{animation:varre 22s linear infinite!important}
+ .pt{animation:clareia 22s linear calc(var(--t)*2) infinite!important}
+ @keyframes clareia{0%,100%{opacity:1}50%,96%{opacity:.18}}
+ .mv-in .i4 .l3{stroke-dasharray:70;animation:desenha-s 1.6s ease-out calc(var(--mvd,0s) + .2s) backwards!important}
+ @keyframes desenha-s{from{stroke-dashoffset:70}to{stroke-dashoffset:0}}
+ .faq details[open] .ans{animation:surge .5s ease-out!important}
+ .btn,.card-ramo,.edital,.pl,.site-footer a{transition:border-color .3s,box-shadow .3s,background-color .3s,color .3s!important}
 }
 @media print{.mv{opacity:1!important}}

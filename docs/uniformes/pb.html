@@ -785,12 +785,12 @@ main.casca .ck-fine{color:#5b6880}
 .cta-band .radar{width:620px;right:-180px;top:50%;margin-top:-310px}.cta-band>div:not(.radar){position:relative;z-index:1}
 .herovid .pts{position:absolute;z-index:-1;left:50%;top:50%;width:128%;aspect-ratio:1;margin:-64% 0 0 -64%}
 @media(max-width:560px){.herovid .pts{width:112%;margin:-56% 0 0 -56%}}
+@view-transition{navigation:auto}
+.site-header{view-transition-name:topo}
 @media(prefers-reduced-motion:no-preference){
- @view-transition{navigation:auto}
- .site-header{view-transition-name:topo}
  .fx{animation:corre 70s linear infinite}.faixa-uf:hover .fx,.faixa-uf.fora .fx{animation-play-state:paused}
  @keyframes corre{to{transform:translateX(-50%)}}
- .pt{animation:acende 11s linear infinite}
+ .pt{animation:acende 11s linear var(--t) infinite}
  @keyframes acende{0%{opacity:1;transform:scale(1.9)}9%{opacity:.95;transform:scale(1)}60%,99%{opacity:.18;transform:scale(1)}100%{opacity:1;transform:scale(1.9)}}
   .hero::before,.dark::before{content:"";display:block;position:absolute;inset:-20%;pointer-events:none;-webkit-mask:none;mask:none;background:radial-gradient(closest-side,rgba(74,124,214,.26),transparent) 0 0/60% 70% no-repeat;animation:passeia 19s ease-in-out infinite alternate}
  @keyframes passeia{from{transform:translate(-6%,-4%)}to{transform:translate(48%,26%)}}
@@ -828,6 +828,17 @@ main.casca .ck-fine{color:#5b6880}
  .pl{transition:opacity .7s var(--ease),transform .7s var(--ease),border-color .3s}.pl:hover{border-color:rgba(246,220,156,.6)}
   @supports selector(::details-content){.faq{interpolate-size:allow-keywords}.faq details::details-content{height:0;overflow:clip;opacity:0;transition:height .4s var(--ease),opacity .35s,content-visibility .4s allow-discrete}.faq details[open]::details-content{height:auto;opacity:1}}
 }
+@media(prefers-reduced-motion:reduce){
+ .js .mv{opacity:0}.js .mv-in{animation:surge 1s ease-out var(--mvd,0s) backwards!important}
+ @keyframes surge{from{opacity:0}}
+ .radar::before,.herovid::before{animation:varre 22s linear infinite!important}
+ .pt{animation:clareia 22s linear calc(var(--t)*2) infinite!important}
+ @keyframes clareia{0%,100%{opacity:1}50%,96%{opacity:.18}}
+ .mv-in .i4 .l3{stroke-dasharray:70;animation:desenha-s 1.6s ease-out calc(var(--mvd,0s) + .2s) backwards!important}
+ @keyframes desenha-s{from{stroke-dashoffset:70}to{stroke-dashoffset:0}}
+ .faq details[open] .ans{animation:surge .5s ease-out!important}
+ .btn,.card-ramo,.edital,.pl,.site-footer a{transition:border-color .3s,box-shadow .3s,background-color .3s,color .3s!important}
+}
 @media print{.mv{opacity:1!important}}
 </style>
 <script type="application/ld+json">
@@ -840,7 +851,7 @@ main.casca .ck-fine{color:#5b6880}
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <header class="site-header"><div class="wrap"><a class="brand" href="https://licitacoesnoradar.com.br/" aria-label="Licitações no Radar — página inicial"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#logo-mark"/></svg><span>Licitações no Radar<small>Serviço independente</small></span></a><nav class="nav" aria-label="Principal"><a href="https://licitacoesnoradar.com.br/">Início</a><a href="#lista">Editais abertos</a><a href="#comprar">Planilha completa</a><a href="https://licitacoesnoradar.com.br/fornecedores.html">Para fornecedores</a><a href="https://licitacoesnoradar.com.br/painel/">Área do assinante</a></nav><a class="btn btn--sm header-cta" href="#comprar">Liberar oportunidades</a></div></header>
 <main id="conteudo">
-<section class="page-hero hero"><div class="radar" aria-hidden="true"><i class="pt" style="left:63.5%;top:21.0%;animation-delay:-1.13s"></i><i class="pt" style="left:70.7%;top:46.4%;animation-delay:-10.45s"></i><i class="pt" style="left:74.4%;top:79.1%;animation-delay:-8.62s"></i><i class="pt" style="left:43.3%;top:75.1%;animation-delay:-6.94s"></i><i class="pt" style="left:15.2%;top:71.7%;animation-delay:-5.62s"></i><i class="pt" style="left:20.1%;top:47.4%;animation-delay:-4.49s"></i><i class="pt" style="left:25.2%;top:22.5%;animation-delay:-3.18s"></i><i class="pt" style="left:46.9%;top:32.3%;animation-delay:-2.20s"></i></div><div class="grid-floor" aria-hidden="true"></div><div class="wrap">
+<section class="page-hero hero"><div class="radar" aria-hidden="true"><i class="pt" style="left:63.5%;top:21.0%;--t:-1.13s"></i><i class="pt" style="left:70.7%;top:46.4%;--t:-10.45s"></i><i class="pt" style="left:74.4%;top:79.1%;--t:-8.62s"></i><i class="pt" style="left:43.3%;top:75.1%;--t:-6.94s"></i><i class="pt" style="left:15.2%;top:71.7%;--t:-5.62s"></i><i class="pt" style="left:20.1%;top:47.4%;--t:-4.49s"></i><i class="pt" style="left:25.2%;top:22.5%;--t:-3.18s"></i><i class="pt" style="left:46.9%;top:32.3%;--t:-2.20s"></i></div><div class="grid-floor" aria-hidden="true"></div><div class="wrap">
  <div style="display:grid;gap:18px;align-content:center;position:relative;z-index:2">
   <span class="eyebrow eb-pncp"><b class="pncp">PNCP</b><span>Dados públicos · Atualizado em 28/12/2026 às 08:50</span></span>
   <h1>Licitações de Uniformes e fardamento em Paraíba</h1>
@@ -957,7 +968,7 @@ main.casca .ck-fine{color:#5b6880}
     var target=parseFloat(raw);if(isNaN(target))return;
     var t0=null,dur=1700;
     function f(n){try{return n.toLocaleString('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec})}catch(e){return n.toFixed(dec)}}
-    (function step(t){if(!t0)t0=t;var p=Math.min((t-t0)/dur,1),e=1-Math.pow(1-p,4);el.textContent=pre+f(target*e)+suf;if(p<1)requestAnimationFrame(step);else el.textContent=txt})(performance.now?performance.now():0);
+    requestAnimationFrame(function step(t){if(t0===null)t0=t;var p=Math.max(0,Math.min((t-t0)/dur,1)),e=1-Math.pow(1-p,4);el.textContent=pre+f(target*e)+suf;if(p<1)requestAnimationFrame(step);else el.textContent=txt});
   }
   if(hasIO){var co=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){count(e.target);co.unobserve(e.target)}})},{threshold:.6});$('[data-count]').forEach(function(e){co.observe(e)})}
 
@@ -1007,10 +1018,12 @@ main.casca .ck-fine{color:#5b6880}
 </script>
 <script>(function(){
   var d=document;
-  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!('IntersectionObserver' in window))return;
   // Só esconde o que ainda está abaixo da tela: nada pisca na abertura e, sem JavaScript, tudo aparece.
   var alvo='.grid-cards>li,.trust2 li,.edital:not(.locked),.lock-cta,.faq details,.site-footer .rd>*';
   if(!/\/(painel\/|fornecedores|assinar)/.test(location.pathname))alvo+=',main.casca h2,main.casca ol>li';
+  // Na versão suave o kit não anima os blocos dele; aqui eles só esmaecem.
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)alvo+=',.reveal:not(.grid-cards)';
   var visto=new WeakSet();
   var io=new IntersectionObserver(function(es){
     var n=0;
@@ -1024,7 +1037,7 @@ main.casca .ck-fine{color:#5b6880}
     });
   },{rootMargin:'0px 0px -3% 0px'});
   [].forEach.call(d.querySelectorAll(alvo),function(el){io.observe(el)});
-  d.addEventListener('animationend',function(e){if(e.animationName==='sobe')e.target.classList.remove('mv-in')});
+  d.addEventListener('animationend',function(e){if(e.animationName==='sobe'||(e.animationName==='surge'&&e.target.classList.contains('mv-in')))e.target.classList.remove('mv-in')});
   // Fora da tela, a faixa para.
   var f=d.querySelector('.faixa-uf');
   if(f)new IntersectionObserver(function(es){f.classList.toggle('fora',!es[es.length-1].isIntersecting)}).observe(f);

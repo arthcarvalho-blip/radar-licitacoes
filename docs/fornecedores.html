@@ -785,12 +785,12 @@ main.casca .ck-fine{color:#5b6880}
 .cta-band .radar{width:620px;right:-180px;top:50%;margin-top:-310px}.cta-band>div:not(.radar){position:relative;z-index:1}
 .herovid .pts{position:absolute;z-index:-1;left:50%;top:50%;width:128%;aspect-ratio:1;margin:-64% 0 0 -64%}
 @media(max-width:560px){.herovid .pts{width:112%;margin:-56% 0 0 -56%}}
+@view-transition{navigation:auto}
+.site-header{view-transition-name:topo}
 @media(prefers-reduced-motion:no-preference){
- @view-transition{navigation:auto}
- .site-header{view-transition-name:topo}
  .fx{animation:corre 70s linear infinite}.faixa-uf:hover .fx,.faixa-uf.fora .fx{animation-play-state:paused}
  @keyframes corre{to{transform:translateX(-50%)}}
- .pt{animation:acende 11s linear infinite}
+ .pt{animation:acende 11s linear var(--t) infinite}
  @keyframes acende{0%{opacity:1;transform:scale(1.9)}9%{opacity:.95;transform:scale(1)}60%,99%{opacity:.18;transform:scale(1)}100%{opacity:1;transform:scale(1.9)}}
   .hero::before,.dark::before{content:"";display:block;position:absolute;inset:-20%;pointer-events:none;-webkit-mask:none;mask:none;background:radial-gradient(closest-side,rgba(74,124,214,.26),transparent) 0 0/60% 70% no-repeat;animation:passeia 19s ease-in-out infinite alternate}
  @keyframes passeia{from{transform:translate(-6%,-4%)}to{transform:translate(48%,26%)}}
@@ -827,6 +827,17 @@ main.casca .ck-fine{color:#5b6880}
  .edital:hover{transform:translateY(-4px)}
  .pl{transition:opacity .7s var(--ease),transform .7s var(--ease),border-color .3s}.pl:hover{border-color:rgba(246,220,156,.6)}
   @supports selector(::details-content){.faq{interpolate-size:allow-keywords}.faq details::details-content{height:0;overflow:clip;opacity:0;transition:height .4s var(--ease),opacity .35s,content-visibility .4s allow-discrete}.faq details[open]::details-content{height:auto;opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){
+ .js .mv{opacity:0}.js .mv-in{animation:surge 1s ease-out var(--mvd,0s) backwards!important}
+ @keyframes surge{from{opacity:0}}
+ .radar::before,.herovid::before{animation:varre 22s linear infinite!important}
+ .pt{animation:clareia 22s linear calc(var(--t)*2) infinite!important}
+ @keyframes clareia{0%,100%{opacity:1}50%,96%{opacity:.18}}
+ .mv-in .i4 .l3{stroke-dasharray:70;animation:desenha-s 1.6s ease-out calc(var(--mvd,0s) + .2s) backwards!important}
+ @keyframes desenha-s{from{stroke-dashoffset:70}to{stroke-dashoffset:0}}
+ .faq details[open] .ans{animation:surge .5s ease-out!important}
+ .btn,.card-ramo,.edital,.pl,.site-footer a{transition:border-color .3s,box-shadow .3s,background-color .3s,color .3s!important}
 }
 @media print{.mv{opacity:1!important}}
 </style>
@@ -991,7 +1002,7 @@ b.disabled=false;});})();
     var target=parseFloat(raw);if(isNaN(target))return;
     var t0=null,dur=1700;
     function f(n){try{return n.toLocaleString('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec})}catch(e){return n.toFixed(dec)}}
-    (function step(t){if(!t0)t0=t;var p=Math.min((t-t0)/dur,1),e=1-Math.pow(1-p,4);el.textContent=pre+f(target*e)+suf;if(p<1)requestAnimationFrame(step);else el.textContent=txt})(performance.now?performance.now():0);
+    requestAnimationFrame(function step(t){if(t0===null)t0=t;var p=Math.max(0,Math.min((t-t0)/dur,1)),e=1-Math.pow(1-p,4);el.textContent=pre+f(target*e)+suf;if(p<1)requestAnimationFrame(step);else el.textContent=txt});
   }
   if(hasIO){var co=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){count(e.target);co.unobserve(e.target)}})},{threshold:.6});$('[data-count]').forEach(function(e){co.observe(e)})}
 
@@ -1039,10 +1050,12 @@ b.disabled=false;});})();
 </script>
 <script>(function(){
   var d=document;
-  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!('IntersectionObserver' in window))return;
   // Só esconde o que ainda está abaixo da tela: nada pisca na abertura e, sem JavaScript, tudo aparece.
   var alvo='.grid-cards>li,.trust2 li,.edital:not(.locked),.lock-cta,.faq details,.site-footer .rd>*';
   if(!/\/(painel\/|fornecedores|assinar)/.test(location.pathname))alvo+=',main.casca h2,main.casca ol>li';
+  // Na versão suave o kit não anima os blocos dele; aqui eles só esmaecem.
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)alvo+=',.reveal:not(.grid-cards)';
   var visto=new WeakSet();
   var io=new IntersectionObserver(function(es){
     var n=0;
@@ -1056,7 +1069,7 @@ b.disabled=false;});})();
     });
   },{rootMargin:'0px 0px -3% 0px'});
   [].forEach.call(d.querySelectorAll(alvo),function(el){io.observe(el)});
-  d.addEventListener('animationend',function(e){if(e.animationName==='sobe')e.target.classList.remove('mv-in')});
+  d.addEventListener('animationend',function(e){if(e.animationName==='sobe'||(e.animationName==='surge'&&e.target.classList.contains('mv-in')))e.target.classList.remove('mv-in')});
   // Fora da tela, a faixa para.
   var f=d.querySelector('.faixa-uf');
   if(f)new IntersectionObserver(function(es){f.classList.toggle('fora',!es[es.length-1].isIntersecting)}).observe(f);

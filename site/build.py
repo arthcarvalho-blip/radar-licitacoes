@@ -16,8 +16,15 @@ ANUAL = "R$ 597"  # plano anual no PIX: pagamento único, 12 meses; o valor cobr
 API_PIX = API + "-asaas"
 ANUAL_CENT, MES_CENT = int(ANUAL[3:].replace(".", "")) * 100, int(PRECO_REAIS + PRECO_CENT)
 def reais(cent): return f"R$ {cent // 100},{cent % 100:02d}"  # contas do bloco de planos: saem dos dois preços acima, nunca escritas à mão
-DIFERENCA = (f"No mensal você paga {PRECO} no cartão de crédito, com renovação automática até cancelar. No anual você paga {ANUAL} uma vez só, no PIX, e usa por 12 meses, "
-             "sem renovação automática: economiza 2 meses em relação ao mensal. O acesso é o mesmo nos dois: todos os ramos, os 27 estados e o download para Excel.")
+# Regra de apresentação (Arthur, 28/12): o número grande do anual é o valor por mês; o total vem menor, ao lado. Mensal primeiro, anual em destaque.
+ANUAL_MES, ECONOMIA = reais(ANUAL_CENT // 12), reais(12 * MES_CENT - ANUAL_CENT)
+ANUAL_REAIS, ANUAL_CENTS = ANUAL_MES[3:].split(",")
+ANUAL_DIA, MES_DIA = reais(round(ANUAL_CENT / 365)), reais(round(MES_CENT / 30))
+ANUAL_CURTO = f"{ANUAL_MES}/mês no anual ({ANUAL} no PIX, 12 meses)"
+CONTA_ANO = f"No mensal, 12 meses dão {reais(12 * MES_CENT)}. No anual: {ANUAL}. Economia de {ECONOMIA} — dois meses."  # mudou preço: conferir "dois meses"
+QUAL_PLANO = "Quer testar? Mensal. Quer o ano inteiro pelo menor valor por mês? Anual."
+DIFERENCA = (f"O mensal custa {PRECO} no cartão, todo mês, e você cancela quando quiser. O anual sai por {ANUAL_MES}/mês: {ANUAL} à vista no PIX, pagamento único, 12 meses de acesso, "
+             f"sem cobrança todo mês. {CONTA_ANO} O acesso é o mesmo nos dois, com 7 dias de garantia: todos os ramos, os 27 estados e o download para Excel. {QUAL_PLANO}")
 INDEXNOW = "8d1c2f0a6b7e4c39a5f1e2d3c4b5a697"  # chave pública do IndexNow (Bing/Yandex), não é segredo
 UFN = {"AC": "Acre", "AL": "Alagoas", "AP": "Amapá", "AM": "Amazonas", "BA": "Bahia", "CE": "Ceará", "DF": "Distrito Federal", "ES": "Espírito Santo",
        "GO": "Goiás", "MA": "Maranhão", "MT": "Mato Grosso", "MS": "Mato Grosso do Sul", "MG": "Minas Gerais", "PA": "Pará", "PB": "Paraíba",
@@ -69,16 +76,16 @@ CORRECOES = [
     ("Você recebe tudo num arquivo Excel, já organizado por ramo e por estado.", "Tudo fica no seu painel, com filtro por ramo e estado e download para Excel."),
     ("O pagamento é único e feito pelo Mercado Pago. Não pedimos cadastro: depois que o pagamento é confirmado, o download da planilha é liberado.",
      f"É uma assinatura de {PRECO} no cartão de crédito, pelo Mercado Pago, com renovação automática. Cancele quando quiser pelo painel, sem multa. "
-     f"Se preferir pagar uma vez só, há o plano anual no PIX: {ANUAL} por 12 meses. "
+     f"Se preferir pagar uma vez só, o plano anual sai por {ANUAL_MES}/mês: {ANUAL} no PIX, 12 meses. "
      "O painel é liberado assim que o pagamento for aprovado; para voltar depois, você recebe um link de acesso no e-mail (sem senha)."),
     ("Em planilha Excel (.xlsx), que abre também", "No painel do assinante, com filtros, e em planilha Excel (.xlsx) para baixar, que abre também"),
     ("Arquivo Excel (.xlsx), sem cadastro e sem mensalidade.", "Painel com todos os ramos e estados e download para Excel (.xlsx)."),
-    ("<small>pagamento único, sem mensalidade</small>", f"<small>renovação automática, cancele quando quiser. Ou {ANUAL} por 12 meses no PIX</small>"),
+    ("<small>pagamento único, sem mensalidade</small>", f"<small>renovação automática, cancele quando quiser. Ou {ANUAL_CURTO}</small>"),
     ("<span>pagamento único · reembolso em 7 dias</span>", "<span>cancele quando quiser · reembolso em 7 dias</span>"),
     # plano anual no PIX: rodapé de suporte (todas as páginas) e FAQ da página inicial
     ('<p>Suporte: <a href="mailto:{{CONTATO}}">{{CONTATO}}</a> — resposta em até 1 dia útil.</p>\n',
      '<p>Suporte: <a href="mailto:{{CONTATO}}">{{CONTATO}}</a> — resposta em até 1 dia útil.</p>\n'
-     f'<p>Planos: mensal no cartão, {PRECO}, ou <a href="{{{{URL_HOME}}}}assinar-pix.html">anual no PIX, {ANUAL} por 12 meses</a>.</p>\n'),
+     f'<p>Planos: mensal no cartão, {PRECO}, ou <a href="{{{{URL_HOME}}}}assinar-pix.html">anual, {ANUAL_MES}/mês ({ANUAL} no PIX, 12 meses)</a>.</p>\n'),
     ('<details><summary>Como funciona o reembolso?<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>',
      '<details><summary>Qual a diferença entre mensal e anual?<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>'
      f'<div class="ans"><p>{DIFERENCA}</p></div></details>'
@@ -215,6 +222,12 @@ def tabela(linhas, n=10):
 def soma(linhas): return sum(l["valor_estimado"] for l in linhas if 0 < (l["valor_estimado"] or 0) <= 1e9)  # acima de R$ 1 bi é erro do PNCP
 def unicos(dados):  # o mesmo edital pode estar em mais de um ramo; nos totais ele conta uma vez
     return list({l["id"]: l for v in dados.values() for l in v}.values())
+def ancora(refs, linhas):
+    """Tamanho da lista ao lado do preço. Valor e data saem do relatório; a data fica escrita para a frase continuar certa se a página envelhecer."""
+    v = curto(soma(linhas))
+    for a, b in ((" bi", " bilhões"), (" mi", " milhões")):
+        if v.endswith(a): v = v[:-len(a)] + b
+    return f"A lista de {dia_br(data_ref(refs))} soma {v} em compras públicas, em valor estimado. O Radar custa {ANUAL} pelo ano inteiro."
 def curto(v): return next((f"R$ {v / d:.1f} {u}".replace(".", ",") for d, u in ((1e9, "bi"), (1e6, "mi"), (1e3, "mil")) if v >= d), brl(v))
 
 
@@ -305,7 +318,7 @@ def bloco_compra(ramo, uf, n, valor_total):
 <p>No painel do assinante: órgão, município, modalidade, valor estimado (soma {e(brl(valor_total))}),
 abertura e encerramento das propostas, objeto completo e link oficial de cada edital, com filtro por estado e download para Excel.
 A assinatura vale para <b>todos os ramos e estados</b>, atualizados todos os dias.</p>
-<p><b>{PRECO}</b> no cartão de crédito pelo Mercado Pago, com renovação automática todo mês. Cancele quando quiser pelo painel. Ou <a href="{BASE}/assinar-pix.html">{ANUAL} por 12 meses no PIX</a>, pagamento único.</p>{botao(ramo, uf)}
+<p><b>{PRECO}</b> no cartão de crédito pelo Mercado Pago, com renovação automática todo mês. Cancele quando quiser pelo painel. Ou <a href="{BASE}/assinar-pix.html">{ANUAL_CURTO}</a>, pagamento único.</p>{botao(ramo, uf)}
 <p class=mu>Reembolso em até 7 dias pelo próprio painel.</p></div>"""
 
 
@@ -351,7 +364,7 @@ details{background:var(--card);border:1px solid var(--li);border-radius:12px;pad
 .ck-dia{color:#5d6779;font-size:.9rem;margin:0 0 18px}
 .ck-inc{list-style:none;padding:16px 0;margin:0 0 18px;border-top:1px solid #e8ecf3;border-bottom:1px solid #e8ecf3;display:grid;gap:10px}
 .ck-inc li{display:flex;gap:10px;font-size:.95rem}.ck-inc li:before{content:"✓";flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e8efff;color:#1f5eff;font-size:.72rem;font-weight:800}
-.ck-f{display:grid;gap:8px}.ck-f label{font-weight:700;font-size:.9rem}.ck-f label span{font-weight:500;color:#5d6779}
+.ck-f{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.ck-f label{font-weight:700;font-size:.9rem}.ck-f label span{font-weight:500;color:#5d6779}
 .ck-f input{font:inherit;padding:14px 16px;border:1.5px solid #dbe2ee;border-radius:12px;background:#f8fafd;transition:border-color .15s,box-shadow .15s}
 .av a{color:inherit}.ck-f+.ck-fine,.ck-f+noscript+.ck-fine,#px-exp{margin-top:14px}.ck-f .ck-er{margin:0;color:#b00020;font-size:.88rem;font-weight:600}
 .ck-f input:focus{outline:0;border-color:#1f5eff;background:#fff;box-shadow:0 0 0 4px rgba(31,94,255,.15)}
@@ -361,6 +374,8 @@ details{background:var(--card);border:1px solid var(--li);border-radius:12px;pad
 .ck-seg{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}.ck-seg li{display:flex;align-items:center;gap:8px;font-size:.85rem;color:#3d4757}
 .ck-seg svg{width:16px;height:16px;flex:none;fill:none;stroke:#0a7a55;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .ck-fine{font-size:.78rem;color:#8590a3;margin:14px 0 0;line-height:1.5}
+.ck-tot{font-size:1.02rem;font-weight:700;color:#0b1733;margin:8px 0 2px}.ck-l+.ck-pl{margin:0}.ck h2.ck-pl{grid-column:1/-1;color:#fff}.ck-ouro{box-shadow:0 0 0 3px #dfab42,0 24px 50px -20px rgba(0,0,0,.5)}
+.ck-ct{grid-column:1/-1;display:grid;gap:8px;color:#cfd9ee}.ck .ck-ct p{margin:0}.ck-ct b{color:#fff}.ck-ct .ck-anc{font-size:.9rem;color:#b9c6e0}
 @media(max-width:860px){.ck{grid-template-columns:minmax(0,1fr);padding:28px 20px;gap:28px;border-radius:22px}.ck-st b{font-size:1.35rem}.ck-card{padding:24px 20px}}
 @media(max-width:420px){.ck-st{grid-template-columns:1fr 1fr}.ck-pr{font-size:3rem}}</style>"""
 
@@ -392,9 +407,9 @@ PIX_CSS = """<style>.px{grid-template-columns:minmax(0,480px);justify-content:ce
 
 def cartao_pix(n_ramos):
     """Cartão do plano anual com o formulário (assinar.html e assinar-pix.html). method=post: sem JavaScript, CPF e e-mail não vão para o endereço."""
-    return f"""<div class=ck-card id=anual><div class=ck-top><span>Anual no PIX</span><span class=ck-sel>12 meses de acesso</span></div>
-<div class=ck-pr><small>R$</small>{ANUAL[3:]}</div><p class=ck-dia>Pagamento único, 12 meses de acesso. Economize 2 meses em relação ao mensal.</p>
-<ul class=ck-inc><li>Todos os ramos ({n_ramos}) e os 27 estados</li><li>Mesmo painel e Excel do plano mensal</li><li>Não renova sozinho</li></ul>
+    return f"""<div class="ck-card ck-ouro" id=anual><div class=ck-top><span>Anual</span><span class=ck-sel>Melhor valor por mês</span></div>
+<div class=ck-pr><small>R$</small>{ANUAL_REAIS}<sup>,{ANUAL_CENTS}</sup><span>/mês</span></div><p class=ck-tot>{ANUAL} à vista no PIX — 12 meses</p><p class=ck-dia>Você economiza {ECONOMIA} em relação ao mensal. Equivale a {ANUAL_DIA} por dia.</p>
+<ul class=ck-inc><li>Pagamento único, sem cobrança todo mês</li><li>12 meses de acesso</li><li>7 dias de garantia</li><li>Todos os ramos ({n_ramos}) e os 27 estados</li><li>Mesmo painel e Excel do plano mensal</li></ul>
 <form id=fp class=ck-f action="{API_PIX}?acao=criar_pix" method=post>
 <label for=pn>Nome completo ou razão social</label><input id=pn name=nome required minlength=3 maxlength=120 autocomplete=name>
 <label for=pd>CPF ou CNPJ <span>(só números)</span></label><input id=pd name=cpfCnpj required inputmode=numeric maxlength=18 autocomplete=off>
@@ -456,8 +471,9 @@ def paginas_assinatura(dados, refs):
 <p class=ck-p>Todos os dias lemos os editais que estão recebendo propostas no PNCP, conferimos cada um no registro oficial e entregamos no seu painel, com filtros e Excel.</p>
 <div class=ck-st><div><b>{format(len(todas), ',').replace(',', '.')}</b>{abertos("Editais abertos", refs)}</div><div><b>{sum(1 for l in todas if prazo(l['fim_propostas'], HOJE_ISO))}</b><span>encerram em até 7 dias</span></div><div><b>{n_ufs}</b><span>estados com editais</span></div></div>
 <ol class=ck-pas><li><b>1</b><span>Digite seu e-mail</span></li><li><b>2</b><span>Pague no cartão ou no PIX</span></li><li><b>3</b><span>Acesse o painel assim que o pagamento for aprovado</span></li></ol></div>
-<div class=ck-card><div class=ck-top><span>Plano mensal</span><span class=ck-sel>Acesso após aprovação</span></div>
-<div class=ck-pr><small>R$</small>{PRECO_REAIS}<sup>,{PRECO_CENT}</sup><span>/mês</span></div><p class=ck-dia>Menos de R$ 2 por dia · cancele quando quiser</p>
+<h2 class=ck-pl id=planos>Planos</h2>
+<div class=ck-card><div class=ck-top><span>Mensal</span><span class=ck-sel>Cancela quando quiser</span></div>
+<div class=ck-pr><small>R$</small>{PRECO_REAIS}<sup>,{PRECO_CENT}</sup><span>/mês</span></div><p class=ck-tot>No cartão, todo mês</p><p class=ck-dia>Cancela quando quiser. Equivale a {MES_DIA} por dia.</p>
 <ul class=ck-inc><li>Todos os ramos ({len(dados)}) e os 27 estados</li><li>Editais novos todos os dias</li><li>Filtros por ramo, estado e palavra</li><li>Download para Excel</li><li>Link oficial de cada edital</li></ul>
 <form id=fa class=ck-f action="{API}" method=get><input type=hidden name=acao value=assinar>
 <label for=em>Seu e-mail <span>(é com ele que você entra)</span></label>
@@ -467,7 +483,8 @@ def paginas_assinatura(dados, refs):
 <li><svg viewBox="0 0 24 24" aria-hidden=true><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>Reembolso do último pagamento em até 7 dias</li>
 <li><svg viewBox="0 0 24 24" aria-hidden=true><path d="M5 12l5 5L20 7"/></svg>Sem fidelidade e sem multa</li></ul>
 <p class=ck-fine>Cobrança no cartão de crédito, renovada automaticamente todo mês até você cancelar pelo painel.</p></div>
-{cartao_pix(len(dados))}</section>
+{cartao_pix(len(dados))}
+<div class=ck-ct><p>{CONTA_ANO}</p><p><b>Qual escolher?</b> {QUAL_PLANO}</p><p class=ck-anc>{ancora(refs, todas)}</p></div></section>
 <h2>Editais que já estão no painel</h2>{tabela(amostra, 3)}<p class=mu>+ {max(len(todas) - len(amostra), 0)} editais no painel do assinante.</p>
 <h2>Perguntas frequentes</h2>
 <details><summary>Qual a diferença entre mensal e anual?</summary><p>{DIFERENCA}</p></details>
@@ -480,10 +497,11 @@ def paginas_assinatura(dados, refs):
 <details><summary>Já sou assinante</summary><p><a href="{BASE}/painel/">Entre no painel</a> com seu e-mail.</p></details>
 """ + ASSINAR_JS.replace("__API__", API).replace("__BASE__", BASE) + PIX_JS, "assinar.html", refs)
 
-    pagina(f"Plano anual no PIX — Licitações no Radar — {ANUAL}", f"Pagamento único de {ANUAL} no PIX, com acesso por 12 meses a todos os ramos e estados.", FORM_CSS + PIX_CSS + f"""
+    pagina(f"Plano anual no PIX — Licitações no Radar — {ANUAL_MES}/mês", f"{ANUAL_MES} por mês: pagamento único de {ANUAL} no PIX, com acesso por 12 meses a todos os ramos e estados.", FORM_CSS + PIX_CSS + f"""
 <section id=px-form class="ck px">{cartao_pix(len(dados))}</section>
 <section id=px-pagar class="ck px" hidden><div class=ck-card><div role=status aria-live=polite><h1 id=px-t>Pague com PIX para liberar o acesso</h1><p id=px-s>O acesso chega no e-mail assim que o pagamento for confirmado.</p></div>
-<div id=px-qr><p class=px-v><span>Plano anual, 12 meses</span><b id=px-valor></b></p>
+<div id=px-qr><p class=px-mes><b>{ANUAL_MES} por mês</b> — pagamento único de {ANUAL} no PIX (12 meses). Economia de {ECONOMIA} em relação ao mensal.</p>
+<p class=px-v><span>Plano anual, 12 meses</span><b id=px-valor></b></p>
 <img id=px-img alt="QR Code do PIX" width=240 height=240>
 <ol><li>Abra o aplicativo do seu banco e escolha pagar com PIX.</li><li>Leia o QR Code ou cole o código abaixo.</li><li>Confira o valor e confirme.</li></ol>
 <label for=px-cod>PIX copia-e-cola</label><textarea id=px-cod readonly rows=6></textarea>
@@ -531,7 +549,7 @@ vai();
     pagina("Painel do assinante — Licitações no Radar", "Entre com seu e-mail para ver todas as licitações abertas.", FORM_CSS + '<div id="faixa-data" role="status" hidden></div>' + DATA_JS + r"""
 <section id=entrar hidden><h1>Entrar no painel</h1><p class=mu>Sem senha: digite o e-mail da assinatura e enviamos um link de acesso.</p>
 <form id=fl class=f><label>E-mail<input id=le type=email required autocomplete=email></label><button class=cta>Receber link de acesso</button><p id=lm class=mu></p></form>
-<p class=mu>Ainda não assina? <a href="__BASE__/assinar.html">Assine por __PRECO__ ou __ANUAL__ por 12 meses no PIX</a>.</p></section>
+<p class=mu>Ainda não assina? <a href="__BASE__/assinar.html">Assine por __PRECO__ no cartão ou __ANUAL__</a>.</p></section>
 <section id=espera hidden><h1>Quase lá</h1><div class=box id=emsg>Aguardando o Mercado Pago aprovar a primeira cobrança no cartão. Esta página atualiza sozinha.</div></section>
 <section id=inativo hidden><h1>Assinatura inativa</h1><div class=av id=im>Sua assinatura não está ativa. Assine para ver os editais.</div>
 <a class=cta href="__BASE__/assinar.html">Assinar por __PRECO__</a></section>
@@ -644,7 +662,7 @@ $('sair').onclick=async()=>{await chama('sair',{}); ses=''; guarda(); tela('entr
   if(k){history.replaceState(null,'',location.pathname); const r=await chama('entrar_link',{k});
     if(r.ok){ses=r.sessao;guarda()} else if(!ses){tela('entrar'); $('lm').textContent=r.mensagem||'Link inválido. Peça outro.'; return}}
   carrega()})();
-</script>""".replace("__API__", API).replace("__BASE__", BASE).replace("__PRECO__", PRECO).replace("__ANUAL__", ANUAL).replace("__CONTATO__", CONTATO), "painel/index.html")
+</script>""".replace("__API__", API).replace("__BASE__", BASE).replace("__PRECO__", PRECO).replace("__ANUAL__", ANUAL_CURTO).replace("__CONTATO__", CONTATO), "painel/index.html")
 
 
 def main():
@@ -679,8 +697,8 @@ def main():
                        DESCRICAO="Editais recebendo propostas no PNCP por ramo e estado, conferidos com o registro oficial. Lista grátis e painel completo.",
                        GRADE_RAMOS="".join(itens) or "<li>atualizando…</li>", TOTAL_EDITAIS=f"{len(todas):,}".replace(",", "."), TOTAL_VALOR=curto(soma(todas)),
                        N_URGENTES=sum(1 for l in todas if prazo(l["fim_propostas"], HOJE_ISO)), AMOSTRA_HOME=amostra_home(dados, gerado),
-                       PRECO_REAIS=PRECO_REAIS, PRECO_CENT=PRECO_CENT, ANUAL_NUM=ANUAL[3:], ANUAL_MES=reais(ANUAL_CENT // 12),
-                       ANUAL_ECONOMIA=reais(12 * MES_CENT - ANUAL_CENT), N_RAMOS=len(dados), LINHA_PRECO=f"Assinatura: {PRECO} no cartão ou {ANUAL}/ano no PIX (12 meses)", N_ESTADOS=len(ufs),
+                       PRECO_REAIS=PRECO_REAIS, PRECO_CENT=PRECO_CENT, ANUAL=ANUAL, ANUAL_REAIS=ANUAL_REAIS, ANUAL_CENTS=ANUAL_CENTS, ANUAL_DIA=ANUAL_DIA, MES_DIA=MES_DIA,
+                       ANUAL_ECONOMIA=ECONOMIA, CONTA_ANO=CONTA_ANO, QUAL_PLANO=QUAL_PLANO, ANCORA=ancora(refs, todas), N_RAMOS=len(dados), LINHA_PRECO=f"{PRECO} no cartão ou {ANUAL_CURTO}", N_ESTADOS=len(ufs),
                        ATUALIZADO=atualizado(refs), ABERTOS=abertos("Editais abertos", refs), refs=refs))
     for a in ("hero.mp4", "hero.jpg", "favicon.svg"):
         os.makedirs(os.path.join(DOCS, "assets"), exist_ok=True); shutil.copy(os.path.join(KIT, "assets", a), os.path.join(DOCS, "assets", a))
@@ -688,7 +706,7 @@ def main():
     pagina("Como funciona — Licitações no Radar", "Como o relatório é feito, o que vem na planilha e como receber.", f"""<h1>Como funciona</h1>
 <ol><li>Veja grátis, em cada página de ramo e estado, quantos editais estão abertos e os que encerram primeiro.</li>
 <li>Assine por {PRECO} no cartão de crédito, pelo Mercado Pago. A assinatura renova sozinha todo mês até você cancelar.</li>
-<li>Prefere pagar uma vez só? O <a href="{BASE}/assinar-pix.html">plano anual no PIX</a> custa {ANUAL}, vale por 12 meses e não renova sozinho.</li>
+<li>Prefere pagar uma vez só? O <a href="{BASE}/assinar-pix.html">plano anual no PIX</a> sai por {ANUAL_MES}/mês: {ANUAL} à vista, 12 meses, e não renova sozinho.</li>
 <li>O painel é liberado assim que o pagamento for aprovado, o que pode levar alguns minutos. Depois, é só digitar seu e-mail no painel: enviamos um link de acesso (sem senha).</li>
 <li>No painel: todos os ramos e estados, atualizados todos os dias, com filtros e download para Excel.</li></ol>
 <h2>O que vem em cada edital</h2><p>Número de controle PNCP, órgão, UF, município, modalidade, valor estimado, data de abertura e de encerramento das propostas,
@@ -698,7 +716,7 @@ objeto completo, link oficial no PNCP e link do sistema onde a proposta é envia
 Entra só o que tem órgão, UF, objeto, link e prazo de propostas ainda aberto no momento da geração.</p>""", "como-funciona.html")
     pagina("Regras, correção e reembolso — Licitações no Radar", "Preço, atualização, cancelamento e reembolso em até 7 dias.", f"""<h1>Regras</h1>
 <ul><li><b>Preço:</b> {PRECO}. Assinatura mensal com todos os ramos e estados. <b>Renovação automática:</b> cobrada todo mês no mesmo cartão até você cancelar. Cancele quando quiser pelo painel, sem multa: nada mais é cobrado e o acesso continua até o fim do mês já pago.</li>
-<li><b>Plano anual no PIX:</b> {ANUAL}, pagamento único, com acesso por 12 meses a partir da confirmação. Não renova sozinho e nada mais é cobrado.</li>
+<li><b>Plano anual no PIX:</b> {ANUAL_MES}/mês, em pagamento único de {ANUAL}, com acesso por 12 meses a partir da confirmação. Não renova sozinho e nada mais é cobrado.</li>
 <li><b>Prazo:</b> o acesso é liberado assim que o Mercado Pago aprovar a cobrança no cartão ou o PIX for confirmado, o que pode levar alguns minutos.</li>
 <li><b>Atualização:</b> todos os dias. Entram só editais com prazo de proposta ainda aberto, conferidos no registro oficial.</li>
 <li><b>Reembolso:</b> vale para qualquer plano, mensal ou anual no PIX, a pedido, em até 7 dias de cada pagamento. <b>O acesso daquele pagamento termina no momento do reembolso</b> e a renovação, quando houver, é cancelada. No mensal, peça pelo próprio painel. No anual no PIX, peça por <a href="mailto:{CONTATO}">{CONTATO}</a>.</li>

@@ -218,18 +218,34 @@ def unicos(dados):  # o mesmo edital pode estar em mais de um ramo; nos totais e
 def curto(v): return next((f"R$ {v / d:.1f} {u}".replace(".", ",") for d, u in ((1e9, "bi"), (1e6, "mi"), (1e3, "mil")) if v >= d), brl(v))
 
 
+LISTA_JS = """<script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<__N__&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script>"""
+
+
 def cartoes(linhas, n=10):
-    """Cartões do kit (cartao-edital.html); o próprio modelo desfoca os últimos."""
+    """Cartões do kit (cartao-edital.html); o próprio modelo desfoca os últimos. Edital com prazo vencido não aparece: sai na montagem e,
+    como a página fica horas no ar, também no navegador (LISTA_JS), que põe no lugar os da reserva: tantos quantos vencem até o meio-dia de amanhã."""
     m = open(os.path.join(KIT, "cartao-edital.html"), encoding="utf-8").read()
     m = m[m.index("<article"):]
+    vivos = [l for l in linhas if not l["fim_propostas"] or l["fim_propostas"] > AGORA_BRT]
+    limite = (dt.date.fromisoformat(HOJE_ISO) + dt.timedelta(days=1)).isoformat() + "T12:00"
+    reserva = min(sum(1 for l in vivos if l["fim_propostas"] and l["fim_propostas"] <= limite), 120)
     out = []
-    for l in linhas[:n]:
+    for l in vivos[:n + reserva]:
         v = {"PRAZO": fmt_data(l["fim_propostas"]), "SELO": prazo(l["fim_propostas"], HOJE_ISO), "ORGAO": nome_proprio(l["orgao"]),
              "MUNICIPIO_UF": f"{l['municipio'] or ''}/{l['uf']}".lstrip("/"), "VALOR": brl(l["valor_estimado"]), "OBJETO": l["objeto"][:220], "LINK_PNCP": l["link"]}
-        c = m
+        c = m.replace('<article class="edital"', f'<article class="edital" data-ate="{e(l["fim_propostas"][:16])}"', 1)
         for k, x in v.items(): c = c.replace("{{" + k + "}}", e(x))
         out.append(c.replace('<span class="seal"></span>', "").replace('<span class="seal">', f'<span class="seal" data-fim="{e(l["fim_propostas"][:10])}">'))
-    return "".join(out)
+    return ("".join(out[:n]) + f'<p class="lista-vazia"{" hidden" if out else ""}>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p>'
+            + (f"<template>{''.join(out[n:])}</template>" if out[n:] else "") + LISTA_JS.replace("__N__", str(n)))
 
 
 def amostra_home(dados, gerado):
@@ -429,7 +445,8 @@ if($('px-pagar')){
 def paginas_assinatura(dados, refs):
     """Checkout (assinar.html), volta do Mercado Pago (painel/ativar.html) e dashboard do assinante (painel/index.html)."""
     todas = sorted(unicos(dados), key=lambda l: l["fim_propostas"] or "9")
-    amostra = [l for l in todas if l["fim_propostas"][:10] > HOJE_ISO][:3] or todas[:3]
+    depois = (dt.date.fromisoformat(HOJE_ISO) + dt.timedelta(days=1)).isoformat()  # com folga de um dia, para não vencer com a página no ar
+    amostra = [l for l in todas if l["fim_propostas"][:10] > depois][:3] or todas[:3]
     n_ufs = len({l["uf"] for l in todas})
     pagina(f"Assinar — Licitações no Radar — {PRECO}", "Todos os ramos e estados, atualizados todo dia, num painel com filtros e Excel. Renovação automática no cartão, cancele quando quiser.", FORM_CSS + f"""
 <div id=erro class=av hidden>Digite um e-mail válido para continuar. <b>Nada foi cobrado.</b></div>

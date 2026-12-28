@@ -1,0 +1,17 @@
+name: itens-amostra
+# Temporário: lê os itens reais e guarda num arquivo, sem falar com o servidor. Não vai para o main.
+on: {push: {branches: [claude/itens-amostra]}}
+concurrency: {group: resultados, cancel-in-progress: false}
+permissions: {contents: read, actions: read}
+jobs:
+  amostra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - env: {GITHUB_TOKEN: "${{ github.token }}"}
+        run: python gerador/itens.py --amostra itens.json
+      - uses: actions/upload-artifact@v4
+        with: {name: itens, path: itens.json}

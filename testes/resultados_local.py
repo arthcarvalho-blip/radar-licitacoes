@@ -95,8 +95,9 @@ def testes():
     caso("PNCP fora: erro depois de 3 tentativas, +1 dia", fila(i(2)) == {"tentativas": 2, "ultimo_status": "erro", "dias": 1} and "3 chamada(s)" in log, fila(i(2)))
     P.sql("update radar.coleta_resultados set tentativas=19, proximo_em=now() where sequencial=3"); rodar()
     caso("20ª tentativa: sai da fila com o último status", fila(i(3)) == {"tentativas": 20, "ultimo_status": "sem_resultado", "dias": None}, fila(i(3)))
-    P.sql("update radar.coleta_resultados set proximo_em=now() where sequencial=1"); antes = fila(i(1)); _, log = rodar(MAX_CHAMADAS=2); r.MAX_CHAMADAS = 800
-    caso("MAX_CHAMADAS: para no meio, diz quantos ficaram e não gasta tentativa", "parou: limite de 2" in log and "1 edital(is) desta rodada ficaram" in log and fila(i(1)) == antes, log.splitlines()[-2:])
+    P.sql("update radar.coleta_resultados set proximo_em=now() - case sequencial when 1 then interval '1 day' else interval '0' end where sequencial in (1, 2)"); antes, t1 = fila(i(2)), fila(i(1))["tentativas"]; _, log = rodar(MAX_CHAMADAS=1); r.MAX_CHAMADAS = 800
+    caso("MAX_CHAMADAS: termina o edital em andamento, para antes do próximo e não gasta a tentativa dele", "parou: limite de 1" in log and "1 edital(is) desta rodada ficaram" in log and fila(i(1))["tentativas"] == t1 + 1 and fila(i(2)) == antes, log.splitlines()[-4:])
+    P.sql("update radar.coleta_resultados set proximo_em = case sequencial when 1 then now() end where sequencial in (1, 2)")
     antes, r.diario_rodando = r.diario_rodando, lambda: True; cod, log = rodar(); r.diario_rodando = antes; caso("radar-diario rodando: não começa e não falha", cod == 0 and "próximo horário" in log and r.chamadas == 0)
     RESPOSTAS[raiz(1) + "/1/resultados"] = [{**T.RES, "valorTotalHomologado": 1e20}]; _, log = rodar()
     caso("valor que não cabe: 422, vira erro e não pausa as vendas", "recusou" in log and fila(i(1))["ultimo_status"] == "erro" and total() == 3 and P.sql("select count(*) from radar.registro where tipo='erro'") == "0", log.splitlines()[1:])

@@ -144,7 +144,7 @@ A busca do PNCP informa em `total` quantos editais existem para o termo. O robô
 | `erro` | O PNCP não respondeu, ou um valor não coube no campo | 1 dia |
 
 - Depois de 20 tentativas o edital sai da fila com o último status.
-- Histórico: `supabase/backfill_resultados.sql` põe na fila os encerrados desde 30/11 (`prioridade` 1 a 4) e o workflow `resultados-backfill` (16h10 e 23h10) coleta, até 500 chamadas por rodada, sem tomar a vez do dia a dia.
+- Histórico: `supabase/backfill_resultados.sql` põe na fila os encerrados desde 30/11 (`prioridade` 1 a 4) e o workflow `resultados-backfill` (16h10 e 23h10) coleta, até 500 chamadas por rodada (termina o edital em andamento), sem tomar a vez do dia a dia.
 - A coleta não começa, ou para, se o `radar-diario` estiver rodando: os dois usam o PNCP, e pedidos simultâneos dão 429.
 - Falha desta coleta fica no `radar.registro` como `resultados_falhou` ou `fila_resultados_falhou` e não conta para a pausa automática das vendas.
 - `ni_fornecedor` fica inteiro no banco. O CPF sai mascarado em toda resposta, inclusive dentro do nome, e o log não mostra fornecedor.

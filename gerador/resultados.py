@@ -82,7 +82,7 @@ def pncp(caminho):
     global chamadas, recusas_429, _ultima, _olhou
     falhas = recusas = 0
     while True:
-        if chamadas >= MAX_CHAMADAS: raise Parar(f"limite de {MAX_CHAMADAS} chamadas")
+        if chamadas >= 3 * MAX_CHAMADAS: raise Falhou(f"edital grande demais: passou de {3 * MAX_CHAMADAS} chamadas na rodada")
         if time.monotonic() - _olhou > CONFERIR_DIARIO:
             if diario_rodando(): raise Parar("o radar-diario começou")
             _olhou = time.monotonic()
@@ -164,6 +164,8 @@ def main():
     print(f"{len(fila)} edital(is) na fila desta rodada", flush=True)
     for ed in fila:
         numero, antes = ed["numero_controle"], chamadas
+        # o teto vale entre editais: parar no meio perderia as chamadas já feitas, e um edital maior que o teto travaria a fila para sempre
+        if chamadas >= MAX_CHAMADAS: print(f"parou: limite de {MAX_CHAMADAS} chamadas", flush=True); break
         try:
             status, linhas = coletar(ed); seguidas = 0
         except Parar as e:

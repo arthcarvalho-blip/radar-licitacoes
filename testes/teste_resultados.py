@@ -61,9 +61,10 @@ def unitario():
         pag = lambda a, b: json.dumps([{"numeroItem": i} for i in range(a, b)]).encode()
         roteiro[:] = [pag(1, 51), pag(51, 54)]; assert len(r.itens_da_compra("/c")) == 53 and not roteiro
         roteiro[:] = [pag(1, 51), pag(1, 51)]; assert len(r.itens_da_compra("/c")) == 50 and not roteiro
-        r.MAX_CHAMADAS = r.chamadas
-        try: roda(b"[]"); raise SystemExit("devia parar")
-        except r.Parar: pass
+        r.chamadas = r.MAX_CHAMADAS; assert roda(b"[]") == []  # passou do teto no meio de um edital: termina o edital
+        r.chamadas = 3 * r.MAX_CHAMADAS
+        try: roda(b"[]"); raise SystemExit("devia falhar")
+        except r.Falhou: pass
     finally:
         r.urllib.request.urlopen, r.time.sleep = abrir, dormir; r.chamadas, r.MAX_CHAMADAS = 0, 800
     # PNCP fora do ar: 3 editais seguidos sem resposta encerram a rodada; um que responde zera a conta
@@ -73,8 +74,12 @@ def unitario():
         return "sem_resultado", []
     r.coletar, r.diario_rodando, r.salvar = coletar, lambda: False, lambda n, s, l: salvos.append(s) or {"novas": 0}
     r.servidor = lambda *a, **k: [{"numero_controle": str(i), "cai": c == "x"} for i, c in enumerate("xx.xxx..")]
-    try: assert r.main() == 0 and salvos == ["erro", "erro", "sem_resultado", "erro", "erro", "erro"], salvos
-    finally: r.servidor, r.coletar, r.salvar, r.diario_rodando = guardado
+    try:
+        assert r.main() == 0 and salvos == ["erro", "erro", "sem_resultado", "erro", "erro", "erro"], salvos
+        salvos.clear(); r.MAX_CHAMADAS = 5
+        def gasta(ed): r.chamadas += 4; return "sem_resultado", []
+        r.coletar = gasta; assert r.main() == 0 and len(salvos) == 2, salvos  # 4, 8: o teto para antes do terceiro
+    finally: r.servidor, r.coletar, r.salvar, r.diario_rodando = guardado; r.chamadas, r.MAX_CHAMADAS = 0, 800
     print("unitário: ok")
 
 

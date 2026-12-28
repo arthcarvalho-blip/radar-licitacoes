@@ -101,7 +101,7 @@ PREMIUM = open(os.path.join(KIT, "premium.css"), encoding="utf-8").read()  # vis
 CONTATO = "contato@editaisnoradar.com.br"  # caixa de contato do serviço, a mesma dos e-mails de divulgação
 REEMBOLSO = (f'Vale para qualquer plano, mensal ou anual: você tem até 7 dias depois do pagamento para pedir, sem explicar o motivo. No mensal, peça com um clique na Área do assinante. '
              f'No anual no PIX, peça por <a href="mailto:{CONTATO}">{CONTATO}</a>. Veja a <a href="{BASE}/regras.html#reembolso">política de reembolso</a>.')  # texto único do reembolso: FAQ da página inicial e de assinar.html; a regra completa fica em regras.html
-EMPRESA = ""  # PREENCHER com o dado do cartão CNPJ: "Razão social — CNPJ 00.000.000/0000-00"; vazio não aparece. Vai no rodapé, na privacidade e nos termos
+EMPRESA = "Holistica Carvalho Marketing Empresarial, CNPJ 36.770.541/0001-46"  # dado pelo Arthur em 28/12/2026; discreto: última linha do rodapé, privacidade e termos
 COMO_PAGA = 'O mensal é cobrado no cartão de crédito, pelo Mercado Pago, e você cancela na Área do assinante, em "Cancelar renovação".'
 PIX_PORQUE = "O anual vem no PIX porque o pagamento único libera acesso sem cobrança mensal."
 MUNICIPIOS_PNCP = ("5.468", "5.571")  # municípios que já publicaram no PNCP, de quantos existem (conferido em 26/12/2026; é a conta dos 98,2% do rodapé)
@@ -118,7 +118,8 @@ CORRECOES = [
     # plano anual no PIX: rodapé de suporte (todas as páginas) e FAQ da página inicial
     ('<p>Suporte: <a href="mailto:{{CONTATO}}">{{CONTATO}}</a> — resposta em até 1 dia útil.</p>\n',
      '<p>Suporte: <a href="mailto:{{CONTATO}}">{{CONTATO}}</a> — resposta em até 1 dia útil.</p>\n'
-     f'<p>Planos: mensal no cartão, {PRECO}, ou <a href="{{{{URL_HOME}}}}assinar-pix.html">anual, {ANUAL_MES}/mês ({ANUAL} no PIX, 12 meses)</a>.</p>\n' + (f'<p>{EMPRESA}</p>\n' if EMPRESA else '')),
+     f'<p>Planos: mensal no cartão, {PRECO}, ou <a href="{{{{URL_HOME}}}}assinar-pix.html">anual, {ANUAL_MES}/mês ({ANUAL} no PIX, 12 meses)</a>.</p>\n'),
+    ("não garantimos resultado em nenhuma licitação.</p>", f'não garantimos resultado em nenhuma licitação.</p>\n<p style="font-size:.78rem">{EMPRESA}</p>'),
     ('<details><summary>Como funciona o reembolso?<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>',
      '<details><summary>Qual a diferença entre mensal e anual?<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>'
      f'<div class="ans"><p>{DIFERENCA}</p></div></details>'
@@ -777,9 +778,8 @@ Entra só o que tem órgão, UF, objeto, link e prazo de propostas ainda aberto 
 <li><b id=reembolso>Reembolso:</b> vale para qualquer plano, mensal ou anual no PIX, a pedido, em até 7 dias de cada pagamento. <b>O acesso daquele pagamento termina no momento do reembolso</b> e a renovação, quando houver, é cancelada. No mensal, peça na própria Área do assinante. No anual no PIX, peça por <a href="mailto:{CONTATO}">{CONTATO}</a>.</li>
 <li><b>Contestação no cartão (chargeback) ou disputa:</b> o acesso é suspenso automaticamente enquanto o pagamento não estiver aprovado.</li>
 <li><b>Dados:</b> públicos, do PNCP. Da sua conta guardamos o e-mail de acesso e os números da assinatura e dos pagamentos. Não há senha: o acesso é por link enviado ao seu e-mail. Os dados do cartão ficam só no Mercado Pago. No PIX anual, nome e CPF/CNPJ vão para o Asaas, que emite a cobrança; no nosso banco eles não ficam.</li></ul>""", "regras.html")
-    quem = EMPRESA or "Licitações no Radar"
     urls.append(pagina("Política de privacidade — Licitações no Radar", "Quais dados o Licitações no Radar usa, para quê, com quem compartilha e como pedir acesso ou exclusão.", f"""<h1>Política de privacidade</h1>
-<p>Vale para o site licitacoesnoradar.com.br e para a Área do assinante. Responsável pelos dados: {quem}. Contato para qualquer pedido sobre dados pessoais: <a href="mailto:{CONTATO}">{CONTATO}</a>.</p>
+<p>Vale para o site licitacoesnoradar.com.br e para a Área do assinante. Responsável pelos dados: {EMPRESA}. Contato para qualquer pedido sobre dados pessoais: <a href="mailto:{CONTATO}">{CONTATO}</a>.</p>
 <h2>O que usamos e para quê</h2>
 <ul><li><b>Conta e acesso:</b> seu e-mail, para criar a conta, enviar o link de entrada e avisar sobre a assinatura. Não há senha.</li>
 <li><b>Assinatura e pagamentos:</b> números, valores, datas e situação da assinatura e dos pagamentos, para liberar o painel, cancelar e reembolsar.</li>
@@ -797,7 +797,7 @@ Entra só o que tem órgão, UF, objeto, link e prazo de propostas ainda aberto 
 <h2>Cadastro de fornecedores</h2><p>A página "Para fornecedores" é de um serviço separado, de intermediação de pedidos de compra. Os dados preenchidos ali servem só para enviar pedidos do seu ramo e região.</p>
 <p class=mu>Versão de 28/12/2026.</p>""", "privacidade.html"))
     urls.append(pagina("Termos de uso — Licitações no Radar", "Condições de uso do site e da Área do assinante do Licitações no Radar.", f"""<h1>Termos de uso</h1>
-<p>Ao assinar ou usar o painel, você concorda com estas condições. O serviço é oferecido por {quem}.</p>
+<p>Ao assinar ou usar o painel, você concorda com estas condições. O serviço é oferecido por {EMPRESA}.</p>
 <h2>O serviço</h2><p>Reunimos editais que estão recebendo propostas no PNCP, organizados por ramo e estado, com filtros, download para Excel e link oficial. É um serviço independente, sem vínculo com o governo ou com o PNCP.</p>
 <h2>O que depende de você</h2><p>Confirme prazo e regras no link oficial antes de enviar proposta: o que vale é o que está publicado no PNCP. A decisão de participar e a proposta são suas. Não enviamos propostas e não garantimos resultado em licitação.</p>
 <h2>Conta</h2><p>O acesso é pelo e-mail usado na assinatura, com link de entrada. Cuide desse e-mail: quem tem acesso a ele entra na sua conta.</p>

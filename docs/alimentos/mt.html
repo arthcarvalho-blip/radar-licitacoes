@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Gêneros alimentícios em Mato Grosso","description":"14 editais de gêneros alimentícios em Mato Grosso recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/alimentos/mt.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,7 +807,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
+ <div class="lista"><article class="edital" data-ate="2026-12-30T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -818,7 +820,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Registro de Preços para futura e eventual aquisição de gêneros alimentícios, contemplando os itens remanescentes do Pregão Eletrônico nº 066/2026 que não foram objeto de contratação e cuja necessidade de aquisição perman</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/24772287000136/2026/226" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 09:00</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -831,7 +833,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação de empresa especializada para prestação de serviços contínuos de locação de veículos tipo ônibus escolar e caminhão baú, com fornecimento de motoristas pela contratada, destinados ao atendimento das demandas </p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/03507548000110/2026/77" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-04T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 08:00</time></span></span>
     <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
@@ -844,7 +846,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[LICITANET] - Registro de Preços para futura e eventual contratação de empresas para o fornecimento parcelado de gêneros alimentícios em geral e produtos de panificação, destinados ao atendimento das demandas de consumo </p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/33000670000167/2026/8" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-05T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 08:00</time></span></span>
     
@@ -857,7 +859,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">PREGÃO ELETRÔNICO SISTEMA REGISTRO DE PREÇOS PARA FUTURAS E EVENTUAIS AQUISIÇÕES DE GÊNEROS ALIMENTÍCIOS EM ATENDIMENTO AS SECRETARIAS MUNICIPAIS DE MATUPÁ/MT.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/24772188000154/2026/174" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-05T23:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 23:59</time></span></span>
     
@@ -870,7 +872,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - Credenciamento de Agricultor Familiar e Empreendedor Familiar Rural, ou de suas organizações, priorizando-se os assentamentos da reforma agrária, as comunidades tradicionais indígenas, as c</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/15024003000132/2025/294" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-07T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>07/01/2027 08:00</time></span></span>
     
@@ -883,7 +885,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[LICITANET] - AQUISIÇÃO DE UTENSÍLIOS PARA ATENDER AS DIVERSAS SECRETARIAS</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01367853000129/2027/1" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-11T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>11/01/2027 09:00</time></span></span>
     
@@ -896,7 +898,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇOS, VISANDO FUTURA E EVENTUAL AQUISIÇÕES DE GÊNEROS ALIMENTÍCIOS (PERECÍVEIS E NÃO PERECÍVEIS) EM GERAL, PARA ATENDER AS NECESSIDADES DAS SECRETARIAS DA ADMINISTRAÇÃO MUNICIPAL, DO MUNICÍPIO DE UNIÃO DO S</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01614538000159/2026/69" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-12T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>12/01/2027 09:00</time></span></span>
     
@@ -909,7 +911,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇOS PARA FUTURA E EVENTUAL AQUISIÇÃO DE 1.400 CESTAS BÁSICAS NÃO PERECÍVEIS, DEVIDAMENTE MONTADAS E ACONDICIONADAS, DESTINADAS À CONCESSÃO DE BENEFÍCIO EVENTUAL NA MODALIDADE AUXÍLIO ALIMENTAÇÃO A INDIVÍDU</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/03239019000183/2026/98" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-14T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>14/01/2027 08:00</time></span></span>
     
@@ -922,7 +924,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[LICITANET] - AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS PARA ATENDER AS DIVERSAS SECRETARIAS E EM ATENDIMENTO AOS PROGRAMAS DE ALIMENTAÇÃO ESCOLAR QUE DERAM DESERTOS/FRACASSADOS NO PREGÃO ELETRÔNICO N° 020/2026 E PROCESSO LICITA</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01367853000129/2026/82" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-14T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>14/01/2027 09:00</time></span></span>
     
@@ -935,7 +937,15 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[LICITANET] - FUTURA E EVENTUAL AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS NÃO PERECÍVEIS, COMPREENDENDO ALIMENTOS SECOS E DEMAIS PRODUTOS ALIMENTÍCIOS DE LONGA CONSERVAÇÃO, em atendimento as secretarias do município de Sapezal-M</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01614225000109/2026/390" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=alimentos&amp;uf=MT">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

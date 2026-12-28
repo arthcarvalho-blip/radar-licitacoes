@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Uniformes e fardamento em Ceará","description":"13 editais de uniformes e fardamento em Ceará recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/uniformes/ce.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,20 +807,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 08:59</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Municipio de Jijoca de Jericoacoara</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Jijoca de Jericoacoara/CE</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 35.623,58</b></span></span>
-  </div>
-  <p class="objeto">REGISTRO DE PREÇOS PARA FUTURA E EVENTUAL AQUISIÇÃO DE FARDAMENTOS, PEÇAS DE VESTUÁRIO PROFISSIONAL, ACESSÓRIOS DE TRABALHO, CRACHÁS DE IDENTIFICAÇÃO E APOSTILHAS, COM PERSONALIZAÇÃO CONFORME AS ESPECIFICAÇÕES DE CADA IT</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/23718034000111/2026/119" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
+ <div class="lista"><article class="edital" data-ate="2027-01-04T08:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 08:59</time></span></span>
     <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
@@ -831,7 +820,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇOS PARA FUTURA E EVENTUAL CONFECÇÃO COM FORNECIMENTO DE UNIFORMES PERSONALIZADOS, SOB DEMANDA, PARA ATENDER ÀS NECESSIDADES DAS DIVERSAS SECRETARIAS MUNICIPAIS DE PACUJÁ/CE.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/07734148000107/2027/3" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-04T09:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 09:59</time></span></span>
     <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
@@ -844,7 +833,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Registro de preços para aquisição de uniformes escolares, para atender as necessidades junto aos alunos matriculados na rede municipal de ensino do Município de Ubajara.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/07735541000107/2027/1" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-05T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 08:00</time></span></span>
     
@@ -857,7 +846,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇOS VISANDO A AQUISIÇÃO DE MATERIAIS, UNIFORMES E EQUIPAMENTOS ESPORTIVOS PARA ATENDER AS NECESSIDADES DAS DIVERSAS SECRETARIAS DA PREFEITURA MUNICIPAL DE QUIXERAMOBIM.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/07744303000168/2026/270" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-06T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>06/01/2027 08:00</time></span></span>
     
@@ -870,7 +859,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇO PARA AQUISIÇÃO DE MATERIAL E FARDAMENTO EM FORMA DE KIT ESCOLAR PARA DISTRIBUIÇÃO GRATUITA AOS ALUNOS DA REDE MUNICIPAL DE EDUCAÇÃO INFANTIL, ENSINO FUNDAMENTAL, E EDUCAÇÃO DE JOVENS E ADULTOS DO MUNICÍ</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/07756646000142/2026/96" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-06T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>06/01/2027 08:00</time></span></span>
     
@@ -883,7 +872,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">SELEÇÃO DE MELHOR PROPOSTA PARA REGISTRO DE PREÇOS VISANDO FUTURAS E EVENTUAIS CONTRATAÇÕES DE EMPRESA ESPECIALIZADA EM CONFECÇÃO E FORNECIMENTO DE FARDAMENTOS PARA OS PROFISSIONAIS DA AUTARQUIA MUNICIPAL DE TRÂNSITO – A</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/12134984000182/2026/17" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-07T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>07/01/2027 08:00</time></span></span>
     
@@ -896,7 +885,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇO PARA FUTURA E EVENTUAL CONTRATAÇÃO DE EMPRESA ESPECIALIZADA EM SERVIÇOS DE CONFECÇÃO DE MATERIAL GRÁFICO, IMPRESSOS, SERIGRAFIA, MALHARIA EM GERAL E COMUNICAÇÃO VISUAL PARA ATENDER ÀS NECESSIDADES DAS D</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/10462349000107/2026/78" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-12T23:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>12/01/2027 23:59</time></span></span>
     
@@ -909,7 +898,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">CONTRATAÇÃO DE EMPRESA PARA AQUISIÇÃO DE MATERIAIS ESPORTIVOS, UNIFORMES E PRESTAÇÃO DE SERVIÇOS DE TREINAMENTO ESPORTIVO, POR MEIO DE PROFISSIONAIS FORMADOS EM EDUCAÇÃO FÍSICA PARA FORMULÁRIO 047759/2025, PARA ATENDER A</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/23555170000138/2026/76" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-07-08T10:47">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>08/07/2027 10:47</time></span></span>
     
@@ -922,7 +911,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">PRÉ-QUALIFICAÇÃO REGISTRO DE PREÇO VISANDO A FUTURA E EVENTUAL AQUISIÇÃO DE MATERIAIS ESPORTIVOS, COMPREENDENDO UNIFORMES, BLUSAS E COLETES, DESTINADOS AO ATENDIMENTO AS AÇÕES DESENVOLVIDAS PELA SECRETARIA DE CULTURA, TU</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/07598600000142/2026/153" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-07-22T08:53">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>22/07/2027 08:53</time></span></span>
     
@@ -935,7 +924,28 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">PRÉ-QUALIFICAÇÃO REGISTRO DE PREÇOS VISANDO A FUTURA E EVENTUAL AQUISIÇÃO DE UNIFORMES, TECIDOS E AVIAMENTOS, PARA ATENDER ÀS NECESSIDADES DA SECRETARIA DE SAÚDE DO MUNICÍPIO DE CARIRÉ-CE.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/07598600000142/2026/159" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<article class="edital" data-ate="2027-08-19T08:34">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>19/08/2027 08:34</time></span></span>
+    
+  </div>
+  <h3>Municipio de Groairas</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Groaíras/CE</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 33.532,40</b></span></span>
+  </div>
+  <p class="objeto">PRÉ-QUALIFICAÇÃO CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA O FORNECIMENTO DE UNIFORMES DESTINADOS AOS INTEGRANTES DA BANDA DE MÚSICA, PARA ATENDER ÀS NECESSIDADES DA SECRETARIA DE CULTURA, TURISMO E DESPORTO DO MUNICÍPIO</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/07598709000180/2026/114" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=uniformes&amp;uf=CE">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

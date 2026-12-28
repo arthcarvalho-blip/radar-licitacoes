@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Gêneros alimentícios em Espírito Santo","description":"9 editais de gêneros alimentícios em Espírito Santo recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/alimentos/es.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,20 +807,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 08:00</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Municipio de Domingos Martins</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Domingos Martins/ES</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>não informado</b></span></span>
-  </div>
-  <p class="objeto">Registro de preços para eventual aquisição de gêneros hortifruti destinados ao preparo da alimentação escolar dos estudantes matriculados na Rede Municipal de Ensino de Domingos Martins, para o ano letivo de 20272028.</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/27150556000110/2026/251" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
+ <div class="lista"><article class="edital" data-ate="2027-01-04T08:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 08:30</time></span></span>
     <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
@@ -831,7 +820,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Formalização de registro de preços para futura e eventual AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS, para atender os alunos matriculados nas escolas de Educação Infantil e Ensino Fundamental da rede pública municipal do Municípi</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01612865000171/2026/148" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-07T00:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>07/01/2027 00:00</time></span></span>
     
@@ -844,7 +833,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Chamada Pública para aquisição de gêneros alimentícios da agricultura familiar (PNAE) durante o ano letivo de 2027, fundamentada no art. 14, § 1º, da Lei nº 11.947/2009 e Resolução FNDE nº 06/2020.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/27150549000119/2026/263" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-07T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>07/01/2027 08:00</time></span></span>
     
@@ -857,7 +846,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS PARA ATENDER ÀS NECESSIDADES DA REDE MUNICIPAL DE ENSINO E DAS DEMAIS SECRETARIAS DA PREFEITURA DE AFONSO CLÁUDIO/ES. BUSCANDO GARANTIR A EXECUÇÃO DO PROGRAMA NACIONAL DE ALIMENTAÇÃO ESC</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/27165562000141/2026/132" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-08T08:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>08/01/2027 08:59</time></span></span>
     
@@ -870,7 +859,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - Registro de Precos para futura e eventual aquisicao de Generos Alimenticios, destinados ao preparo da merenda escolar dos alunos regularmente matriculados na Rede Publica de Ensino do Munic</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/27744150000166/2026/180" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-13T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>13/01/2027 09:00</time></span></span>
     
@@ -883,7 +872,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Registro de Preços para futura e eventual aquisição de cestas básicas para o atendimento do Programa de Tuberculose e Hanseníase, vinculado à Secretaria Municipal de Saúde.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/11770182000104/2026/26" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-22T18:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>22/01/2027 18:00</time></span></span>
     
@@ -896,7 +885,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição de gêneros alimentícios da agricultura familiar para 2027</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/27167394000123/2026/105" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-27T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>27/01/2027 09:00</time></span></span>
     
@@ -909,7 +898,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição de gêneros alimentícios provenientes da Agricultura Familiar e do Empreendedor Familiar Rural, por meio de Chamada Pública, destinados ao atendimento das necessidades de alimentação escolar dos alunos matricula</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/30704185000186/2026/30" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-10-23T23:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>23/10/2027 23:59</time></span></span>
     
@@ -922,7 +911,15 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - CREDENCIAMENTO DE PESSOA JURÍDICA, OBJETIVANDO CONCESSÃO DE ESPAÇO PÚBLICO NA ÁREA DO PARQUE DE EXPOSIÇÕES “LAIR ALVARENGA DE SOUZA”, COM FIM DE EXPLORAÇÃO ONEROSA, NA REALIZAÇÃO DE EVENTOS</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/31723570000133/2025/135" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=alimentos&amp;uf=ES">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Mobiliário em Tocantins","description":"20 editais de mobiliário em Tocantins recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/mobiliario/to.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,7 +807,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
+ <div class="lista"><article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -818,7 +820,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[LICITANET] - Futuras e eventual aquisição de material de expediente para atendimento dos órgãos ligado a prefeitura municipal de Santa Terezinha do Tocantins/TO</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01634030000112/2026/22" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -831,7 +833,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA O FORNECIMENTO E INSTALAÇÃO DE PORTAS E JANELAS EM ESQUADRIAS DE ALUMÍNIO COM PINTURA ELETROSTÁTICA NA COR PRETA, ACESSÓRIOS PRETOS E VIDROS TEMPERADOS FUMÊ DE 8 MM, VISANDO ATEN</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/33266321000191/2026/6" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-05T07:14">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 07:14</time></span></span>
     
@@ -844,7 +846,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">ABERTURA DE PROCESSO LICITATÓRIO PARA AQUISIÇÃO DE MATERIAIS PERMANENTES, MOBILIÁRIOS E EQUIPAMENTOS DESTINADOS À ESTRUTURAÇÃO DOS AMBIENTES ADMINISTRATIVOS, PEDAGÓGICOS E DE APOIO DA ESCOLA MUNICIPAL PRIMAVERA, VISANDO </p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13244984000106/2025/50" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-05T08:40">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 08:40</time></span></span>
     
@@ -857,7 +859,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">AQUISIÇÃO DE COMPUTADORES E PERIFÉRICOS DE INFORMÁTICA, DESTINADOS A ATENDER ÀS NECESSIDADES DOS DIVERSOS SETORES DA ADMINISTRAÇÃO PÚBLICA MUNICIPAL DE DARCINÓPOLIS – TO.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/25064072000123/2026/93" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-05T08:45">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 08:45</time></span></span>
     
@@ -870,7 +872,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PRECO PARA FUTURA, EVENTUAL E PARCELADA AQUISICAO DE MOBILIARIO, ELETRODOMESTICOS E EQUIPAMENTOS DIVERSOS.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/17527397000177/2026/42" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-06T07:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>06/01/2027 07:30</time></span></span>
     
@@ -883,7 +885,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇO PARA FUTURA AQUISIÇÃO DE MATERIAIS PERMANENTES, COMPREENDENDO EQUIPAMENTOS, MOBILIÁRIO E DEMAIS ITENS NECESSÁRIOS À ESTRUTURAÇÃO E AO FUNCIONAMENTO DAS UNIDADES ADMINISTRATIVAS E OPERACIONAIS DA PREFEIT</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/25063959000105/2026/24" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-07T08:29">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>07/01/2027 08:29</time></span></span>
     
@@ -896,7 +898,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação de empresa especializada na aquisição de materiais de limpeza e higiene, com a finalidade de atender às demandas contínuas e essenciais de todas as unidades gestoras do Município de Tocantinópolis, incluindo </p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01224716000135/2026/127" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-07T08:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>07/01/2027 08:30</time></span></span>
     
@@ -909,7 +911,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[LICITANET] - Contratação de empresa especializada na aquisição de materiais de limpeza e higiene, com a finalidade de atender às demandas contínuas e essenciais de todas as unidades gestoras do Município de Tocantinópol</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01224716000135/2026/128" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-08T08:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>08/01/2027 08:30</time></span></span>
     
@@ -922,7 +924,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">AQUISIÇÃO DE MATERIAIS DE LIMPEZA PARA USO NA MANUTENÇÃO DA UNIDADE ESCOLAR NO ANO DE 2027 </p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01133698000186/2026/2" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-11T17:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>11/01/2027 17:00</time></span></span>
     
@@ -935,7 +937,41 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Credenciamento de Leiloeiro oficial para preparação, organização e condução de leilão público de bens móveis considerado inservíveis do Conselho Regional de Corretores de Imóveis 25ª Região – TO (CRECI/TO), de acordo com</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/38145157000188/2026/1" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><template><article class="edital" data-ate="2027-01-14T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>14/01/2027 09:00</time></span></span>
+    
+  </div>
+  <h3>Municipio de Ponte Alta do Tocantins</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Ponte Alta do Tocantins/TO</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>não informado</b></span></span>
+  </div>
+  <p class="objeto">[Portal de Compras Públicas] - CREDENCIAMENTO DE LEILOEIROS OFICIAIS PARA A REALIZAÇÃO DE LEILÃO BENS MÓVEIS INSERVÍVEIS DE PROPRIEDADE DA PREFEITURA MUNICIPAL DE PONTE ALTA DO TOCANTINS, POR MEIO DE LICITAÇÃO NA MODALID</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01067974000155/2025/43" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-03-23T08:30">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>23/03/2027 08:30</time></span></span>
+    
+  </div>
+  <h3>Municipio de Bandeirantes do Tocantins</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Bandeirantes do Tocantins/TO</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 1.451.692,52</b></span></span>
+  </div>
+  <p class="objeto">OFÍCIO N°083/2025 - SOLICITAÇÃO PARA ABERTURA DE PROCESSO LICITATÓRIO PARA FORNECIMENTO DE GÊNEROS ALIMENTÍCIOS , MATERIAIS DE HIGIENE E LIMPEZA PARA ATENDIMENTO DE DEMANDAS DA ADMINISTRAÇÃO MUNICIPAL.</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01612819000172/2026/10" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+</template><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=mobiliario&amp;uf=TO">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

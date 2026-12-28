@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Mobiliário em Sergipe","description":"15 editais de mobiliário em Sergipe recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/mobiliario/se.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,7 +807,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
+ <div class="lista"><article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -818,7 +820,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação de empresa com sede ou escritório no Estado de Sergipe para a prestação de serviços de buffet, para organização e fornecimento de coffee break, almoço/jantar, coquetel e lanche, para atender às necessidades d</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13136890000105/2026/34" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 09:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -831,7 +833,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Registro de Preços para aquisição de mobiliários, equipamentos, eletrodomésticos, equipamentos de cozinha, itens de apoio e brinquedos destinados à estruturação e aparelhagem da nova unidade municipal de Educação Infanti</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13093786000180/2026/61" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T10:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 10:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -844,7 +846,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[LICITANET] - Registro de preços para aquisição de mobiliário corporativo, conforme especificações, quantidades, condições e exigências estabelecidas no edital e seus anexos.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13168687000110/2026/174" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-04T08:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 08:30</time></span></span>
     <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
@@ -857,7 +859,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">AQUISIÇÃO DE VEÍCULOS PARA ATENDIMENTO DAS NECESSIDADES DA SECRETARIA MUNICIPAL DE EDUCAÇÃO DO MUNICÍPIO DE PROPRIÁ/SE.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13117320000178/2026/107" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-05T09:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 09:30</time></span></span>
     
@@ -870,7 +872,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[LICITANET] - Registro de Preços para o fornecimento de materiais de higiene e limpeza, incluindo fraldas descartáveis destinadas à distribuição gratuita, para atendimento das necessidades das diversas Secretarias, Fundo</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13097068000182/2026/59" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-05T09:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 09:59</time></span></span>
     
@@ -883,7 +885,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação de empresa especializada para prestação de serviços de Formador de Mercado (Market Maker), para as ações ordinárias e preferenciais de emissão do Banese, sob os códigos BGIP3 e BGIP4, respectivamente, negocia</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13009717000146/2026/4" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-06T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>06/01/2027 09:00</time></span></span>
     
@@ -896,7 +898,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[LICITANET] - Sistema de Registro de Preços para futura e eventual aquisição de materiais permanentes compreendendo mobiliário,equipamentos,eletrodomésticos,aparelhos eletronicos e outros bens destinados as necesidades d</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13128897000185/2026/55" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-06T09:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>06/01/2027 09:30</time></span></span>
     
@@ -909,7 +911,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">SISTEMA DE REGISTRO DE PREÇOS PARA FUTURA E EVENTUAL AQUISIÇÃO DE MATERIAIS DE LIMPEZA, DESTINADOS A ATENDER ÀS NECESSIDADES DA PREFEITURA MUNICIPAL DE SÃO CRISTÓVÃO, BEM COMO DOS ÓRGÃOS PARTICIPANTES, CONFORME ESPECIFIC</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13128855000144/2026/118" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-07T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>07/01/2027 09:00</time></span></span>
     
@@ -922,7 +924,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇOS PARA AQUISIÇÃO DE MOBILIARIO PARA ATENDER AS NECESSIDADES DA PREFEITURA MUNICIPAL DE SALGADO, FUNDO DE ASSISTENCIAL SOCIAL E FUNDO DE SAUDE DO MUNICIPIO SALGADO, conforme as especificações mínimas, qua</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13107453000163/2026/93" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-08T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>08/01/2027 09:00</time></span></span>
     
@@ -935,7 +937,54 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Registro de Preços para futura e eventual aquisição de materiais de construção, elétricos e hidráulicos, destinados ao atendimento das necessidades da Prefeitura Municipal de São Domingos/SE, do Fundo Municipal de Saúde </p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13104732000173/2026/27" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><template><article class="edital" data-ate="2027-01-12T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>12/01/2027 09:00</time></span></span>
+    
+  </div>
+  <h3>Empresa Brasileira de Servicos Hospitalares - Ebserh</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Lagarto/SE</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>não informado</b></span></span>
+  </div>
+  <p class="objeto">Registro de Preços para aquisição de Equipamentos Permanentes - Câmara mortuária e Carro pantográfico, a fim de atender às necessidades do Hospital Universitário de Lagarto (Hospital Universitário Mons. João Batista de C</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/15126437000305/2026/5107" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-02-10T23:59">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>10/02/2027 23:59</time></span></span>
+    
+  </div>
+  <h3>Municipio de Itaporanga D&#x27;Ajuda</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Itaporanga d&#x27;Ajuda/SE</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>não informado</b></span></span>
+  </div>
+  <p class="objeto">[LICITANET] - credenciamento de Leiloeiros Oficiais, para a prestação de serviços técnicos especializados de organização, divulgação, condução e encerramento de leilões públicos, a serem realizados nas modalidades presen</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13128889000139/2026/19" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-04-30T00:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/04/2027 00:00</time></span></span>
+    
+  </div>
+  <h3>Municipio de Porto da Folha</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Porto da Folha/SE</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 5,00</b></span></span>
+  </div>
+  <p class="objeto">[LICITANET] - CREDENCIAMENTO DE LEILOEIROS OFICIAIS, PARA PRESTAÇÃO DE SERVIÇOS TÉCNICOS ESPECIALIZADOS DE ORGANIZAÇÃO, DIVULGAÇÃO, CONDUÇÃO E ENCERRAMENTO DE LEILÕES PÚBLICOS, A SEREM REALIZADOS NA MODALIDADE ELETRÔNICA</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13131982000100/2026/18" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+</template><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=mobiliario&amp;uf=SE">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

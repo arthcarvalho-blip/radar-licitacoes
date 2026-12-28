@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Equipamentos e material de informática em Minas Gerais","description":"30 editais de equipamentos e material de informática em Minas Gerais recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/informatica/mg.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,33 +807,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 09:00</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Municipio de Coqueiral</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Coqueiral/MG</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 340.826,24</b></span></span>
-  </div>
-  <p class="objeto">[Portal de Compras Públicas] - Registro de Preços para futura e eventual aquisição de equipamentos de informática, destinados ao atendimento das necessidades das diversas Secretarias do Município de CoqueiralMG, compreen</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/18239624000121/2026/123" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 09:00</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Municipio de Mutum</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Mutum/MG</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>não informado</b></span></span>
-  </div>
-  <p class="objeto">Registro de preços para futura e eventual aquisição compartilhada de mobiliário escolar, mobiliários administrativos, eletrodomésticos, equipamentos eletroeletrônicos, equipamentos de informática e demais bens permanente</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/18348086000103/2026/102" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
+ <div class="lista"><article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -844,7 +820,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - AQUISIÇÃO DE EQUIPAMENTOS, ACESSÓRIOS E MATERIAIS DE INFORMÁTICA E DE AUDIOVISUAL (TV CÂMARA), NOVOS E DE PRIMEIRO USO, PARA A CÂMARA MUNICIPAL DE MONTES CLAROS-MG.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/25218645000126/2026/75" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -857,7 +833,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">AQUISICAO DE EQUIPAMENTOS ACESSORIOS E MATERIAIS DE INFORMATICA E DE AUDIOVISUAL TV CAMARA NOVOS E DE PRIMEIRO USO PARA A CAMARA MUNICIPAL DE MONTES CLAROS MG.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/25218645000126/2026/74" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:31">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:31</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -870,7 +846,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[LICITANET] - AQUISIÇÃO DE EQUIPAMENTO DE INFORMÁTICA, DESTINADO AO APOIO A AÇÕES DE SEGURANÇA PÚBLICA, AO SETOR DE INTELIGÊNCIA.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/16784720000125/2026/266" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 09:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -883,7 +859,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição Equipamentos de informática e recursos audiovisuais que proporcionem melhores condições de trabalho aos servidores, contribuindo para a modernização da infraestrutura tecnológica, a eficiência dos serviços admi</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/18419374000101/2026/38" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 09:00</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -896,7 +872,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação de empresa especializada para a prestação de serviços continuados de assistência técnica em equipamentos de informática e infraestrutura de Tecnologia da Informação – TI, compreendendo manutenção preventiva e</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/18125146000129/2026/109" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 09:00</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -909,7 +885,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Constitui objeto da presente licitação o registro de preços para futura e eventual aquisição parcelada de materiais pedagógicos, jogos educativos, mobiliário escolar/administrativo e equipamentos de informática e recreaç</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/17947615000122/2026/105" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-31T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
@@ -922,7 +898,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Materiais de Informática da 1ªRPM</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/16695025000197/2026/1576" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-31T23:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 23:59</time></span></span>
     <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
@@ -935,7 +911,93 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Chamamento Público para o cadastramento de empresas (MEI’s, ME, EPP) para prestação de serviços, sob demanda, de técnico de manutenção em equipamentos de informática (sem fornecimento de peças), em atendimento às diversa</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/17754177000186/2026/26" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<article class="edital" data-ate="2027-01-04T08:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 08:00</time></span></span>
+    <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
+  </div>
+  <h3>Municipio de Fruta de Leite</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Fruta de Leite/MG</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 1.298.942,65</b></span></span>
+  </div>
+  <p class="objeto">REGISTRO DE PREÇOS PARA FUTURA E EVENTUAL CONTRATAÇÃO DE EMPRESAS LEGALMENTE HABILITADAS PARA O FORNECIMENTO DE BENS PERMANENTES, COMPREENDENDO MOBILIÁRIO, EQUIPAMENTOS DE INFORMÁTICA, ELETRODOMÉSTICOS E DEMAIS BENS DE N</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01612483000148/2026/48" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-04T08:30">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 08:30</time></span></span>
+    <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
+  </div>
+  <h3>Municipio de Itatiaiucu</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Itatiaiuçu/MG</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 62.752,58</b></span></span>
+  </div>
+  <p class="objeto">Registro de Preços para a compra (art. 6º, X da Lei nº 14.133, de 01 de abril de 2021) de móveis, eletrodomésticos e equipamentos de informática, para fornecimento de uma só vez, para atender as necessidades de estrutura</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/18691766000125/2027/1" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><template><article class="edital" data-ate="2027-01-05T08:30">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 08:30</time></span></span>
+    
+  </div>
+  <h3>Municipio de Nazareno</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Nazareno/MG</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>não informado</b></span></span>
+  </div>
+  <p class="objeto">Registro de preços para futura e eventual aquisição de Nobreaks Senoidais.</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/18557561000151/2026/162" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-05T12:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 12:00</time></span></span>
+    
+  </div>
+  <h3>Perdoes Camara Municipal</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Perdões/MG</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 7.509,50</b></span></span>
+  </div>
+  <p class="objeto">AQUISIÇÃO DE EQUIPAMENTOS DE INFORMÁTICA</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/25654344000145/2026/39" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-06T09:30">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>06/01/2027 09:30</time></span></span>
+    
+  </div>
+  <h3>CIA de Tecnologia da Informacao do Estado de MG</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Belo Horizonte/MG</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>não informado</b></span></span>
+  </div>
+  <p class="objeto">Aquisição de servidores x86 tipo rack, incluindo serviços de instalação, configuração, capacitação e serviços de suporte técnico com substituição de peças e atualização de versão de software.</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/16636540000104/2026/65" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-08T07:59">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>08/01/2027 07:59</time></span></span>
+    
+  </div>
+  <h3>Municipio de Senador Firmino</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Senador Firmino/MG</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 48.543,96</b></span></span>
+  </div>
+  <p class="objeto">Contratação de empresa para prestação continuada e integrada de serviços técnicos de Tecnologia da Informação, compreendendo suporte técnico presencial e remoto aos usuários; manutenção preventiva e corretiva de equipame</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/18128231000140/2026/179" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+</template><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=informatica&amp;uf=MG">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

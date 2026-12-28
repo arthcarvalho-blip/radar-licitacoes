@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Material de escritório e expediente em Rio de Janeiro","description":"3 editais de material de escritório e expediente em Rio de Janeiro recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/escritorio/rj.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,20 +807,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 08:00</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Ministerio da Gestao e da Inovacao em Servicos Publicos</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Rio de Janeiro/RJ</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 20.014,96</b></span></span>
-  </div>
-  <p class="objeto"> Aquisição de suprimentos de informática,, material de expediente visando atender às necessidades da SEAP/RJ, e de forno(s) micro-ondas, destinado(s) ao atendimento das demandas da PRFN2, conforme especificações, quantid</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/00489828000155/2026/887" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
+ <div class="lista"><article class="edital" data-ate="2027-01-05T09:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 09:59</time></span></span>
     
@@ -831,7 +820,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação para aquisição de material de expediente destinados ao atendimento das necessidades administrativas do Conselho Regional de Fisioterapia e Terapia Ocupacional da 2ª Região – CREFITO-2.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/29991262000147/2026/23" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-08T10:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>08/01/2027 10:00</time></span></span>
     
@@ -844,7 +833,15 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Registro de Preços para futura e eventual aquisição de materiais de expediente, destinados ao atendimento, de forma centralizada, das necessidades das diversas Secretarias Municipais, órgãos e unidades administrativas da</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01604139000107/2027/4" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=escritorio&amp;uf=RJ">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

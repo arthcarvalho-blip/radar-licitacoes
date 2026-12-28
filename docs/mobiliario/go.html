@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Mobiliário em Goiás","description":"53 editais de mobiliário em Goiás recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/mobiliario/go.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,7 +807,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
+ <div class="lista"><article class="edital" data-ate="2026-12-29T07:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 07:30</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -818,7 +820,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição de equipamentos, dispositivos, acessórios médico-hospitalares, itens para oxigenoterapia, fisioterapia e reabilitação, bem como mobiliário</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/11168270000122/2026/95" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -831,7 +833,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">AQUISIÇÃO DE MATERIAIS DE EXPEDIENTE, MATERIAIS ESCOLARES E MATERIAIS PARA ARTESANATO, DESTINADOS AO ATENDIMENTO DAS NECESSIDADES DAS SECRETARIAS, DEPARTAMENTOS E FUNDOS DA ADMINISTRAÇÃO PÚBLICA MUNICIPAL.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/02186757000147/2026/36" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 09:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -844,7 +846,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição e instalação de mobiliário técnico especializado para estruturação da sala técnica destinada à futura Pinacoteca do TRE-GO, compreendendo 1 (uma) mapoteca planejada, com gavetas para documentos e prateleiras ac</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/00509018000113/2026/2742" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T08:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 08:30</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -857,7 +859,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[LICITANET] - Registro de Preços para futura e eventual aquisição de equipamentos de informática, eletrodomésticos e mobiliários, destinados ao aparelhamento, estruturação e funcionamento do novo prédio do Centro de Refe</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/10972223000174/2026/3" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 09:00</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -870,7 +872,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Registro de Preços visando à futura e eventual contratação de serviços de locação de maquinários e equipamentos com ou sem mão de obra (motorista/operador), nos termos das condições, quantidades e exigências estabelecida</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/17577524000142/2026/66" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T10:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 10:00</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -883,7 +885,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">LEILÃO DE BENS MÓVEIS PERTENCENTES AO PATRIMÔNIO PÚBLICO MUNICIPAL</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01763614000198/2026/109" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-31T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
@@ -896,7 +898,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">O objeto da presente contratação é a aquisição de Mobiliário Escolar e Corporativo, incluindo montagem e alocação nos respectivos ambientes, para aparelhamento das unidades do Instituto Federal Goiano (IF Goiano), visand</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/10651417000178/2026/215" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-31T17:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 17:00</time></span></span>
     <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
@@ -909,7 +911,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">CREDENCIAMENTO DE PESSOAS JURÍDICAS PARA REALIZAÇÃO DE CONSULTAS E EXAMES OFTALMOLÓGICOS COM UNIDADES MÓVEIS DE SAÚDE PARA ATENDER AS DEMANDAS DA SECRETARIA MUNICIPAL DE SAÚDE</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/11087455000102/2026/12" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-31T17:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 17:00</time></span></span>
     <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
@@ -922,7 +924,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">PRESTAÇÃO DE SERVIÇOS DE LEILOEIRO OFICIAL</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/00236968000111/2026/125" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-04T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 08:00</time></span></span>
     <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
@@ -935,7 +937,54 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação de empresas especializadas para futuras aquisições de material limpeza para o Setor de Almoxarifado do Comando da 3ª Brigada de Infantaria Mecanizada e demais OMDS (23º Pel PE, Cia Cmdo 3ª Bda InfMec e 6ª Cia</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/00394452000103/2027/1308" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><template><article class="edital" data-ate="2027-01-04T08:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 08:00</time></span></span>
+    <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
+  </div>
+  <h3>Conselho Regional de Contabilidade do Estado de Goias</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Goiânia/GO</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 19.300,00</b></span></span>
+  </div>
+  <p class="objeto">Aquisição de 05 (cinco) itens de bens comuns (mobiliário corporativo, eletrodoméstico e item de ambientação) destinados à Fase 02 da readequação da Sala da Presidência do CRCGO.</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01015676000111/2027/2" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-04T08:59">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 08:59</time></span></span>
+    <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
+  </div>
+  <h3>Municipio de Cacu</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Caçu/GO</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 5.109.543,40</b></span></span>
+  </div>
+  <p class="objeto">REGISTRO DE PREÇOS PARA FUTURA E EVENTUAL AQUISIÇÃO DE MATERIAIS DE LIMPEZA, HIGIENE E CORRELATOS, COM FORNECIMENTO PARCELADO, DESTINADOS AO ATENDIMENTO DAS NECESSIDADES DAS SECRETARIAS E FUNDOS MUNICIPAIS DE CAÇU/GO, PE</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01164292000160/2026/67" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-04T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 09:00</time></span></span>
+    <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
+  </div>
+  <h3>Municipio de Cacu</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Caçu/GO</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 5.109.543,40</b></span></span>
+  </div>
+  <p class="objeto">[LICITANET] - Registro de Preços para futura e eventual aquisição de materiais de LIMPEZA, HIGIENE E CORRELATOS, com fornecimento parcelado, destinados ao atendimento das necessidades das Secretarias e Fundos Municipais </p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01164292000160/2026/66" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+</template><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=mobiliario&amp;uf=GO">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

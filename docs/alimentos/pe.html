@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Gêneros alimentícios em Pernambuco","description":"45 editais de gêneros alimentícios em Pernambuco recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/alimentos/pe.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,33 +807,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 09:00</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Municipio de Cupira</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Cupira/PE</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 6.148.595,14</b></span></span>
-  </div>
-  <p class="objeto">Sistema de registro de preços para eventual fornecimento, de forma parcelada de gêneros alimentícios perecíveis e não perecíveis, destinada a alimentação escolar da rede municipal de ensino, o Fundo Municipal de Saúde e </p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/10191799000102/2026/84" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 09:30</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Fundo Municipal de Assistencia Social de Jaqueira</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Jaqueira/PE</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 571.109,67</b></span></span>
-  </div>
-  <p class="objeto">FORMAÇÃO DE REGISTRO DE PREÇOS, CONSIGNADO EM ATA, PELO PRAZO DE 12 (DOZE) MESES, VISANDO À EVENTUAL CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA O FORNECIMENTO PARCELADO DE GÊNEROS ALIMENTÍCIOS DESTINADO À COZINHA COMUNITÁ</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01839832000169/2026/5" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
+ <div class="lista"><article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -844,7 +820,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição parcelada de Gêneros Alimentícios destinados a Merenda Escolar da Rede Municipal de Ensino da Educação Básica, Secretaria Municipal de Saúde e Secretaria M. de Assistência Social, outrossim, para a Secretaria d</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/35450790000191/2026/12" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:30</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -857,7 +833,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Registro de Preços para futura e eventual aquisição de gêneros alimentícios perecíveis e não perecíveis, de forma parcelada, destinados ao abastecimento das Cozinhas Comunitárias e do Sopão Solidário mantidos pela Secret</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/17331543000194/2026/8" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:59</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -870,7 +846,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - Aquisição de utensílios de cozinha destinados ao atendimento das necessidades das unidades escolares da Rede Municipal de Ensino de Casinhas/PE, visando garantir condições adequadas de prep</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01618704000195/2026/180" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 09:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -883,7 +859,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">sistema de Registro de Preços, consignado em Ata, pelo prazo de 12 (doze) meses, para futuro e eventual fornecimento parcelado de gêneros alimentícios perecíveis do tipo hortifruti, goma para tapioca e polpa de frutas, d</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/09159378000107/2026/16" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T10:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 10:00</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -896,7 +872,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição de gêneros alimentícios diretamente de Agricultura Familiar para alimentação escolar no ano letivo de 2026, destinado à complementação do cardápio, atendendo as necessidades nutricionais previstas pelo Programa</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01618704000195/2026/6" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T10:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 10:00</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -909,7 +885,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição de gêneros alimentícios diretamente de Agricultura Familiar para alimentação escolar no ano letivo de 2026, destinado à complementação do cardápio, atendendo as necessidades nutricionais previstas pelo Programa</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/30543746000102/2026/17" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T10:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 10:30</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -922,7 +898,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação emergencial de empresa para o fornecimento imediato de cestas básicas, colchões, kits dormitório, kits de limpeza e kits de higiene pessoal, destinados ao atendimento complementar das famílias diretamente ati</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/11361904000169/2026/31" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-31T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 09:00</time></span></span>
     <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
@@ -935,7 +911,93 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição de gêneros alimentícios da Agricultura Familiar e do Empreendedor Familiar Rural de forma parcelada para atendimento do Programa Nacional de Alimentação Escolar/PNAE – Frei Miguelinho/PE, exercício de 2026 nas </p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/11361854000110/2026/26" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<article class="edital" data-ate="2026-12-31T10:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 10:00</time></span></span>
+    <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
+  </div>
+  <h3>Fundo Municipal de Educacao - FME</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Ilha de Itamaracá/PE</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 522.251,00</b></span></span>
+  </div>
+  <p class="objeto">Aquisição de gêneros alimentícios oriundos da agricultura familiar e do empreendedor familiar rural, destinados ao atendimento do programa nacional de alimentação escolar (PNAE), visando o fornecimento parcelado de fruta</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/31070228000181/2026/4" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-31T12:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 12:00</time></span></span>
+    <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
+  </div>
+  <h3>Municipio de Ouricuri</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Ouricuri/PE</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 672.672,00</b></span></span>
+  </div>
+  <p class="objeto">AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS DA AGRICULTURA FAMILIAR E DO EMPREENDEDOR FAMILIAR RURAL, PARA O ATENDIMENTO AO PROGRAMA NACIONAL DE ALIMENTAÇÃO ESCOLAR - PNAE, PARA ATENDIMENTO AOS ALUNOS DA REDE MUNICIPAL DE ENSINO D</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/11040904000167/2026/7" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><template><article class="edital" data-ate="2026-12-31T23:59">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 23:59</time></span></span>
+    <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
+  </div>
+  <h3>Municipio de Parnamirim</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Parnamirim/PE</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 962.861,68</b></span></span>
+  </div>
+  <p class="objeto">Aquisição de Gêneros Alimentícios da Agricultura Familiar e do Empreendedor Familiar Rural, para o atendimento ao Programa Nacional de Alimentação Escolar - PNAE, para atendimento aos Alunos da Rede Municipal de Ensino d</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/11361235000125/2026/8" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-04T09:10">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 09:10</time></span></span>
+    <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
+  </div>
+  <h3>Fundo Municipal de Educacao - FME do Municipio de SAO Bento do UNA</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>São Bento do Una/PE</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 498.916,12</b></span></span>
+  </div>
+  <p class="objeto">[Portal de Compras Públicas] - Registro de Preços para a eventual e futura contratação de empresa(s) para o fornecimento parcelado e sob demanda de gêneros alimentícios, bebidas, doces, lanches prontos, produtos de panif</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/31045140000100/2026/22" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-05T08:59">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 08:59</time></span></span>
+    
+  </div>
+  <h3>Municipio de Taquaritinga do Norte</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Taquaritinga do Norte/PE</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 94.336,00</b></span></span>
+  </div>
+  <p class="objeto">[Portal de Compras Públicas] - Aquisição de gêneros alimentícios para composição de cestas básicas destinadas ao atendimento das necessidades do Fundo Municipal de Assistência Social de Taquaritinga do Norte - PE.</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/10091593000100/2026/66" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-06T08:30">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>06/01/2027 08:30</time></span></span>
+    
+  </div>
+  <h3>Municipio de Manari</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Manari/PE</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 1.080.842,20</b></span></span>
+  </div>
+  <p class="objeto">REGISTRO DE PREÇOS PARA FORNECIMENTO GÊNEROS ALIMENTÍCIOS PARA ATENDER A SECRETARIA DE SAÚDE E O FUNDO MUNICIPAL DE SAÚDE DE MANARI/PE.</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01626099000102/2026/63" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+</template><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=alimentos&amp;uf=PE">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

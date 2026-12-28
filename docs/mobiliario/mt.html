@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Mobiliário em Mato Grosso","description":"18 editais de mobiliário em Mato Grosso recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/mobiliario/mt.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,7 +807,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
+ <div class="lista"><article class="edital" data-ate="2026-12-30T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 09:00</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -818,7 +820,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação de empresa especializada para prestação de serviços contínuos de locação de veículos tipo ônibus escolar e caminhão baú, com fornecimento de motoristas pela contratada, destinados ao atendimento das demandas </p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/03507548000110/2026/77" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-04T08:29">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 08:29</time></span></span>
     <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
@@ -831,7 +833,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇOS PARA FUTURA E EVENTUAL AQUISIÇÃO DE MATERIAIS DE ARTESANATO, INSUMOS MANUAIS, TECIDOS, AVIAMENTOS, TINTAS, FERRAMENTAS E UTENSÍLIOS CORRELATOS, VISANDO ATENDER DE FORMA INTEGRADA ÀS DEMANDAS DE SECRETA</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/15023898000190/2026/120" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-06T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>06/01/2027 09:00</time></span></span>
     
@@ -844,7 +846,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação de serviços de locação de bens móveis e estruturas temporárias de apoio operacional, compreendendo tendas 10x10, incluindo transporte, montagem, instalação, manutenção durante o período de utilização, desmont</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/00394452000103/2027/1288" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-06T23:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>06/01/2027 23:59</time></span></span>
     
@@ -857,7 +859,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[LICITANET] - Contração de Leiloeiro Oficial, para a prestação de serviços para alienação de bens móveis, imóveis e inservíveis, de propriedade do JAURU MT, incluindo todos os atos necessários à organização do certame, d</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/15023948000130/2026/44" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-12T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>12/01/2027 09:00</time></span></span>
     
@@ -870,7 +872,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação de serviços comuns de controle de pragas urbanas, incluindo desinsetização, desratização, descupinização, higienização de reservatórios de água potável e capina química, a serem executados sob demanda para at</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/10784782000150/2026/480" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-14T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>14/01/2027 09:00</time></span></span>
     
@@ -883,7 +885,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - REGISTRO DE PREÇOS PARA FUTURAS E EVENTUAIS AQUISIÇÕES DE JOGOS E BRINQUEDOS PEDAGÓGICOS, PARA ATENDER ÀS NECESSIDADES DAS SECRETARIAS MUNICIPAIS DE EDUCAÇÃO, ASSISTÊNCIA SOCIAL, SAÚDE E CU</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/15024003000132/2026/226" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-14T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>14/01/2027 09:00</time></span></span>
     
@@ -896,7 +898,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇOS PARA FUTURAS E EVENTUAIS AQUISIÇÕES DE JOGOS E BRINQUEDOS PEDAGÓGICOS, PARA ATENDER ÀS NECESSIDADES DAS SECRETARIAS MUNICIPAIS DE EDUCAÇÃO, ASSISTÊNCIA SOCIAL, SAÚDE E CULTURA, ESPORTE E TURISMO DE SIN</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/15024003000132/2026/225" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-26T14:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>26/01/2027 14:00</time></span></span>
     
@@ -909,7 +911,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - Credenciamento de leiloeiros públicos oficiais, pessoa física, regularmente matriculadas na Junta Comercial do Estado de Mato Grosso, para a prestação de serviços técnicos especializados na</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/03238888000193/2026/1" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-04-01T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>01/04/2027 08:00</time></span></span>
     
@@ -922,7 +924,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">CREDENCIAMENTO DE EMPRESAS ESPECIALIZADAS NO FORNECIMENTO, PRODUÇÃO, MONTAGEM E INSTALAÇÃO DE MÓVEIS PLANEJADOS EM MDF, PARA ATENDIMENTO DAS NECESSIDADES DAS SECRETARIAS VINCULADAS À ADMINISTRAÇÃO MUNICIPAL DE ÁGUA BOA-M</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/15023898000190/2026/34" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-07-01T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>01/07/2027 09:00</time></span></span>
     
@@ -935,7 +937,15 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - Chamamento Público para credenciamento de Leiloeiro Público Oficial para execução de Leilão Público de bens móveis (veículos) de terceiros, removidos/recolhidos nos pátios há mais de 60 dia</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/15024003000132/2026/111" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=mobiliario&amp;uf=MT">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Gêneros alimentícios em Bahia","description":"81 editais de gêneros alimentícios em Bahia recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/alimentos/ba.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,20 +807,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 08:00</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Municipio de Miguel Calmon</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Miguel Calmon/BA</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 955.256,20</b></span></span>
-  </div>
-  <p class="objeto">SELEÇÃO DAS MELHORAS PROPOSTAS PARA REGISTRO DE PREÇOS PARA EVENTUAL E FUTURA CONTRATAÇÃO DE EMPRESA PARA AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS HORTIFRUTIGRANJEIROS, COMPREENDENDO FRUTAS, VERDURAS E LEGUMES, DESTINADOS AO AT</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13913363000160/2026/275" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
+ <div class="lista"><article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -831,7 +820,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição de gêneros alimentícios, água mineral, material de limpeza, higiene, descartáveis e entre outros materiais de consumo destinados às secretarias e demais órgãos municipais.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13225131000119/2026/83" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 09:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -844,7 +833,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Seleção de propostas apta a gerar contratação mais vantajosa para fornecimento de cestas básicas, compostas por gêneros alimentícios essenciais, destinadas à concessão de Benefícios Eventuais às famílias e indivíduos em </p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13071204000165/2026/22" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -857,7 +846,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição de gêneros alimentícios (café torrado e moído, café torrado em grãos, açúcar cristal e água mineral natural sem gás em garrafões de 20 litros).</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/00489828000155/2026/891" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T16:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 16:00</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -870,7 +859,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">CREDENCIAMENTO de pessoas jurídicas, incluindo empresas e cooperativas interessadas em fornecer gêneros alimentícios in natura, processados, hortifrutigranjeiros, café torrado/moído, polpa de frutas e demais itens necess</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13906789000196/2026/26" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-31T00:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 00:00</time></span></span>
     <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
@@ -883,7 +872,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[LICITANET] - CREDENCIAMENTO de grupos formais e informais de agricultores familiares e do Empreendedor Familiar Rural, para aquisição de gêneros alimentícios da agricultura familiar para o atendimento ao Programa Nacion</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13743760000130/2026/39" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-31T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
@@ -896,7 +885,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - Aquisição de gêneros alimentícios destinados à confecção dos cardápios para alimentação escolar de todos os alunos matriculados na rede de Educação Básica das escolas públicas municipais (C</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13809397000109/2026/78" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-31T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
@@ -909,7 +898,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição de Gêneros Alimentícios destinados à alimentação escolar dos alunos da Rede Pública Municipal de Ensino de ITAPITANGA.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/14147482000111/2026/6" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-31T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
@@ -922,7 +911,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Chamada Pública para Aquisição de gêneros alimentícios provenientes da Agricultura Familiar para atender às necessidades da Secretaria Municipal de Educação do Município de Cabaceiras do Paraguaçu - BA, de acordo com as </p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13866892000150/2026/11" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-31T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
@@ -935,7 +924,54 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição de gêneros alimentícios da agricultura familiar e empreendedor familiar rural para atender os alunos matriculados na Rede Municipal de Ensino.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13858907000138/2026/47" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<article class="edital" data-ate="2026-12-31T08:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 08:00</time></span></span>
+    <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
+  </div>
+  <h3>Municipio de Paramirim</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Paramirim/BA</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 761.057,00</b></span></span>
+  </div>
+  <p class="objeto">Aquisição de gêneros alimentícios, produzidos por Agricultores Rurais e Empreendedores de Base Familiar Rural com a finalidade de apresentar Projeto de Venda desses produtos, em observância ao Programa Nacional de Alimen</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13675491000112/2026/123" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><template><article class="edital" data-ate="2026-12-31T08:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 08:00</time></span></span>
+    <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
+  </div>
+  <h3>Municipio de Pocoes</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Poções/BA</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 676.958,85</b></span></span>
+  </div>
+  <p class="objeto">CHAMADA PÚBLICA para Aquisição de gêneros Alimentícios da Agricultura Familiar e do Empreendedor Familiar Rural, para Atender o Programa Nacional de Alimentação Escolar para suprir as necessidades da Merenda Escolar do M</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/14242200000165/2026/31" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-31T08:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 08:00</time></span></span>
+    <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
+  </div>
+  <h3>Municipio de Pocoes</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Poções/BA</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 676.958,85</b></span></span>
+  </div>
+  <p class="objeto">CHAMADA PÚBLICA para Aquisição de gêneros Alimentícios da Agricultura Familiar e do Empreendedor Familiar Rural, para Atender o Programa Nacional de Alimentação Escolar para suprir as necessidades da Merenda Escolar do M</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/14242200000165/2026/4" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+</template><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=alimentos&amp;uf=BA">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

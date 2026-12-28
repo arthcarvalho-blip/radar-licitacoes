@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Mobiliário em Bahia","description":"84 editais de mobiliário em Bahia recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/mobiliario/ba.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,7 +807,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
+ <div class="lista"><article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -818,7 +820,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação de empresa(s) especializada(s), por meio de Sistema de Registro de Preços (SRP) gerenciado pela Secretaria Municipal de Administração (SEAD), para prestação de serviços sob demanda de planejamento operacional</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13915632000127/2026/184" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -831,7 +833,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação de empresa para fornecimento de equipamento e material permanente, do tipo: eletrodoméstico, eletrônico, móveis, e refrigeração, para atender as necessidades das unidades escolares deste município, visando at</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13343967000118/2026/29" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -844,7 +846,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação de empresa especializada para prestação de serviços de transporte de passageiros, mediante disponibilização de motocicleta com condutor (mototaxista), para atender às necessidades de deslocamento das diversas</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13701966000106/2026/183" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -857,7 +859,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação de empresa especializada para o fornecimento, transporte, montagem, instalação, operação, suporte técnico e desmontagem de estruturas, equipamentos e serviços destinados à realização do evento “Expo Una: Mulh</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13672605000170/2026/184" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T09:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 09:30</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -870,7 +872,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Registro de preços para futura e eventual aquisição de mobiliários, equipamentos médico-hospitalares, materiais de apoio, equipamentos de informática e eletroeletrônicos, destinados à estruturação, aparelhamento e adequa</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13827019000158/2026/92" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T10:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 10:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -883,7 +885,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">AQUISIÇÃO DE MOBILIÁRIOS DIVERSOS, PARA ATENDER AS DEMANDAS DA SECRETARIA DE EDUCAÇÃO DESTE MUNICIPIO.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13835558000309/2026/30" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T10:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 10:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -896,7 +898,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[LICITANET] - CONTRATAÇÃO DE EMPRESA ESPECIALIZADA EM LEVANTAMENTO E CONTROLE PATRIMONIAL (RECADASTRAMENTO, TOMBAMENTO, REGISTRO, AVALIAÇÃO, DEPRECIAÇÃO E CONTABILIZAÇÃO DOS BENS PATRIMONIAIS), PARA ATENDER AS DEMANDAS D</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13809405000117/2026/95" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T10:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 10:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -909,7 +911,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação de empresa especializada para o fornecimento de cadeiras e móveis diversos, destinados ao atendimento das necessidades da nova sede da Prefeitura Municipal e das Secretarias Municipais de Planejamento Estraté</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13806237000106/2026/236" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T07:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 07:30</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -922,7 +924,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação de Empresa para futura e eventual aquisição de materiais de higiene pessoal, limpeza e higienização, materiais descartáveis, artigos de mesa e banho e utensílios domésticos, destinados à Secretaria Municipal </p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/14105704000133/2026/187" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T08:29">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 08:29</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -935,7 +937,119 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">O Registro de Preços para eventual e futura contratação de empresa especializada no fornecimento de mobiliário escolar, eletroeletrônicos, eletrodomésticos, materiais de Informática e equipamentos de processamento de dad</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13798574000107/2026/109" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><template><article class="edital" data-ate="2026-12-30T08:30">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 08:30</time></span></span>
+    <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
+  </div>
+  <h3>Municipio de Morpara</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Morpará/BA</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 1.446.119,82</b></span></span>
+  </div>
+  <p class="objeto">[LICITANET] - o Registro de Preços para eventual e futura contratação de empresa especializada no fornecimento de mobiliário escolar, eletroeletrônicos, eletrodomésticos, materiais de Informática e equipamentos de proces</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13798574000107/2026/108" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-30T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 09:00</time></span></span>
+    <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
+  </div>
+  <h3>Municipio de Ibiassuce</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Ibiassucê/BA</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 2.702.297,63</b></span></span>
+  </div>
+  <p class="objeto">Contratação de empresa visando à locação de estrutura, sonorização, iluminação, geradores, sanitários químicos, toldos e serviços de apoio destinados aos eventos festivos e comemorativos a serem realizados ao longo do ex</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13676986000166/2026/44" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-31T00:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 00:00</time></span></span>
+    <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
+  </div>
+  <h3>Municipio de RUY Barbosa</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Ruy Barbosa/BA</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 4.890.354,00</b></span></span>
+  </div>
+  <p class="objeto">Contratação de empresa para prestação de serviços de Manutenção Preventiva e Corretiva de Veículos Leves, Utilitários, Pesados e Maquinas, com reposição de peças, no Município de Ruy Barbosa - Bahia, visando atender as n</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13810833000160/2026/99" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-31T08:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 08:00</time></span></span>
+    <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
+  </div>
+  <h3>Municipio de Mirante</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Mirante/BA</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 953.575,00</b></span></span>
+  </div>
+  <p class="objeto">CREDENCIAMENTO DE PESSOAS FÍSICAS E JURÍDICAS PARA PRESTAÇÃO DE SERVIÇOS DE TERCEIRIZAÇÃO DE MÃO DE OBRA, VISANDO ATENDER ÀS DEMANDAS DAS SECRETARIAS DO MUNICÍPIO DE MIRANTE-BA.</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/16416521000164/2026/23" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-31T08:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 08:00</time></span></span>
+    <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
+  </div>
+  <h3>Municipio de Santana</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Santana/BA</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 12.830,00</b></span></span>
+  </div>
+  <p class="objeto">Credenciamento de empresa de prestação de serviços de locação de bens moveis, destinados a eventos, reuniões, conferências e atividades das secretarias do município de Santana/BA.</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13913140000100/2026/27" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-31T08:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 08:00</time></span></span>
+    <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
+  </div>
+  <h3>Municipio de Mirangaba</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Mirangaba/BA</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 1,00</b></span></span>
+  </div>
+  <p class="objeto">Credenciar leiloeiros oficiais para a realização de leilões na modalidade presencial, online/virtual ou presencial e online/virtual simultaneamente, mediante demanda, destinados ao desfazimento de veículos automotores e </p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13913371000106/2026/7" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-31T16:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 16:00</time></span></span>
+    <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
+  </div>
+  <h3>Municipio de Barra do Choca</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Barra do Choça/BA</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 1,00</b></span></span>
+  </div>
+  <p class="objeto">CREDENCIAMENTO de LEILOEIROS OFICIAIS matriculados e com Certificado de Regularização junto à Junta Comercial do Estado interessados em operacionalizar de forma híbrida e/ou eletrônica a alienação de bens móveis inservív</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13906789000196/2026/112" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-31T17:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 17:00</time></span></span>
+    <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
+  </div>
+  <h3>Fundo Municipal de Saude - Funsaude</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Cansanção/BA</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 1.432.476,84</b></span></span>
+  </div>
+  <p class="objeto">Chamamento Público para fins de credenciamento de pessoa física ou jurídica especializada na prestação de serviço de manutenção preventiva e corretiva com fornecimento de peças nos veículos a diesel, a fim de atender as </p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/11722278000199/2026/6" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+</template><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=mobiliario&amp;uf=BA">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

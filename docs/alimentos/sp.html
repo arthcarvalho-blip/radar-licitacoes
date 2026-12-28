@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Gêneros alimentícios em São Paulo","description":"165 editais de gêneros alimentícios em São Paulo recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/alimentos/sp.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,137 +807,327 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
+ <div class="lista"><article class="edital" data-ate="2026-12-28T14:00">
   <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 08:00</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Municipio de Ribeirao Preto</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Ribeirão Preto/SP</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 39.450,65</b></span></span>
-  </div>
-  <p class="objeto">Contratação de serviços especializados (locação de ambulância Tipo B com equipe e instalação elétrica temporária com fornecimento de materiais complementares e emissão de ART) e aquisição de bens comuns (camisetas de ide</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/56024581000156/2026/564" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 08:00</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Secretaria de Estado da Saude</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>São Paulo/SP</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 839,91</b></span></span>
-  </div>
-  <p class="objeto">Aquisição de Gêneros Alimentícios - referente a Dispensa com disputa 227/2026 que foi fracassada</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/46374500000194/2026/10450" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 08:58</time></span></span>
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 14:00</time></span></span>
     <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
   </div>
   <h3>SAO Paulo Secretaria da Administracao Penitenciaria</h3>
   <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Pracinha/SP</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 304.488,00</b></span></span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Itapecerica da Serra/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>não informado</b></span></span>
   </div>
-  <p class="objeto">Aquisição de Gêneros Alimentícios Hortifrutigranjeiros para os meses de JAN a ABR de 2027</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2027/248" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+  <p class="objeto">Aquisição de gêneros alimentícios estocáveis</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2027/255" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-28T16:00">
   <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 08:59</time></span></span>
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 16:00</time></span></span>
     <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
   </div>
   <h3>SAO Paulo Secretaria da Administracao Penitenciaria</h3>
   <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Itirapina/SP</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 1.088.979,00</b></span></span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Mogi Guaçu/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 426.759,00</b></span></span>
   </div>
-  <p class="objeto">Aquisição de gêneros alimentícios ESTOCÁVEIS para o período de 01 de janeiro a 30 de abril de 2027.</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2026/8252" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+  <p class="objeto">Aquisição de leite integral e gêneros alimentícios hortifrutigranjeiros, por meio do Programa Paulista da Agricultura de Interesse Social (PPAIS), destinados ao abastecimento da Penitenciária Feminina de Mogi Guaçu e do </p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2027/242" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-28T16:00">
   <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 09:00</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Municipio de Caieiras</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Caieiras/SP</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 2.650.218,68</b></span></span>
-  </div>
-  <p class="objeto">AQUISICAO DE GENEROS ALIMENTICIOS </p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/46523064000178/2026/266" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 09:00</time></span></span>
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 16:00</time></span></span>
     <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
   </div>
   <h3>SAO Paulo Secretaria da Administracao Penitenciaria</h3>
   <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Paraguaçu Paulista/SP</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 1.443.270,40</b></span></span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Junqueirópolis/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 187.000,00</b></span></span>
   </div>
-  <p class="objeto">Aquisição de gêneros alimentícios para sentenciados e servidores (1º quadr/2027), conforme Art. 5º da CF e Art. 12 da LEP. A demanda atende ao Cardápio Padrão Único (Resolução SOG-9/2021) para população estimada de 1466 </p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2027/256" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+  <p class="objeto">Aquisição de gêneros alimentícios, &#x27;in natura&#x27; e manufaturados e leite pasteurizado e seus derivados através do Programa Paulista da Agricultura de Interesse Social (PPAIS), para suprir as necessidades deste Estabelecime</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2027/220" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 09:00</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
+    <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
   </div>
   <h3>SAO Paulo Secretaria da Administracao Penitenciaria</h3>
   <div class="edital-meta">
     <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>São Paulo/SP</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 360.600,00</b></span></span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>não informado</b></span></span>
   </div>
-  <p class="objeto">Credenciamento de agricultores familiares para aquisição de gêneros alimentícios (banana nanica, laranja pera e leite pasteurizado integral) por meio do PPAIS, para o CPP Feminino Butantan, no 1º quadrimestre de 2027.</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2026/8560" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+  <p class="objeto">Aquisição de gêneros alimentícios Estocáveis p/ o 1º quadrimestre de 2027</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2026/8534" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 09:00</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
+    <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
+  </div>
+  <h3>Municipio de Taguai</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Taguaí/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>não informado</b></span></span>
+  </div>
+  <p class="objeto">[Portal de Compras Públicas] - AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS PARA ATENDER AS DEMANDAS DA SECRETARIA MUNICIPAL DE ASSISTÊNCIA SOCIAL DO MUNICÍPIO DE TAGUAÍ/SP.</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/46223723000150/2026/76" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-29T08:30">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:30</time></span></span>
+    <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
   </div>
   <h3>SAO Paulo Secretaria da Administracao Penitenciaria</h3>
   <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Serra Azul/SP</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 188.156,70</b></span></span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Bernardino de Campos/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 450.874,31</b></span></span>
   </div>
-  <p class="objeto">AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS GRÃOS, CEREAIS, FARINHAS E DERIVADOS - JAN A ABR 2027</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2027/246" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+  <p class="objeto">Aquisição de Gêneros Alimentícios do tipo Estocáveis, com entrega parcelada para consumo desta Penitenciaria de Bernardino de Campos e do Centro de Ressocialização de Ourinhos, no período de 01 de janeiro a 30 de abril d</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2027/265" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:44">
   <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 09:00</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:44</time></span></span>
+    <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
+  </div>
+  <h3>Municipio de Santa Rita D&#x27;Oeste</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Santa Rita d&#x27;Oeste/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 2.626.591,40</b></span></span>
+  </div>
+  <p class="objeto">Ata de Registro de Preço para futura e eventual contratação de empresa para o fornecimento de Gêneros Alimentícios e Gás Liquefeito de Petróleo para setores da municipalidade para a alimentação e nutrição do município de</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/45138336000153/2026/6" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-29T08:59">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:59</time></span></span>
+    <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
+  </div>
+  <h3>Municipio de Iepe</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Iepê/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 219.830,00</b></span></span>
+  </div>
+  <p class="objeto">LICITAÇÃO PREGÃO ELETRÔNICO - AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS KITS DE ALIMENTAÇÃO</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/49345911000140/2026/44" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-29T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 09:00</time></span></span>
+    <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
   </div>
   <h3>SAO Paulo Secretaria da Administracao Penitenciaria</h3>
   <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Sorocaba/SP</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 140.718,50</b></span></span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Pacaembu/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 1.249.714,80</b></span></span>
   </div>
-  <p class="objeto"> Aquisição de Gêneros Alimentícios Estocáveis e Perecíveis - Janeiro a Abril de 2027</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2026/8590" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+  <p class="objeto">Requisição de compra para aquisição de Gêneros Alimentícios Estocáveis, Perecíveis e Hortifrutigranjeiros, que serão utilizados para o preparo de refeições aos sentenciados e funcionários dos Centros de Detenção Provisór</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2026/8584" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T09:00">
   <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 09:00</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 09:00</time></span></span>
+    <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
   </div>
   <h3>SAO Paulo Secretaria da Administracao Penitenciaria</h3>
   <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Bauru/SP</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 104.597,80</b></span></span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Dracena/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 614.572,95</b></span></span>
   </div>
-  <p class="objeto">Aquisição de Gêneros Alimentícios Estocáveis de 04 de janeiro de 2027 a 30 de abril 2027.</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2026/8580" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+  <p class="objeto">Aquisição de Gêneros Alimentícios (Estocáveis), destinados ao preparo de refeições aos sentenciados e servidores deste Estabelecimento Penal, para o período de janeiro a abril de 2.027.</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2027/251" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><template><article class="edital" data-ate="2026-12-29T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 09:00</time></span></span>
+    <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
+  </div>
+  <h3>SAO Paulo Secretaria da Administracao Penitenciaria</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Balbinos/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 484.284,00</b></span></span>
+  </div>
+  <p class="objeto">Aquisição de Gêneros Alimentícios Hortifrutigranjeiros, com entrega parcelada, para o período de Janeiro a Abril de 2027.</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2026/8604" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-29T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 09:00</time></span></span>
+    <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
+  </div>
+  <h3>SAO Paulo Secretaria da Administracao Penitenciaria</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Pacaembu/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 453.340,00</b></span></span>
+  </div>
+  <p class="objeto">AQUISIÇÃO DE GÊNEROS ALIMENTICIOS HORTIFRUTIGRANJEIROS</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2026/8603" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-29T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 09:00</time></span></span>
+    <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
+  </div>
+  <h3>SAO Paulo Secretaria da Administracao Penitenciaria</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Osvaldo Cruz/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 208.740,20</b></span></span>
+  </div>
+  <p class="objeto">Aquisição de gêneros alimentícios para consumo nos meses de janeiro a abril de 2027.</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2026/8598" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-29T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 09:00</time></span></span>
+    <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
+  </div>
+  <h3>SAO Paulo Secretaria da Administracao Penitenciaria</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Avaré/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 86.475,10</b></span></span>
+  </div>
+  <p class="objeto">Aquisição de Gêneros Alimentícios para consumo da Penitenciária &quot;Dr. Paulo Luciano de Campos&quot; e do Centro de Ressocialização &quot;Dr. Mauro de Macedo&quot; de Avaré, no período de janeiro a abril de 2027.</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2026/8618" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-30T07:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 07:00</time></span></span>
+    <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
+  </div>
+  <h3>Municipio de Mococa</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Mococa/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 61.661,68</b></span></span>
+  </div>
+  <p class="objeto">Aquisição de móveis e mobiliários, eletrodomésticos, equipamentos elétricos, eletrônicos e de informática, destinados ao atendimento das necessidades das unidades vinculadas à Secretaria Municipal de Desenvolvimento Soci</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/44763928000101/2026/545" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-30T08:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 08:00</time></span></span>
+    <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
+  </div>
+  <h3>SAO Paulo Secretaria da Administracao Penitenciaria</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Pirajuí/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 1.106.901,97</b></span></span>
+  </div>
+  <p class="objeto">AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS ESTOCÁVEIS, PERECÍVEIS E HORTIFRUTIGRANJEIROS PARA CONSUMO DESTA UNIDADE PRISIONAL NO PERIODO DE JANEIRO A ABRIL DE 2027.</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2027/188" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-30T08:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 08:00</time></span></span>
+    <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
+  </div>
+  <h3>SAO Paulo Secretaria da Administracao Penitenciaria</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Marília/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 95.427,30</b></span></span>
+  </div>
+  <p class="objeto">AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS ESTOCÁVEIS PARA O PERÍODO DE JANEIRO A ABRIL DE 2027 COM ENTREGA PARCELADA</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2027/259" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-30T08:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 08:00</time></span></span>
+    <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
+  </div>
+  <h3>SAO Paulo Secretaria da Administracao Penitenciaria</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>São Paulo/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>não informado</b></span></span>
+  </div>
+  <p class="objeto">Aquisição de gêneros alimentícios Hortifrutigranjeiros p/ o 1º quadrimestre de 2027</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2026/8562" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-30T08:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 08:00</time></span></span>
+    <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
+  </div>
+  <h3>SAO Paulo Secretaria da Administracao Penitenciaria</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Tremembé/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>não informado</b></span></span>
+  </div>
+  <p class="objeto">Aquisição de gêneros alimentícios perecíveis</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2026/8591" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-30T08:59">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 08:59</time></span></span>
+    <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
+  </div>
+  <h3>Municipio de Sumare</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Sumaré/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 22.488.543,53</b></span></span>
+  </div>
+  <p class="objeto">REGISTRO DE PREÇO PARA AQUISIÇÃO EVENTUAL E FUTURA DE CESTAS BÁSICAS, DESTINADAS AO ATENDIMENTO DOS ALUNOS DA REDE MUNICIPAL DE ENSINO DO MUNICÍPIO DE SUMARÉ DURANTE OS PERÍODOS DE FÉRIAS E RECESSO ESCOLAR.</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/45787660000100/2026/370" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-30T08:59">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 08:59</time></span></span>
+    <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
+  </div>
+  <h3>Municipio de Sumare</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Sumaré/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 22.488.543,53</b></span></span>
+  </div>
+  <p class="objeto">REGISTRO DE PREÇOS PARA EVENTUAL AQUISIÇÃO DE CESTAS BÁSICAS DESTINADAS AO ATENDIMENTO DOS ALUNOS DA REDE MUNICIPAL DE ENSINO DO MUNICÍPIO DE SUMARÉ DURANTE OS PERÍODOS DE FÉRIAS E RECESSO ESCOLAR, CONFORME QUANTIDADE E </p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/45787660000100/2026/369" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-30T08:59">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 08:59</time></span></span>
+    <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
+  </div>
+  <h3>SAO Paulo Secretaria da Administracao Penitenciaria</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>São Paulo/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>não informado</b></span></span>
+  </div>
+  <p class="objeto">Aquisição de gêneros alimentícios estocáveis 1º quarimestre 2027</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2027/261" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-30T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 09:00</time></span></span>
+    <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
+  </div>
+  <h3>SAO Paulo Secretaria da Administracao Penitenciaria</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Aguaí/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 1.269.607,69</b></span></span>
+  </div>
+  <p class="objeto">AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS ESTOCÁVEIS – PERÍODO DE JANEIRO A ABRIL DE 2027 </p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2026/8621" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-30T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 09:00</time></span></span>
+    <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
+  </div>
+  <h3>SAO Paulo Secretaria da Administracao Penitenciaria</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Aguaí/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 978.738,10</b></span></span>
+  </div>
+  <p class="objeto">AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS PERECÍVEIS – PERÍODO DE JANEIRO A ABRIL DE 2027</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/96291141000180/2026/8620" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+</template><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=alimentos&amp;uf=SP">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

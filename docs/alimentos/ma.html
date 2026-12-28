@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Gêneros alimentícios em Maranhão","description":"13 editais de gêneros alimentícios em Maranhão recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/alimentos/ma.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,33 +807,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 08:00</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Municipio de Buritirana</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Buritirana/MA</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 897.724,10</b></span></span>
-  </div>
-  <p class="objeto">Aquisição de gêneros alimentícios para compor o cardápio da merenda escolar</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01601303000122/2027/1" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 09:55</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Municipio de Joselandia</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Joselândia/MA</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>não informado</b></span></span>
-  </div>
-  <p class="objeto">Contratação de empresa para o futuro e eventual fornecimento de gêneros alimentícios para composição de merenda escolar para atender as necessidades da Secretaria Municipal de Educação</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/06376974000150/2026/55" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
+ <div class="lista"><article class="edital" data-ate="2026-12-29T00:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 00:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -844,7 +820,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">AQUISIÇÃO DE GENEROS ALIMENTICIOS DA AGRICULTURA FAMILIAR E DO EMPREENDEDOR FAMILIAR RURAL, DESTINADO AO ATENDIMENTO AO PROGRAMA NACIONAL DE ALIMENTAÇÃO ESCOLAR.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/12122065000199/2026/131" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 09:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -857,7 +833,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[LICITANET] - CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA FORNECIMENTO DE GÊNEROS ALIMENTÍCIOS DIVERSOS, PARA AS SECRETARIAS MUNICIPAIS DE SUCUPIRA DO RIACHÃO – MA</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01612338000167/2026/18" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T18:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 18:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -870,7 +846,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação de empresa para fornecimento de gêneros alimentícios perecíveis e não perecíveis destinados ao Programa Nacional de Alimentação Escolar – PNAE, junto à Secretaria Municipal de Educação do Município de Santa H</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/06226583000150/2026/91" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 09:00</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -883,7 +859,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Registro de Preços, visando a futura e eventual contratação de empresa para fornecimento de gêneros alimentícios em apoio às atividades das Secretarias Municipais de Vargem Grande/MA.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/05648738000183/2026/115" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-31T00:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 00:00</time></span></span>
     <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
@@ -896,7 +872,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação de empresa especializada no fornecimento de gêneros alimentícios, para atender às necessidades da Prefeitura Municipal de Imperatriz/MA.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/06158455000116/2026/122" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-04T08:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 08:59</time></span></span>
     <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
@@ -909,7 +885,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - Contratação de empresa para fornecimento de gêneros alimentícios para atender as necessidades de diversas secretarias do município de São Pedro dos Crentes - MA, conforme condições, quantid</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01577844000162/2026/32" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-04T14:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 14:00</time></span></span>
     <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
@@ -922,7 +898,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Registro de Preços para a Contratação de empresa para a prestação de serviços gráficos para atender as necessidades das diversas do Município de São João do Carú/MA </p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01612344000114/2026/38" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-05T08:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 08:59</time></span></span>
     
@@ -935,7 +911,54 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - Contratação de empresa para fornecimento de materiais de limpeza e utensílios de copa e cozinha para atender as necessidades de diversas secretarias do Município, conforme condições, quanti</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01577844000162/2026/33" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<article class="edital" data-ate="2027-01-05T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 09:00</time></span></span>
+    
+  </div>
+  <h3>Municipio de Imperatriz</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Imperatriz/MA</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 17.479.028,34</b></span></span>
+  </div>
+  <p class="objeto">Registro de Preço para eventual e futura contratação de empresa especializada para o fornecimento, transporte e distribuição de gêneros alimentícios destinados à alimentação escolar da Rede Pública Municipal de Ensino pa</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/06158455000116/2026/158" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-11T10:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>11/01/2027 10:00</time></span></span>
+    
+  </div>
+  <h3>Municipio de Junco do Maranhao</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Junco do Maranhão/MA</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 226.170,72</b></span></span>
+  </div>
+  <p class="objeto">Aquisição de gêneros alimentícios diretamente da agricultura familiar e do empreendedor familiar rural, em atendimento ao programa nacional de alimentação escolar – PNAE.</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01612334000189/2027/1" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><template><article class="edital" data-ate="2027-05-11T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>11/05/2027 09:00</time></span></span>
+    
+  </div>
+  <h3>Municipio de Governador Eugenio Barros</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Governador Eugênio Barros/MA</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 452.739,00</b></span></span>
+  </div>
+  <p class="objeto">AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS DIRETAMENTE DE AGRICULTURA FAMILIAR PARA ALIMENTAÇÃO ESCOLAR NO ANO LETIVO DE 2026, DESTINADO À COMPLEMENTAÇÃO DO CARDÁPIO, ATENDENDO AS NECESSIDADES NUTRICIONAIS PREVISTAS PELO PROGRAMA</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/06101117000148/2026/11" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+</template><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=alimentos&amp;uf=MA">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

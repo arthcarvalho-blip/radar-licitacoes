@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Gêneros alimentícios em Ceará","description":"46 editais de gêneros alimentícios em Ceará recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/alimentos/ce.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,46 +807,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 08:00</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Municipio de Marco</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Marco/CE</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 3.169.722,85</b></span></span>
-  </div>
-  <p class="objeto">Registro de Preços para Aquisição de Gêneros Alimentícios destinados ao Programa de Merenda Escolar da rede municipal de ensino do Município de Marco-CE.</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/07566516000147/2026/53" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 08:29</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Municipio de Itatira</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Itatira/CE</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 5.160.729,42</b></span></span>
-  </div>
-  <p class="objeto">REGISTRO DE PREÇO VISANDO O FUTURO E EVENTUAL DE AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS PARA COMPOR O CARDÁPIO DA MERENDA ESCOLAR, DE RESPONSABILIDADE DA SECRETARIA DE EDUCAÇÃO DE ITATIRA.</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/07963739000148/2026/54" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 08:59</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Municipio de Ibicuitinga</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Ibicuitinga/CE</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 6.309.287,04</b></span></span>
-  </div>
-  <p class="objeto">REGISTRO DE PREÇOS PARA FUTURA E EVENTUAL PRESTAÇÃO DE SERVIÇOS DE LOCAÇÃO DE VEÍCULOS DIVERSOS PARA ATENDER AS NECESSIDADES DAS DIVERSAS SECRETARIAS DO MUNICÍPIO DE IBICUITINGA-CE</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/12461646000155/2027/5" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
+ <div class="lista"><article class="edital" data-ate="2026-12-29T07:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 07:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -857,7 +820,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">AQUISIÇÃO DE MATERIAIS DE LIMPEZA, COPA E COZINHA E GÊNEROS ALIMENTÍCIOS PARA ATENDER AS NECESSIDADES DAS DIVERSAS SECRETARIAS DO MUNICIPIO DE TAMBORIL – CE</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/07705817000104/2026/167" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:59</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -870,7 +833,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">SELEÇÃO DE EMPRESA PARA REGISTRO DE PREÇOS VISANDO FUTURAS E EVENTUAIS AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS DESTINADOS AOS ALUNOS ASSISTIDOS PELO PROGRAMA DE ALIMENTAÇÃO ESCOLAR DO MUNICÍPIO DE GUAIÚBA/CE.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/12359535000132/2027/2" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T14:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 14:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -883,7 +846,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS PERECÍVEIS E NÃO PERECÍVEIS DESTINADOS À ALIMENTAÇÃO ESCOLAR DOS ALUNOS MATRICULADOS NA REDE MUNICIPAL DE ENSINO DE MORAÚJO – CE, NO ÂMBITO DO PROGRAMA NACIONAL DE ALIMENTAÇÃO ESCOLAR (P</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/07598675000123/2026/51" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T07:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 07:00</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -896,7 +859,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇO VISANDO A FUTURA E EVENTUAL AQUISIÇÃO DE MATERIAL DE LIMPEZA E HIGIENE, MATERIAIS DE PROTEÇÃO INDIVIDUAL (EPI), DESCARTÁVEIS E MATERIAIS DE COPA E COZINHA VISANDO ATENDER AS NECESSIDADES DAS DIVERSAS SE</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/07910730000179/2026/25" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -909,7 +872,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">FORNECIMENTO DE ALIMENTOS PARA A MERENDA ESCOLAR DESTINADA A CADA MODALIDADE DE ENSINO, SENDO ELES, ENSINO FUNDAMENTAL, TEMPO INTEGRAL, CRECHE, PRÉ ESCOLAR, E OS REFERENTES AO PROGRAMA NACIONAL DE ALIMENTAÇÃO ESCOLAR (PN</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/07391006000186/2026/96" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T17:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 17:00</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -922,7 +885,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Credenciamento de interessados em fornecimento contínuo e sob demanda de gêneros alimentícios, para atendimento das demandas do IFCE campus de Ubajara. </p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/10744098000145/2026/1" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-04T07:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 07:30</time></span></span>
     <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
@@ -935,7 +898,80 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação para fornecimento de gêneros alimentícios destinados ao programa de Alimentação Escolar para o ano de 2027, junto á Secretaria Municipal de Educação de Assaré-CE.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/07587983000153/2026/150" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<article class="edital" data-ate="2027-01-04T08:59">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 08:59</time></span></span>
+    <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
+  </div>
+  <h3>Municipio de Chorozinho</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Chorozinho/CE</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 2.406.463,23</b></span></span>
+  </div>
+  <p class="objeto">AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS DESTINADOS AO ATENDIMENTO DOS PROGRAMAS DE DISTRIBUIÇÃO DE MERENDA ESCOLAR DA REDE PÚBLICA DE EDUCAÇÃO DO MUNICÍPIO DE CHOROZINHO/CE.</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/23555279000175/2027/1" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-04T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 09:00</time></span></span>
+    <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
+  </div>
+  <h3>Municipio de Guaiuba</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Guaiúba/CE</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 1.706.591,54</b></span></span>
+  </div>
+  <p class="objeto">AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS DA AGRICULTURA FAMILIAR E DO EMPREENDEDOR FAMILIAR RURAL, DESTINADOS AO ATENDIMENTO DO PROGRAMA NACIONAL DE ALIMENTAÇÃO ESCOLAR - PNAE PARA O EXERCÍCIO DO ANO 2027, DE INTERESSE DA SECRE</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/12359535000132/2027/1" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-04T17:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 17:00</time></span></span>
+    <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
+  </div>
+  <h3>Municipio de Crateus</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Crateús/CE</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 21.288.519,35</b></span></span>
+  </div>
+  <p class="objeto">AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS PARA O PROGRAMA NACIONAL DE ALIMENTAÇÃO ESCOLAR DA AGRICULTURA FAMILIAR – PNAE (2027), PARA ATENDER AS NECESSIDADES DAS ESCOLAS JUNTO A SECRETARIA DE EDUCAÇÃO DO MUNICÍPIO DE CRATEÚS/CE</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/07982036000167/2027/1" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><template><article class="edital" data-ate="2027-01-05T08:59">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 08:59</time></span></span>
+    
+  </div>
+  <h3>Municipio de Milha</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Milhã/CE</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 4.951.214,06</b></span></span>
+  </div>
+  <p class="objeto">AQUISIÇÕES DE GÊNEROS ALIMENTÍCIOS DESTINADOS AOS ALUNOS DAS ESCOLAS MUNICIPAIS ASSISTIDAS PELOS PROGRAMAS: PNAEF, PNAC, PNAP, INTEGRAL, EJA, DE RESPONSABILIDADE DA SECRETARIA DE EDUCAÇÃO DO MUNICÍPIO DE MILHÃ.</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/06741565000106/2027/3" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-05T08:59">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 08:59</time></span></span>
+    
+  </div>
+  <h3>Municipio de Deputado Irapuan Pinheiro</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Deputado Irapuan Pinheiro/CE</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 4.418.955,23</b></span></span>
+  </div>
+  <p class="objeto">AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS DESTINADOS À MERENDA ESCOLAR PARA ATENDER AOS ALUNOS DA REDE MUNICIPAL, JUNTO A SECRETARIA DA EDUCAÇÃO DO MUNICIPIO DE DEPUTADO IRAPUAN PINHEIRO</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/12464103000191/2027/3" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+</template><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=alimentos&amp;uf=CE">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

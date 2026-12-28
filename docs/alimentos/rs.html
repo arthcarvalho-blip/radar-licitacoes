@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Gêneros alimentícios em Rio Grande do Sul","description":"69 editais de gêneros alimentícios em Rio Grande do Sul recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/alimentos/rs.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,46 +807,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 08:29</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Municipio de Campinas do SUL</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Campinas do Sul/RS</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 586.641,37</b></span></span>
-  </div>
-  <p class="objeto">[Portal de Compras Públicas] - Aquisição de Gêneros Alimentícios, para serem utilizados na Merenda Escolar, Hospital Municipal e demais Secretarias</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/87613444000180/2026/131" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 08:30</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Municipio do RIO Grande</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Rio Grande/RS</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 8.006.371,69</b></span></span>
-  </div>
-  <p class="objeto">Aquisição de gêneros alimentícios que serão destinados à alimentação escolar durante o período letivo de 2027, além de suprir as demandas das secretarias SMMA E SMADH, conforme condições, quantidades e exigências constan</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/88566872000162/2026/732" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 08:59</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Municipio de Candelaria</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Candelária/RS</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 54.150,38</b></span></span>
-  </div>
-  <p class="objeto">Pregão eletrônico para contratação de empresa para o fornecimento de equipamentos, mobiliários, livros, brinquedos e demais materiais destinados às escolas da rede municipal de ensino.</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/87568911000106/2026/179" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
+ <div class="lista"><article class="edital" data-ate="2026-12-29T08:25">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:25</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -857,7 +820,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição de gêneros alimentícios</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/91987719000113/2026/259" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:30</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -870,7 +833,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - REGISTRO DE PREÇOS PARA FUTURA E EVENTUAL AQUISIÇÃO DE MATERIAIS DE LIMPEZA, HIGIENE E UTENSÍLIOS DE LIMPEZA, DESTINADOS AO ATENDIMENTO DAS NECESSIDADES DAS SECRETARIAS E DEMAIS SETORES DO </p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/04217901000190/2026/72" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:59</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -883,7 +846,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Generos alimenticios para o Programa de Alimentacao Escolar relativos ao 1 semestre de 2027.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/88572748000100/2026/467" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:59</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -896,7 +859,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Constitui objeto da presente licitacao a contratacao de empresa s especializada s para o fornecimento de bens permanentes incluindo equipamentos medico hospitalares e odontologicos mobiliario em geral utensilios e equipa</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/87531976000179/2026/117" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T09:10">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 09:10</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -909,7 +872,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição de Gêneros alimentícios Industrializados Geral e Carvão</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/00394429000100/2026/3331" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T08:10">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 08:10</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -922,7 +885,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇOS PARA EVENTUAL E FUTURA AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS PARA ATENDER A DEMANDA DA ALIMENTAÇÃO ESCOLAR OFERTADO AOS ALUNOS DA REDE MUNICIPAL DE ENSINO, BEM COMO CUMPRIMENTO DE CONVÊNIO COM AS ENTIDADES</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/87613188000121/2026/384" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T08:29">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 08:29</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -935,7 +898,119 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">GENEROS ALIMENTICIOS</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/88370879000104/2026/2075" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<article class="edital" data-ate="2026-12-30T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 09:00</time></span></span>
+    <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
+  </div>
+  <h3>Municipio de Colorado</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Colorado/RS</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 305.012,35</b></span></span>
+  </div>
+  <p class="objeto">AQUISIÇÃO DE ALIMENTOS PARA ATENDER A DEMANDA DA MERENDA ESCOLAR DAS ESCOLAS MUNICIPAIS</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/87613527000170/2026/150" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-31T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 09:00</time></span></span>
+    <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
+  </div>
+  <h3>Municipio de Cangucu</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Canguçu/RS</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 931.523,41</b></span></span>
+  </div>
+  <p class="objeto">AQUISICAO DE GENEROS ALIMENTICIOS DIRETAMENTE DA AGRICULTURA FAMILIAR E DO EMPREENDEDOR FAMILIAR RURAL</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/88861430000149/2026/352" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-31T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 09:00</time></span></span>
+    <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
+  </div>
+  <h3>Municipio de Campos Borges</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Campos Borges/RS</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 145.540,00</b></span></span>
+  </div>
+  <p class="objeto">AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS DIRETAMENTE DA AGRICULTURA FAMILIAR E DO EMPREENDEDOR FAMILIAR RURAL, A SER DESTINADO PARA MERENDA ESCOLAR DAS ESCOLAS MUNICIPAIS DE CAMPOS BORGES/RS, CONFORME §1º DO ART.14 DA LEI Nº 11</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/92406164000131/2026/20" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><template><article class="edital" data-ate="2026-12-31T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 09:00</time></span></span>
+    <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
+  </div>
+  <h3>Municipio de Alto Alegre</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Alto Alegre/RS</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 32.970,20</b></span></span>
+  </div>
+  <p class="objeto">AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS DA AGRICULTURA FAMILIAR PARA ALIMENTAÇÃO ESCOLAR COM DISPENSA DE LICITAÇÃO, LEI Nº 11.947/2009, LEI Nº 14.660/2023, RESOLUÇÃO Nº06/2020 DO FNDE, RECURSOS DO PROGRAMA NACIONAL DE ALIMENTA</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/92406057000103/2026/11" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-04T08:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 08:00</time></span></span>
+    <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
+  </div>
+  <h3>Municipio de Terra de Areia</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Terra de Areia/RS</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 723.285,50</b></span></span>
+  </div>
+  <p class="objeto">AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/90256660000120/2026/252" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-04T08:29">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 08:29</time></span></span>
+    <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
+  </div>
+  <h3>Municipio de Bento Goncalves</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Bento Gonçalves/RS</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 577.803,00</b></span></span>
+  </div>
+  <p class="objeto"> ABERTURA DE PROCESSO LICITATÓRIO PARA AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS PARA O ABRIGO MUNICIPAL, SCFV E DEMANDAS DA SECRETARIA DE ESPORTES E DESENVOLVIMENTO SOCIAL DO MUNICÍPIO. </p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/87849923000109/2026/828" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-04T08:30">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 08:30</time></span></span>
+    <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
+  </div>
+  <h3>Comando do Exercito</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>São Gabriel/RS</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 5.866.123,30</b></span></span>
+  </div>
+  <p class="objeto">Aquisição de Gêneros Alimentícios do tipo quantitativo de rancho (QR) em prol do Regimento e unidades participantes do GCALC.</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/00394452000103/2026/26335" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-04T08:30">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 08:30</time></span></span>
+    <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
+  </div>
+  <h3>Municipio de Bento Goncalves</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Bento Gonçalves/RS</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 577.803,00</b></span></span>
+  </div>
+  <p class="objeto">ABERTURA DE PROCESSO LICITATÓRIO PARA AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS PARA O ABRIGO MUNICIPAL, SCFV E DEMANDAS DA SECRETARIA DE ESPORTES E DESENVOLVIMENTO SOCIAL DO MUNICÍPIO.</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/87849923000109/2026/829" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+</template><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=alimentos&amp;uf=RS">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

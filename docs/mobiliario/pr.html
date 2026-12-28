@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Mobiliário em Paraná","description":"126 editais de mobiliário em Paraná recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/mobiliario/pr.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,7 +807,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
+ <div class="lista"><article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -818,7 +820,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">ALIENAÇÃO DE 12 BENS MÓVEIS DECLARADOS INSERVÍVEIS VEÍCULOS, ÔNIBUS, AMBULÂNCIAS, CAMINHÕES, MÁQUINAS E EQUIPAMENTOS – PELO MAIOR LANCE POR LOTE.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/78069143000147/2026/119" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -831,7 +833,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição de eletrodomésticos e equipamentos de cozinha, mobiliário, caixas térmicas, conjuntos de mesa com cadeiras plásticas e equipamento de informática, destinados às atividades esportivas do Município de Pérola D’Oe</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/75924290000169/2026/45" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -844,7 +846,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">CONTRATAÇÃO DE EMPRESA ESPECIALIZADA NA PRESTAÇÃO DE SERVIÇOS CONTINUADOS DE VIGILÂNCIA PATRIMONIAL DESARMADA, MEDIANTE RONDAS MÓVEIS NOTURNAS NOS LOCAIS PÚBLICOS DO MUNICÍPIO DE RIO BOM/PR</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/75771212000171/2026/99" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:20">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:20</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -857,7 +859,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇOS PARA AQUISIÇÃO DE MATERIAIS DE EXPEDIENTE, ESCOLARES, PEDAGÓGICOS, ARTÍSTICOS, ARTESANAIS, DECORATIVOS E DE INFORMÁTICA, DESTINADOS AO ATENDIMENTO DAS NECESSIDADES DAS SECRETARIAS MUNICIPAIS DE LOBATO/</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/76970367000108/2026/102" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:20">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:20</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -870,7 +872,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇOS PARA AQUISIÇÃO DE MATERIAIS DE EXPEDIENTE, ESCOLARES, PEDAGÓGICOS, ARTÍSTICOS, ARTESANAIS, DECORATIVOS E DE INFORMÁTICA, DESTINADOS AO ATENDIMENTO DAS NECESSIDADES DAS SECRETARIAS MUNICIPAIS DE LOBATO/</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/76970367000108/2026/99" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:30</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -883,7 +885,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição de material de higiene e limpeza e expediente</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/00394452000103/2026/26231" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:30</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -896,7 +898,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição de eletrodomésticos e equipamentos de cozinha, mobiliário, caixas térmicas, conjuntos de mesa com cadeiras plásticas e equipamento de informática, destinados às atividades esportivas do Município de Pérola D’Oe</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/75924290000169/2026/44" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 09:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -909,7 +911,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">AQUISIÇAO DE MOBILIARIO E ELETRODOMESTICOS PARA UNIDADE DE ACOLHIMENTO.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/76002674000197/2026/129" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-31T17:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 17:00</time></span></span>
     <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
@@ -922,7 +924,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Credenciamento de instituições financeiras, sociedades corretoras e distribuidoras de títulos e valores mobiliários e pessoas jurídicas que atuem como custodiantes de títulos públicos federais junto a Caixa de Previdenci</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/95594545000180/2026/18" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-02T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>02/01/2027 08:00</time></span></span>
     <span class="seal" data-fim="2027-01-02">encerra em 02/01</span>
@@ -935,7 +937,119 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">CREDENCIAMENTO para contratação de pessoa jurídica, isto é, INSTITUIÇÕES FINANCEIRAS PARA RECEBIMENTO, GESTÃO, ADMINISTRAÇÃO, INTERMEDIAÇÃO OU CUSTÓDIA DOS RECURSOS PREVIDENCIÁRIOS DO INSTITUTO DE PREVIDÊNCIA DE PEROBAL </p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/05003204000108/2026/2" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><template><article class="edital" data-ate="2027-01-04T08:30">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 08:30</time></span></span>
+    <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
+  </div>
+  <h3>Rondon Camara Municipal</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Rondon/PR</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 72.949,33</b></span></span>
+  </div>
+  <p class="objeto">Contratação de empresa especializada para a fabricação, fornecimento e instalação de móveis planejados, sob medida, destinados à Câmara Municipal de Rondon</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01528063000188/2026/29" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-04T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 09:00</time></span></span>
+    <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
+  </div>
+  <h3>Municipio de Ourizona</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Ourizona/PR</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 112.075,05</b></span></span>
+  </div>
+  <p class="objeto">AQUISIÇÃO DE MOBILIÁRIO PLANEJADO E/OU MODULAR DESTINADOS AO ATENDIMENTO INSTITUCIONAL E CLÍNICO ESPECIALIZADO DE CRIANÇAS COM TEA/TDAH/TOD, ALTAS HABILIDADES/SUPERDOTAÇÃO INCLUINDO FORNECIMENTO, TRANSPORTE, MONTAGEM E I</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/76282672000107/2026/88" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-04T09:30">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 09:30</time></span></span>
+    <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
+  </div>
+  <h3>Universidade Estadual de Ponta Grossa</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Ponta Grossa/PR</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 60.579,84</b></span></span>
+  </div>
+  <p class="objeto">Contratação de serviços técnicos especializados de manutenção preventiva e corretiva, calibração metrológica acreditada pela Cgcre/Inmetro (Rede Brasileira de Calibração – RBC) e provisão de ensaios de proficiência inter</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/80257355000108/2026/498" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-05T08:15">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 08:15</time></span></span>
+    
+  </div>
+  <h3>Municipio de Itaperucu</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Itaperuçu/PR</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 9.532,91</b></span></span>
+  </div>
+  <p class="objeto">AQUISIÇÃO DE MOBILIÁRIOS, MATERIAIS DE AMBIENTAÇÃO, EQUIPAMENTOS E MATERIAIS DE APOIO DESTINADOS À ESTRUTURAÇÃO E AMBIENTAÇÃO DO ESPAÇO DE CONTAÇÃO DE HISTÓRIAS, PARA A REALIZAÇÃO DE ATIVIDADES DE CONTAÇÃO DE HISTÓRIAS E</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/95422846000126/2026/294" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-05T08:30">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 08:30</time></span></span>
+    
+  </div>
+  <h3>Municipio de SAO Carlos do Ivai</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>São Carlos do Ivaí/PR</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 157.419,60</b></span></span>
+  </div>
+  <p class="objeto">Prestação de serviço de internet fibra óptica, telefonia fixa e móvel</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/75498576000120/2026/225" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-05T08:50">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 08:50</time></span></span>
+    
+  </div>
+  <h3>Municipio de Marumbi</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Marumbi/PR</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 79.758,50</b></span></span>
+  </div>
+  <p class="objeto">Aquisição de mobiliário escolar, compreendendo conjuntos de aluno adulto e conjuntos para refeição maternal, destinados ao atendimento das necessidades da rede municipal de ensino do Município de Marumbi/PR, conforme des</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/75771246000166/2026/42" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-05T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 09:00</time></span></span>
+    
+  </div>
+  <h3>Municipio de Mandirituba</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Mandirituba/PR</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 519.870,62</b></span></span>
+  </div>
+  <p class="objeto">REGISTRO DE PREÇOS PARA FUTURA E EVENTUAL AQUISIÇÃO DE MATERIAIS DE EXPEDIENTE</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/76105550000137/2026/143" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-05T13:59">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 13:59</time></span></span>
+    
+  </div>
+  <h3>Municipio de Guaraquecaba</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Guaraqueçaba/PR</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 1.735.394,91</b></span></span>
+  </div>
+  <p class="objeto">Aquisição de bens permanentes destinados à Secretaria Municipal de Saúde de Guaraqueçaba/PR, compreendendo veículos de passeio e vans, embarcações para transporte sanitário, inclusive embarcação de suporte básico, equipa</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/76022508000152/2026/126" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+</template><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=mobiliario&amp;uf=PR">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Uniformes e fardamento em Minas Gerais","description":"45 editais de uniformes e fardamento em Minas Gerais recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/uniformes/mg.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,33 +807,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 09:00</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Municipio de Conselheiro Pena</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Conselheiro Pena/MG</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 323.561,00</b></span></span>
-  </div>
-  <p class="objeto">REGISTRO DE PREÇOS PARA FUTURA E EVENTUAL AQUISIÇÃO DE UNIFORMES ESCOLARES, COMPREENDENDO CAMISETAS, BERMUDAS E SHORTS TIPO SAIA, DESTINADOS AOS ALUNOS DA REDE MUNICIPAL DE ENSINO DE CONSELHEIRO PENA/MG.</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/19769660000160/2026/240" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 10:00</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Consorcio Intermunicipal de Saude - CIS Circuito das Aguas - do Sistema Microrregional de Saude de SAO Lourenco</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>São Lourenço/MG</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 4.703.106,99</b></span></span>
-  </div>
-  <p class="objeto">Registro de Preços para eventual e futura contratação de empresa especializada na prestação de serviços comuns de engenharia para manutenção predial preventiva, corretiva e de adequação, incluindo o fornecimento de mater</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/71203715000190/2026/37" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
+ <div class="lista"><article class="edital" data-ate="2026-12-29T08:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:30</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -844,7 +820,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Registro de Preços para futura e eventual aquisição de materiais e equipamentos médico-hospitalares, bem como insumos, rouparia, enxovais, materiais gráficos, vestuário promocional e itens de apoio às campanhas educativa</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/18557561000151/2026/160" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 09:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -857,7 +833,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Constitui objeto da presente licitação o registro de preços para futura e eventual aquisição de uniformes, mochilas e calçados escolares destinados aos alunos da rede municipal de ensino de Laranjal/MG, para atendimento </p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/17947615000122/2026/104" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-31T08:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 08:59</time></span></span>
     <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
@@ -870,7 +846,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - SRP – Sistema De Registro De Preços para futura e eventual aquisição de materiais esportivos em geral, equipamentos e acessórios para a prática de atividades esportivas, recreativas e de co</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01612484000192/2026/29" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-05T07:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 07:59</time></span></span>
     
@@ -883,7 +859,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA FORNECIMENTO DE MATERIAIS ESPORTIVOS, UNIFORMES E PELA PRESTAÇÃO DE SERVIÇOS DE TREINAMENTO ESPORTIVO, MEDIANTE DISPONIBILIZAÇÃO DE PROFISSIONAIS COM FORMAÇÃO EM EDUCAÇÃO FÍSICA,</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/18025932000154/2026/194" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-05T12:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 12:00</time></span></span>
     
@@ -896,7 +872,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - FORNECIMENTO DE ACESSÓRIOS DE FARDAMENTO (COLDRE, CINTO TÁTICO, PROTETOR LOMBAR, PORTA ALGEMA E ALGEMA) PARA UTILIZAÇÃO DA GUARDA CIVIL MUNICIPAL - SECRETARIA MUNICIPAL DE SEGURANÇA PÚBLICA</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/18629840000183/2026/217" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-06T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>06/01/2027 08:00</time></span></span>
     
@@ -909,7 +885,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">AQUISIÇÃO DE MATERIAIS, EQUIPAMENTOS, UNIFORMES E PREMIAÇÕES ESPORTIVAS (BOLAS OFICIAIS, REDES PARA TRAVES, EQUIPAMENTOS DE ARBITRAGEM E CRONOMETRAGEM, ACESSÓRIOS DE APOIO, UNIFORMES PERSONALIZADOS E ITENS DE PREMIAÇÃO) </p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/16899700000108/2026/97" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-06T08:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>06/01/2027 08:59</time></span></span>
     
@@ -922,7 +898,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Registro de Preços para futura e eventual aquisição de UNIFORMES ESCOLARES E ADMINISTRATIVOS, pelo período de 12 (doze) meses, em atendimento ás demandas de diversas secretarias municipais.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/17709197000135/2026/335" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-06T09:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>06/01/2027 09:59</time></span></span>
     
@@ -935,7 +911,67 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - Aquisição de Uniformes.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/18554147000199/2026/184" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<article class="edital" data-ate="2027-01-07T08:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>07/01/2027 08:00</time></span></span>
+    
+  </div>
+  <h3>Municipio de Caetanopolis</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Caetanópolis/MG</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 180.290,10</b></span></span>
+  </div>
+  <p class="objeto">&quot;Aquisição de blusa de uniforme escolar para distribuição aos alunos da Rede Municipal de Ensino da Prefeitura de Caetanópolis, conforme especificações constantes neste termo de referência.”.</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/23221351000128/2026/59" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-07T08:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>07/01/2027 08:00</time></span></span>
+    
+  </div>
+  <h3>Municipio de Corrego Danta</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Córrego Danta/MG</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 74.268,92</b></span></span>
+  </div>
+  <p class="objeto">[LICITANET] - Registro de preços para futura e eventual aquisição de uniformes em geral, destinados ao atendimento das necessidades das diversas Secretarias Municipais de Córrego Danta/MG, compreendendo a confecção e o f</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/18298174000148/2026/108" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><template><article class="edital" data-ate="2027-01-07T08:59">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>07/01/2027 08:59</time></span></span>
+    
+  </div>
+  <h3>Municipio de Paracatu</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Paracatu/MG</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 8.427.465,54</b></span></span>
+  </div>
+  <p class="objeto">CONTRATAÇÃO DE EMPRESA ESPECIALIZADA EM SEGURANÇA E NA PRESTAÇÃO DE SERVIÇOS DE VIGILÂNCIA DESARMADA ININTERRUPTA E VIGILÂNCIA PATRIMONIAL MEDIANTE USO DE ARMA NÃO LETAL, INCLUINDO O FORNECIMENTO DE UNIFORMES E EQUIPAMEN</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/18278051000145/2026/325" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-07T08:59">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>07/01/2027 08:59</time></span></span>
+    
+  </div>
+  <h3>Municipio de Paracatu</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Paracatu/MG</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 8.427.465,36</b></span></span>
+  </div>
+  <p class="objeto">CONTRATAÇÃO DE EMPRESA ESPECIALIZADA EM SEGURANÇA E NA PRESTAÇÃO DE SERVIÇOS DE VIGILÂNCIA DESARMADA ININTERRUPTA E VIGILÂNCIA PATRIMONIAL MEDIANTE USO DE ARMA NÃO LETAL, INCLUINDO O FORNECIMENTO DE UNIFORMES E EQUIPAMEN</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/18278051000145/2026/324" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+</template><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=uniformes&amp;uf=MG">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

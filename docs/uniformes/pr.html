@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Uniformes e fardamento em Paraná","description":"26 editais de uniformes e fardamento em Paraná recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/uniformes/pr.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,20 +807,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 09:00</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Municipio de Flor da Serra do SUL</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Flor da Serra do Sul/PR</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 93.219,11</b></span></span>
-  </div>
-  <p class="objeto">Aquisição de materiais esportivos e uniformes destinados à implementação e ao desenvolvimento do Projeto Crescendo com Esporte, nas modalidades de futebol, futsal e voleibol, no Município de Flor da Serra do Sul/PR, em a</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/95589271000130/2026/120" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
+ <div class="lista"><article class="edital" data-ate="2027-01-04T13:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 13:30</time></span></span>
     <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
@@ -831,7 +820,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Registro de preços para eventual e parcelada aquisição de camisetas (Polo e Malha PV) e coletes de treino para a Secretaria Municipal de Assistência Social e para a Secretaria Municipal de Administração, Previdência, Pla</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/76245042000154/2026/100" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-06T10:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>06/01/2027 10:00</time></span></span>
     
@@ -844,7 +833,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação de empresa especializada para a prestação de serviços continuados de limpeza, conservação, operação de máquina costal, jardinagem e copeiragem, com dedicação exclusiva de mão de obra e fornecimento de materia</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/26461699000180/2027/5" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-07T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>07/01/2027 08:00</time></span></span>
     
@@ -857,7 +846,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇOS PARA AQUISIÇÃO DE EQUIPAMENTOS DE PROTEÇÃO INDIVIDUAL – EPIS, UNIFORMES E VESTIMENTAS DE TRABALHO, CALÇADOS DE SEGURANÇA, EQUIPAMENTOS E MATERIAIS PARA PROTEÇÃO E COMBATE A INCÊNDIO, DESTINADOS AO ATEN</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/76381854000127/2026/142" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-07T08:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>07/01/2027 08:30</time></span></span>
     
@@ -870,7 +859,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇOS PARA AQUISIÇÃO DE VESTUÁRIO ESPORTIVO PARA ATENDIMENTO DAS EQUIPES FORMADAS PELOS PROJETOS DE FORMAÇÃO PROMOVIDOS OU APOIADOS PELA SECRETARIA DE ESPORTE E LAZER, BEM COMO PARA A DISTRIBUIÇÃO DE CAMISET</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/76282656000106/2026/840" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-08T08:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>08/01/2027 08:30</time></span></span>
     
@@ -883,7 +872,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação de empresa especializada no fornecimento de uniformes personalizados e demais acessórios para os Agentes de Trânsito e Transporte e para as Orientadoras de Estacionamento Rotativo do Foztrans, para aquisição </p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/02345707000165/2027/1" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-08T08:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>08/01/2027 08:30</time></span></span>
     
@@ -896,7 +885,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação de empresa especializada para disponibilização de licença de uso (SaaS) de sistema informatizado em ambiente web destinado à gestão, operacionalização, rastreabilidade e prestação de contas da concessão de au</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/76206481000158/2026/187" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-11T08:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>11/01/2027 08:59</time></span></span>
     
@@ -909,7 +898,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição de uniformes escolares para os alunos matriculados na rede municipal de ensino de Fazenda Rio Grande</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/95422986000102/2026/333" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-11T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>11/01/2027 09:00</time></span></span>
     
@@ -922,7 +911,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Registro de Preços] para contratação de pessoa jurídica para prestação de serviços de confecção de vestimentas de segurança e uniformes em atendimento a Secretaria Municipal de Saúde.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/76208867000107/2026/726" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-11T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>11/01/2027 09:00</time></span></span>
     
@@ -935,7 +924,28 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Registro de preços para aquisição de vestimentas de segurança e uniformes (SESAU)</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/76208867000107/2026/721" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<article class="edital" data-ate="2027-01-12T07:59">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>12/01/2027 07:59</time></span></span>
+    
+  </div>
+  <h3>Municipio de Santa Helena</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Santa Helena/PR</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 118.560,00</b></span></span>
+  </div>
+  <p class="objeto">AQUISIÇÃO DE UNIFORMES ESPORTIVOS DESTINADOS AO ATENDIMENTO DAS DEMANDAS DA SECRETARIA MUNICIPAL DE ESPORTES E LAZER, CONFORME A DELIBERAÇÃO Nº 001/2026 DO CONSELHO ESTADUAL DO ESPORTE - CEE, BEM COMO COM A APROVAÇÃO DO </p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/76206457000119/2026/302" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=uniformes&amp;uf=PR">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

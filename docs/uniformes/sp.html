@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Uniformes e fardamento em São Paulo","description":"41 editais de uniformes e fardamento em São Paulo recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/uniformes/sp.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,20 +807,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 09:00</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Municipio de Cubatao</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Cubatão/SP</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 48.626,00</b></span></span>
-  </div>
-  <p class="objeto">AQUISIÇÃO DE UNIFORMES DESTINADOS AOS AGENTES DE COMBATES ÀS ENDEMIAS</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/47492806000108/2026/131" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
+ <div class="lista"><article class="edital" data-ate="2026-12-29T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 09:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -831,7 +820,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição de Uniformes Escolares e Conjunto de Inverno (Abrigo Escolar), composto por Jaqueta e Calça, destinado aos alunos da unidade escolar EMEIF – Maria Gazot Talarico e Creche Colo Materno</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/44431161000105/2026/2" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 09:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -844,7 +833,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">AQUISIÇÃO DE UNIFORMES ESCOLARES.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/44927267000102/2026/105" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T13:20">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 13:20</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -857,7 +846,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Registro de preços para futura e eventual aquisição de UNIFORMES GERAIS, divididos em lotes por setor requisitante: Lote 01 – Educação: kits de uniformes escolares destinados aos alunos da rede Municipal de Ensino para o</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/59854927000131/2026/11" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T08:29">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 08:29</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -870,7 +859,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Registro de preços para futura e eventual aquisição de uniformes escolares, mochilas e estojos</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/51455087000122/2026/167" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T08:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 08:30</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -883,7 +872,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Registro de preços para a futura e eventual contratação de empresa para a confecção e o fornecimento de uniformes destinados a atender à demanda do Município de Álvares Florence/SP, conforme especificações, quantitativos</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/46599817000129/2026/20" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 09:00</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -896,7 +885,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Prestação de serviços contínuos de conservação e manutenção de galerias e demais dispositivos de drenagem, mediante 03 (três) equipes padrão, com fornecimento de mão de obra, veículos, motoristas, operadores, combustível</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/05640843000176/2026/44" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 09:00</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -909,7 +898,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇOS PARA FUTURA E EVENTUAL CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA FORNECIMENTO DE UNIFORMES ESCOLARES DESTINADOS ÀS CRIANÇAS E ESTUDANTES REGULARMENTE MATRICULADOS NA EDUCAÇÃO INFANTIL, CRECHE, ENSINO F</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/46523296000126/2026/276" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T10:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 10:00</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -922,7 +911,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">AQUISIÇÃO DE UNIFORMES OPERACIONAIS, CALÇADOS TÁTICOS, COLETES REFLETIVOS E CAPAS DE COLETE MODULAR PARA A GUARDA CIVIL MUNICIPAL DE MOGI DAS CRUZES.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/46523270000188/2026/661" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-05T09:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 09:30</time></span></span>
     
@@ -935,7 +924,54 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - Registro de preços para aquisição de UNIFORMES, AGASALHOS, TOUCA DE NATAÇÃO E CAMISETAS PERSONALIZADAS, em atendimento às Secretarias Municipais de Atividade Física, Esporte e Lazer, Educaç</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/46522983000127/2026/471" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<article class="edital" data-ate="2027-01-05T10:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 10:00</time></span></span>
+    
+  </div>
+  <h3>Municipio de POA</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Poá/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 391.848,00</b></span></span>
+  </div>
+  <p class="objeto">Registro de Preços para aquisição de uniformes e fardamentos para os servidores do Setor de Transporte e Remoção e SAMU (Serviço de Atendimento Móvel de Urgência) da Secretaria Municipal de Saúde</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/55021455000185/2027/2" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><template><article class="edital" data-ate="2027-01-06T07:45">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>06/01/2027 07:45</time></span></span>
+    
+  </div>
+  <h3>Consorcio Intermunicipal da Regiao Oeste Metropolitana de SAO Paulo</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Barueri/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 195.495.885,46</b></span></span>
+  </div>
+  <p class="objeto">REGISTRO DE PREÇOS PARA EVENTUAL AQUISIÇÃO DE UNIFORMES ESCOLARES DESTINADOS AOS DISCENTES DAS REDES PÚBLICAS DE ENSINO, CONFORME ESPECIFICAÇÕES DO TERMO DE REFERÊNCIA – ANEXO I.b. </p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/20301484000116/2026/54" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-07T08:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>07/01/2027 08:00</time></span></span>
+    
+  </div>
+  <h3>Codesan - Servicos e Obras</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Santa Cruz do Rio Pardo/SP</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 142.936,10</b></span></span>
+  </div>
+  <p class="objeto">UNIFORMES PROFISSIONAIS (CAMISETAS E CALÇAS) PARA A CODESAN – SERVIÇOS E OBRAS</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/60344157000166/2026/708" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+</template><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=uniformes&amp;uf=SP">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

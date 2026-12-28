@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Gêneros alimentícios em Sergipe","description":"16 editais de gêneros alimentícios em Sergipe recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/alimentos/se.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,33 +807,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 09:00</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Municipio de Pacatuba</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Pacatuba/SE</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 2.044.165,39</b></span></span>
-  </div>
-  <p class="objeto">SISTEMA DE REGISTRO DE PREÇOS PARA AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS PERECÍVEIS E NÃO PERECÍVEIS, DESTINADOS AO PREPARO DAS REFEIÇÕES DA REDE MUNICIPAL DE ENSINO DE PACATUBA/SE DURANTE O ANO LETIVO DE 2027, CONFORME ESPE</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13112222000148/2026/27" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 10:00</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Fundo Municipal de Assistencia Social</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Simão Dias/SE</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 1.196.400,00</b></span></span>
-  </div>
-  <p class="objeto">REGISTRO DE PREÇOS PARA EVENTUAL AQUISIÇÃO DE KIT’S DE CESTAS BÁSICAS PARA DISTRIBUIÇÃO GRATUITA ÀS FAMÍLIAS EM VULNERABILIDADE SOCIAL DO MUNICÍPIO DE SIMÃO DIAS/SERGIPE EM CONFORMIDADE A LEI MUNICIPAL Nº 932/2021.</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/14798445000173/2026/14" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
+ <div class="lista"><article class="edital" data-ate="2026-12-29T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 09:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -844,7 +820,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Sistema de Registro de preços para futura e eventual contratação de empresa especializada na prestação de serviços de manutenção preventiva e corretiva de aparelhos de ar-condicionado, cortinas de ar, refrigeradores, gel</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13100995000104/2026/108" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T09:10">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 09:10</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -857,7 +833,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[LICITANET] - AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS DESTINADOS A ALIMENTAÇÃO ESCOLAR, PARA ATENDERAS NECESSIDADES DAS UNIDADES ESCOLARES DA REDE MUNICIPAL DE ENSINO, EM CONFORMIDADE COM AS DIRETRIZES DO PROGRAMA NACIONAL DE </p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13096029000160/2026/42" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-04T14:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>04/01/2027 14:00</time></span></span>
     <span class="seal" data-fim="2027-01-04">encerra em 04/01</span>
@@ -870,7 +846,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇOS PARA CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA AQUISIÇÃO EVENTUAL E PARCELADA DE GENEROS ALIMENTÍCIOS, TIPO BUFFET, PARA ATENDER AS NECESSIDAS DAS SECRETARIAS DO MUNICIPIO DE SALGADO,E SUAS UNIDADES, D</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13107453000163/2026/92" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-06T08:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>06/01/2027 08:30</time></span></span>
     
@@ -883,7 +859,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇOS PARA AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS, PERECÍVEIS E NÃO PERECÍVEIS, A FIM DE SUPRIR A DEMANDA DA ALIMENTAÇÃO ESCOLAR PARA O ANO LETIVO DE 2027 DAS ESCOLAS DA REDE MUNICIPAL DE ENSINO NO MUNICÍPIO DE B</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13128863000190/2026/202" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-06T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>06/01/2027 09:00</time></span></span>
     
@@ -896,7 +872,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS DA AGRICULTURA FAMILIAR E DO EMPREENDEDOR FAMILIAR RURAL, DESTINADOS À SUPRIR A DEMANDA DA ALIMENTAÇÃO ESCOLAR DURANTE O ANO LETIVO 2027 NAS ESCOLAS DA REDE MUNICIPAL DE ENSINO DO MUNICÍ</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13128863000190/2026/199" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-07T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>07/01/2027 09:00</time></span></span>
     
@@ -909,7 +885,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Chamada Pública para aquisição de gêneros alimentícios provenientes da agricultura familiar e do empreendedor familiar, com vistas ao atendimento dos alunos matriculados na rede municipal de ensino de Nossa Senhora da Gl</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/55047519000117/2026/2" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-07T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>07/01/2027 09:00</time></span></span>
     
@@ -922,7 +898,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇOS PARA POSSÍVEL AQUISIÇÃO GRADATIVA DE CESTAS BÁSICAS DESTINADAS ÀS FAMÍLIAS EM VULNERABILIDADE SOCIAL ATENDIDAS ATRAVÉS DOS BENEFÍCIOS EVENTUAIS DA SEMAST DO MUNICÍPIO DE CAMPO DO BRITO/SE</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/14570950000166/2026/16" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-08T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>08/01/2027 09:00</time></span></span>
     
@@ -935,7 +911,67 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[LICITANET] - AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS PARA COMPOSIÇÃO DA MERENDA ESCOLAR DOS ALUNOS DA REDE MUNICIPAL DE RIBEIRÓPOLIS – SERGIPE.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13104427000181/2026/15" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<article class="edital" data-ate="2027-01-08T09:30">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>08/01/2027 09:30</time></span></span>
+    
+  </div>
+  <h3>Municipio de Santo Amaro das Brotas</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Santo Amaro das Brotas/SE</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>não informado</b></span></span>
+  </div>
+  <p class="objeto">[LICITANET] - Sistema de Registro de Preços para futura e eventual aquisição parcelada de Gêneros Alimentícios destinados à Alimentação Escolar da Rede Pública Municipal de Ensino do Ano Letivo de 2027 – PROGRAMA PNAE</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13110218000736/2026/2" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-08T10:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>08/01/2027 10:00</time></span></span>
+    
+  </div>
+  <h3>Municipio de Brejo Grande</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Brejo Grande/SE</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 853.549,14</b></span></span>
+  </div>
+  <p class="objeto">[LICITANET] - REGISTRO DE PREÇOS PARA FUTURA E EVENTUAL AQUISIÇÃO PARCELADA DE GÊNEROS ALIMENTÍCIOS DESTINADOS AO PROGRAMA NACIONAL DE ALIMENTAÇÃO ESCOLAR – PNAE, PARA ATENDIMENTO DA REDE MUNICIPAL DE ENSINO DE BREJO GRA</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13110903000177/2026/19" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><template><article class="edital" data-ate="2027-01-11T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>11/01/2027 09:00</time></span></span>
+    
+  </div>
+  <h3>Fundo Municipal de Assistencia Social de Itabaiana - Fmasi</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Itabaiana/SE</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 1.000.740,00</b></span></span>
+  </div>
+  <p class="objeto">[LICITANET] - FUTURAS CONTRATAÇÕES DE EMPRESAS PARA FORNECIMENTO PARCELADO DE CESTAS BÁSICAS DE PÁSCOA PARA DISTRIBUIÇÃO NO PERÍODO PASCAL</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/14745480000124/2026/30" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-13T08:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>13/01/2027 08:00</time></span></span>
+    
+  </div>
+  <h3>Municipio de Areia Branca</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Areia Branca/SE</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 1.576.481,50</b></span></span>
+  </div>
+  <p class="objeto">Aquisição de gêneros alimentícios diretamente da Agricultura Familiar e do Empreendedor Familiar Rural, destinados ao atendimento do Programa Nacional de Alimentação Escolar – PNAE, para funcionamento à rede municipal de</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/13100995000104/2026/109" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+</template><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=alimentos&amp;uf=SE">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

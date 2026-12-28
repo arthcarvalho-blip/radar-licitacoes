@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Equipamentos e material de informática em Paraná","description":"14 editais de equipamentos e material de informática em Paraná recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/informatica/pr.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,7 +807,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
+ <div class="lista"><article class="edital" data-ate="2026-12-28T14:31">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 14:31</time></span></span>
     <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
@@ -818,7 +820,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação de empresa especializada na prestação de serviços mensais de suporte técnico, manutenção corretiva e preventiva e reparos em microcomputadores, notebooks, servidores e periféricos, manutenção de redes e confi</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/80670904000163/2026/18" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -831,7 +833,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição de eletrodomésticos e equipamentos de cozinha, mobiliário, caixas térmicas, conjuntos de mesa com cadeiras plásticas e equipamento de informática, destinados às atividades esportivas do Município de Pérola D’Oe</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/75924290000169/2026/45" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:30</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -844,7 +846,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição de eletrodomésticos e equipamentos de cozinha, mobiliário, caixas térmicas, conjuntos de mesa com cadeiras plásticas e equipamento de informática, destinados às atividades esportivas do Município de Pérola D’Oe</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/75924290000169/2026/44" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-05T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 08:00</time></span></span>
     
@@ -857,7 +859,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Registro de Preços para contratação de empresa especializada para o fornecimento de equipamentos de informática, periféricos, componentes, peças e insumos, bem como a prestação de serviços de manutenção preventiva e corr</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/75798355000177/2026/106" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-05T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 08:00</time></span></span>
     
@@ -870,7 +872,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">O presente processo licitatório tem por objeto a aquisição de equipamentos e materiais permanentes para estruturação do Pronto Atendimento Municipal de Guamiranga/PR, com recursos da Resolução SESA nº 1.946/2025, conform</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01616255000146/2026/79" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-05T13:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 13:59</time></span></span>
     
@@ -883,7 +885,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição de bens permanentes destinados à Secretaria Municipal de Saúde de Guaraqueçaba/PR, compreendendo veículos de passeio e vans, embarcações para transporte sanitário, inclusive embarcação de suporte básico, equipa</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/76022508000152/2026/126" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-06T08:25">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>06/01/2027 08:25</time></span></span>
     
@@ -896,7 +898,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição de equipamentos hospitalares, mobiliários e equipamentos de informática destinados à estruturação do Pronto Atendimento Municipal (PAM), referentes aos itens fracassados no Pregão Eletrônico nº 53/2025, bem com</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/76974823000180/2026/109" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-06T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>06/01/2027 09:00</time></span></span>
     
@@ -909,7 +911,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">FUTURA E EVENTUAL AQUISIÇÃO DE MATERIAIS E EQUIPAMENTOS PERMANENTES DIVERSOS, COMPREENDENDO MOBILIÁRIOS, ELETRODOMÉSTICOS, EQUIPAMENTOS DE INFORMÁTICA E ELETRÔNICOS, DESTINADOS AO ATENDIMENTO DAS NECESSIDADES DA SECRETAR</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/95583597000150/2026/156" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-07T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>07/01/2027 09:00</time></span></span>
     
@@ -922,7 +924,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Registro de Preços para futura e eventual aquisição de mobiliário, equipamentos de informática e demais materiais permanentes, de forma parcelada, para atender às necessidades de todas as Secretarias Municipais de Flor d</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/95589271000130/2026/122" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-11T08:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>11/01/2027 08:59</time></span></span>
     
@@ -935,7 +937,54 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Registro de preços para eventual e futura aquisição de equipamentos de informática, periféricos, acessórios ergonômicos, controle de acesso facial, pontos de acesso Wi-Fi e sistemas de videoconferência, visando atender à</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/05145721000103/2027/1" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><template><article class="edital" data-ate="2027-01-20T08:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>20/01/2027 08:00</time></span></span>
+    
+  </div>
+  <h3>Municipio de General Carneiro</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>General Carneiro/PR</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 99.908,08</b></span></span>
+  </div>
+  <p class="objeto">Registro de Preços para futura e eventual aquisição de equipamentos permanentes e eletrônicos, incluindo equipamentos de informática, climatização, projeção, impressão e monitoramento, em atendimento a repasse de emenda </p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/75687681000107/2026/124" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-21T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>21/01/2027 09:00</time></span></span>
+    
+  </div>
+  <h3>Consorcio INT de Saude da COM dos M da REG de C Mourao</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Campo Mourão/PR</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 200.293,82</b></span></span>
+  </div>
+  <p class="objeto">Aquisição de equipamentos de informática, compreendendo 01 (um) computador servidor, em gabinete torre, com sistema operacional instalado, e 47 (quarenta e sete) computadores desktop completos, com monitor, teclado e mou</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/95640322000101/2026/103" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-22T08:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>22/01/2027 08:00</time></span></span>
+    
+  </div>
+  <h3>Municipio de Cruz Machado</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Cruz Machado/PR</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 1.598.829,26</b></span></span>
+  </div>
+  <p class="objeto">Constitui objeto desta licitação o Registro de Preço objetivando a aquisição de diversos materiais e equipamentos de informática, destinados à diversas secretarias desta municipalidade, conforme condições e exigências es</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/76339688000109/2026/193" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+</template><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=informatica&amp;uf=PR">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

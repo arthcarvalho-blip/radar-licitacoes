@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Mobiliário em Paraíba","description":"21 editais de mobiliário em Paraíba recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/mobiliario/pb.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,7 +807,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
+ <div class="lista"><article class="edital" data-ate="2026-12-29T07:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 07:59</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -818,7 +820,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - AQUISIÇÃO PARCELADA DE MATERIAIS DE LIMPEZA E MATERIAIS DESCARTÁVEIS, DESTINADOS AO ATENDIMENTO DAS NECESSIDADES DAS SECRETARIAS MUNICIPAIS DE SOUSA/PB</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/08999674000153/2026/221" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:59</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -831,7 +833,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">AQUISIÇÃO DE MÓVEIS E UTENSÍLIOS PARA O BANCO DE ALIMENTOS DO MUNICÍPIO DE JOÃO PESSOA, PARA ATENDER AS NECESSIDADES DA SECRETARIA DE DESENVOLVIMENTO SOCIAL – SEDES.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/08761140000194/2026/390" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T09:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 09:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -844,7 +846,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">AQUISIÇÃO DE INSTRUMENTAIS ASSISTENCIAIS E CIRÚRGICOS - ESPECIALIDADES OFTALMOLOGIA e OTORRINOLARINGOlogia</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/15126437000305/2026/5124" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T10:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 10:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -857,7 +859,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[LICITANET] - AQUISIÇÃO DE BRINQUEDOS</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/08742264000122/2026/144" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T23:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 23:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -870,7 +872,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Aquisição de mobiliário administrativo, compreendendo birôs, cadeiras e longarinas, destinados à estruturação e adequação das instalações da Câmara Municipal de Pombal/PB</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/24226342000192/2026/9" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T08:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 08:59</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -883,7 +885,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - LOCAÇÃO DE UM VEÍCULO PARA ATENDER ÀS NECESSIDADES DA PREFEITURA MUNICIPAL DE RIACHO DE SANTO ANTÔNIO/PB</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01612637000100/2026/46" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-30T23:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 23:30</time></span></span>
     <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
@@ -896,7 +898,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - Registro de preços para futura e eventual aquisição de material de limpeza, higienização e conservação, produtos de higiene pessoal (adulto e infantil), materiais descartáveis e utensílios </p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/08993925000192/2026/47" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-31T00:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 00:00</time></span></span>
     <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
@@ -909,7 +911,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Credenciamento de pessoas físicas e pessoas jurídicas, para prestação de serviços de locação de veículos destinados ao atendimento das necessidades das Secretarias e órgãos da Administração Pública do Município de Espera</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/08993909000108/2026/130" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-05T10:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>05/01/2027 10:59</time></span></span>
     
@@ -922,7 +924,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - CONTRATAÇÃO DE PESSOA JURÍDICA PARA PRESTAÇÃO DE SERVIÇOS DE TRANSPORTE DESTINADO A DIVERSAS SECRETARIAS DO MUNICÍPIO DE RIO TINTO - PB</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/08899940000176/2026/140" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-06T08:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>06/01/2027 08:59</time></span></span>
     
@@ -935,7 +937,67 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - CONTRATAÇÃO DE SERVIÇOS DE TRANSPORTE DE PASSAGEIROS, COM VEÍCULO TIPO VAN OU SIMILAR E MOTORISTA, PARA ATENDER AS NECESSIDADES DA SECRETARIA MUNICIPAL DE SAÚDE DE RIO TINTO - PB</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/08899940000176/2026/142" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><template><article class="edital" data-ate="2027-01-08T08:55">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>08/01/2027 08:55</time></span></span>
+    
+  </div>
+  <h3>Municipio de Picui</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Picuí/PB</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 6.194.626,68</b></span></span>
+  </div>
+  <p class="objeto">SISTEMA DE REGISTRO DE PREÇO PARA EVENTUAL AQUISIÇÃO DE EQUIPAMENTOS DE INFORMATICA, ELETRONICOS E AUDIOVISUAIS, PARA SUPRIR AS NECESSIDADES DA ADMINISTRAÇÃO MUNICIPAL, DE FORMA PARCELADA, CONFORME DISPOSIÇÕES DO TERMO D</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/08741399000173/2026/153" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-11T10:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>11/01/2027 10:00</time></span></span>
+    
+  </div>
+  <h3>Conselho Regional de Corretores de Imoveis 21 Regiao</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>João Pessoa/PB</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 3.599.523,09</b></span></span>
+  </div>
+  <p class="objeto">Contratação de empresa especializada para o fornecimento, entrega, distribuição interna e montagem/instalação técnica de mobiliário corporativo, compreendendo móveis soltos e móveis planejados, destinados à estruturação,</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/09292194000110/2027/1" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-12T08:59">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>12/01/2027 08:59</time></span></span>
+    
+  </div>
+  <h3>Municipio de Caapora</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Caaporã/PB</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 28.800,00</b></span></span>
+  </div>
+  <p class="objeto">[Portal de Compras Públicas] - Locação de 02 (dois) rádios transceptores móveis e 02 (dois) portáteis digitais padrão TETRA, compatíveis com a rede TETRA DIMETRA da SESDS/PB, com licenças, instalação, programação, ativaç</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/08865644000154/2026/67" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2027-01-14T08:59">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>14/01/2027 08:59</time></span></span>
+    
+  </div>
+  <h3>Municipio de Taperoa</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Taperoá/PB</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>não informado</b></span></span>
+  </div>
+  <p class="objeto">[Portal de Compras Públicas] - CONTRATAÇÃO DE SERVIÇOS DE DISPONIBILIZAÇÃO DE PATRULHA MECANIZADA (CAÇAMBA E RETROESVADEIRA) PARA ATENDER AS DEMANDAS DAS SECRETARIAS DE INFRAESTRUTURA E AGRICULTURA DE TAPEROÁ-PB</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/08749525000136/2026/35" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+</template><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=mobiliario&amp;uf=PB">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

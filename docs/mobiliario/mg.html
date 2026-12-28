@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Mobiliário em Minas Gerais","description":"276 editais de mobiliário em Minas Gerais recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/mobiliario/mg.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,33 +807,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 11:00</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Camara Municipal de Cambuquira</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Cambuquira/MG</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 21.241,00</b></span></span>
-  </div>
-  <p class="objeto">Aquisição de equipamentos e mobiliários para a Câmara Municipal de Cambuquira, conforme especificações quantitativas e qualitativas descritas no item 3 do termo de referência.</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/25641721000101/2026/70" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>28/12/2026 11:30</time></span></span>
-    <span class="seal" data-fim="2026-12-28">encerra em 28/12</span>
-  </div>
-  <h3>Municipio de Ouro Preto</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Ouro Preto/MG</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 23.486,92</b></span></span>
-  </div>
-  <p class="objeto">AQUISIÇÃO DE KIT CONFORTO (MOBILIÁRIO, ELETRODOMÉSTICOS E EQUIPAMENTOS) PARA A GUARDA CIVIL MUNICIPAL DE OURO PRETO.</p>
-  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/18295295000136/2026/310" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital">
+ <div class="lista"><article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -844,7 +820,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇOS PARA FUTURAS E EVENTUAIS AQUISIÇÕES DE MOBILIÁRIO ESCOLAR E OUTROS ITENS MOBILIÁRIOS, VISANDO ATENDER AO CONSÓRCIO DE DESENVOLVIMENTO E VALORIZAÇÃO DE MUNICÍPIOS – CONVALES E A CADA UM DOS MUNICÍPIOS C</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/06070075000125/2026/63" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -857,7 +833,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[LICITANET] - CONTRATAÇÃO DE EMPRESA ESPECIALIZADA EM ENGENHARIA, SOB O REGIME DE CONTRATAÇÃO SEMI-INTEGRADA, PARA ELABORAÇÃO DOS PROJETOS EXECUTIVOS E EXECUÇÃO DA OBRA DE CONSTRUÇÃO DE UNIDADE BÁSICA DE SAÚDE – TIPO I –</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/18602086000198/2026/41" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -870,7 +846,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - AQUISIÇÃO DE EQUIPAMENTOS, ACESSÓRIOS E MATERIAIS DE INFORMÁTICA E DE AUDIOVISUAL (TV CÂMARA), NOVOS E DE PRIMEIRO USO, PARA A CÂMARA MUNICIPAL DE MONTES CLAROS-MG.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/25218645000126/2026/75" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -883,7 +859,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">AQUISICAO DE EQUIPAMENTOS ACESSORIOS E MATERIAIS DE INFORMATICA E DE AUDIOVISUAL TV CAMARA NOVOS E DE PRIMEIRO USO PARA A CAMARA MUNICIPAL DE MONTES CLAROS MG.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/25218645000126/2026/74" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -896,7 +872,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">contratação de empresa especializada para prestação de serviços de manutenção preventiva, preditiva e corretiva, com atendimento emergencial em elevadores Maternidade Odete Valadares</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/19843929000100/2026/1066" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -909,7 +885,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Contratação de empresa especializada para a fabricação, o fornecimento, o transporte e a instalação de mobiliário planejado em MDF, sob medida, e prestação de serviços de Substituição de Vidros.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/16695025000197/2026/1546" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -922,7 +898,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇOS PARA FUTURA E EVENTUAL AQUISIÇÃO DE ÔNIBUS RURAL ESCOLAR ORE2 E ÔNIBUS RURAL ESCOLAR ORE3 VISANDO O ATENDIMENTO ÀS DEMANDAS DE TRANSPORTE ESCOLAR DE ALUNOS DAS ESCOLAS DO MUNICÍPIO DE VÁRZEA DA PALMA, </p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/18279059000126/2026/216" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-29T08:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 08:30</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -935,7 +911,184 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Registro de Preços para futura e eventual aquisição de materiais e equipamentos médico-hospitalares, bem como insumos, rouparia, enxovais, materiais gráficos, vestuário promocional e itens de apoio às campanhas educativa</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/18557561000151/2026/160" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<article class="edital" data-ate="2026-12-29T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 09:00</time></span></span>
+    <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
+  </div>
+  <h3>Municipio de Barao de Cocais</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Barão de Cocais/MG</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 28.387.013,23</b></span></span>
+  </div>
+  <p class="objeto">Registro de preços para futura e eventual contratação de empresa especializada no fornecimento temporário de bens móveis e materiais diversos, disponibilização de equipes de apoio, seguranças e brigadistas, incluindo ser</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/18317685000160/2026/130" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-29T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 09:00</time></span></span>
+    <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
+  </div>
+  <h3>Municipio de Ninheira</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Ninheira/MG</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 215.480,38</b></span></span>
+  </div>
+  <p class="objeto">REGISTRO DE PREÇOS PARA FUTURA E EVENTUAL AQUISIÇÃO DE EQUIPAMENTOS DE PLAYGROUND INFANTIL E ACADEMIA AO AR LIVRE, DESTINADOS À IMPLANTAÇÃO E ESTRUTURAÇÃO DE ESPAÇOS PÚBLICOS DE ESPORTE, LAZER, RECREAÇÃO E CONVIVÊNCIA CO</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01612495000172/2026/322" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><template><article class="edital" data-ate="2026-12-29T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 09:00</time></span></span>
+    <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
+  </div>
+  <h3>Consorcio Intermunicipal de Saude Alto das Vertentes</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Ressaquinha/MG</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 43.709,95</b></span></span>
+  </div>
+  <p class="objeto">Registro de preços para eventual aquisição de materiais de limpeza, higienização e correlatos destinados à manutenção e limpeza das instalações da sede administrativa e à conservação e higienização da frota de veículos o</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/02334933000140/2026/313" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-29T12:59">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 12:59</time></span></span>
+    <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
+  </div>
+  <h3>Municipio de Muriae</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Muriaé/MG</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>não informado</b></span></span>
+  </div>
+  <p class="objeto">Tem como objeto através do Sistema de Registro de Preço para eventual e futura aquisição de equipamentos odonto-hospitalar a serem utilizados nas Unidades Básicas de Saúde, no Município de Muriaé.</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/17947581000176/2026/283" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-29T13:30">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 13:30</time></span></span>
+    <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
+  </div>
+  <h3>Consorcio Interfederativo Minas Gerais - Ciminas</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Araxá/MG</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 39.758.946,00</b></span></span>
+  </div>
+  <p class="objeto">[LICITANET] - AQUISIÇÃO DE MOBILIÁRIO ESCOLAR, PEDAGÓGICO, ERGONÔMICO E SENSORIAL PARA PROMOÇÃO DA INTERAÇÃO E INCLUSÃO DE ESTUDANTES COM TEA, EM ATENDIMENTO AOS MUNICÍPIOS DEMANDANTES</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/19493732000199/2026/139" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-30T07:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 07:00</time></span></span>
+    <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
+  </div>
+  <h3>Municipio de Virgem da Lapa</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Virgem da Lapa/MG</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>não informado</b></span></span>
+  </div>
+  <p class="objeto">Contratação de empresa para aquisição aquisição de eletroeletrônicos, utensílios de acessibilidade, instrumento musical, utensílios gerais, brinquedos e mobiliários, para atender as necessidades da Secretaria de Assistên</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/18348730000143/2026/51" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-30T07:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 07:00</time></span></span>
+    <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
+  </div>
+  <h3>Municipio de Virgem da Lapa</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Virgem da Lapa/MG</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>não informado</b></span></span>
+  </div>
+  <p class="objeto">Contratação de empresa para aquisição de eletroeletrônicos, utensílios de acessibilidade, instrumento musical, utensílios gerais, brinquedos e mobiliários, para atender as necessidades da Secretaria de Assistência Social</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/18348730000143/2026/50" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-30T08:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 08:00</time></span></span>
+    <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
+  </div>
+  <h3>Superintendencia de Agua e Esgotos de Ituiutaba</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Ituiutaba/MG</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 392.488,02</b></span></span>
+  </div>
+  <p class="objeto">[LICITANET] - Aquisição de unidade modular pré-fabricada, tipo contêiner Monoblock Triplo, destinada à utilização administrativa e operacional da Superintendência de Água e Esgotos de Ituiutaba – SAE, incluindo o forneci</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/17819061000188/2026/116" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-30T08:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 08:00</time></span></span>
+    <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
+  </div>
+  <h3>Universidade Federal do Triangulo Mineiro</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Uberaba/MG</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 0,09</b></span></span>
+  </div>
+  <p class="objeto">Contratação de Leiloeiro (a) Oficial, regularmente matriculado perante a Junta Comercial de Minas Gerais, para a prestação de serviços de preparação, organização e realização de leilões públicos destinados à alienação de</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/25437484000161/2026/59" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-30T08:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 08:00</time></span></span>
+    <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
+  </div>
+  <h3>Municipio de Cantagalo</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Cantagalo/MG</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>não informado</b></span></span>
+  </div>
+  <p class="objeto">REGISTRO DE PREÇOS, VISANDO AQUISIÇÃO DE MATERIAIS DE LIMPEZA, HIGIENE E UTILIDADES CORRELATAS DESTINADOS AO SUPRIMENTO CONTÍNUO DAS ATIVIDADES DESENVOLVIDAS POR TODAS AS SECRETARIAS QUE COMPÕEM A ADMINISTRAÇÃO PÚBLICA M</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01617441000108/2026/61" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-30T08:30">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 08:30</time></span></span>
+    <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
+  </div>
+  <h3>Servico Autonomo de Agua e Esgoto</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Aimorés/MG</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 3.929,65</b></span></span>
+  </div>
+  <p class="objeto">Contratação de serviços de locação de solução integrada para registro de ponto eletrônico e controle de frequência e jornada de trabalho, compreendendo a disponibilização de equipamento para registro de ponto por reconhe</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/16978926000196/2026/44" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-30T08:59">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 08:59</time></span></span>
+    <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
+  </div>
+  <h3>Municipio de Caratinga</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Caratinga/MG</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 255.312,70</b></span></span>
+  </div>
+  <p class="objeto">AQUISICAO DE EQUIPAMENTOS MEDICO HOSPITALARES E DE MOBILIARIO HOSPITALAR DESTINADOS A UNIDADE DE PRONTO ATENDIMENTO UPA 24 HORAS DE CARATINGA UNIDADE VINCULADA A SECRETARIA MUNICIPAL DE SAUDE</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/18334268000125/2026/277" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+<article class="edital" data-ate="2026-12-30T09:00">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 09:00</time></span></span>
+    <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
+  </div>
+  <h3>Municipio de Ninheira</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Ninheira/MG</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 103.728,64</b></span></span>
+  </div>
+  <p class="objeto">REGISTRO DE PREÇOS PARA FUTURA E EVENTUAL AQUISIÇÃO DE EQUIPAMENTOS E IMPLEMENTOS AGRÍCOLAS, NOVOS, DESTINADOS AO FORTALECIMENTO DA MECANIZAÇÃO RURAL E AO ATENDIMENTO DAS DEMANDAS DA SECRETARIA MUNICIPAL DE AGRICULTURA, </p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/01612495000172/2026/323" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+</template><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=mobiliario&amp;uf=MG">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

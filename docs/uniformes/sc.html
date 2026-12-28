@@ -776,6 +776,8 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
+/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
+.lista:not(.is-locked)+.lock-cta{margin-top:18px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Uniformes e fardamento em Santa Catarina","description":"18 editais de uniformes e fardamento em Santa Catarina recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/uniformes/sc.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -805,7 +807,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Encerram primeiro</h2><p class="lead">Os editais com o prazo mais curto. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><article class="edital">
+ <div class="lista"><article class="edital" data-ate="2026-12-29T07:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 07:00</time></span></span>
     <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
@@ -818,7 +820,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - O objeto deste processo licitatório é a aquisição de uniformes escolares, destinados aos alunos matriculados no Ensino Infantil e Fundamental da Rede Municipal de Ensino de Presidente Caste</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/82777244000140/2026/71" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2026-12-31T00:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 00:00</time></span></span>
     <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
@@ -831,7 +833,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">CONTRATAÇÃO VIA SISTEMA CONTRATA MAIS BRASIL DE SERVIÇO ARTÍSTICO PARA CRIAÇÃO E EXECUÇÃO DE MURAL ARTÍSTICO PANORÂMICO EM PAREDE, COM APROXIMADAMENTE 25,00 METROS DE LARGURA POR 4,00 METROS DE ALTURA, EM ESPAÇO PÚBLICO </p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/83102251000104/2026/415" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-06T08:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>06/01/2027 08:30</time></span></span>
     
@@ -844,7 +846,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - REGISTRO DE PREÇO - Aquisição de vestuário institucional, uniformes escolares, calçados e acessórios, destinados ao atendimento das necessidades da Secretaria Municipal de Educação de Porto</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/82575812000120/2026/582" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-06T08:30">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>06/01/2027 08:30</time></span></span>
     
@@ -857,7 +859,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇO - Aquisição de vestuário institucional, uniformes escolares, calçados e acessórios, destinados ao atendimento das necessidades da Secretaria Municipal de Educação de Porto Belo/SC, contemplando os aluno</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/10721783000156/2026/54" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-06T13:15">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>06/01/2027 13:15</time></span></span>
     
@@ -870,7 +872,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇOS PARA FUTURA E EVENTUAL AQUISIÇÃO DE UNIFORMES ESPORTIVOS, QUIMONOS, UNIFORMES DE PROFESSORES E TÉCNICOS E UNIFORMES DO SETOR ADMINISTRATIVO DA SECRETARIA MUNICIPAL DE ESPORTES E LAZER – SMELC, PARA O E</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/83754044000134/2026/449" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-07T13:55">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>07/01/2027 13:55</time></span></span>
     
@@ -883,7 +885,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇOS PARA EVENTUAL AQUISIÇÃO DE KITS COMPLETOS DE UNIFORMES ESCOLARES, DESTINADOS AOS ESTUDANTES REGULARMENTE MATRICULADOS NA EDUCAÇÃO INFANTIL (INFANTIL I AO V) E NO ENSINO FUNDAMENTAL (1º AO 9º ANO) DA RE</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/82892324000146/2026/336" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-07T14:15">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>07/01/2027 14:15</time></span></span>
     
@@ -896,7 +898,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">Constitui objeto da presente licitação a contratação de empresa especializada para fornecimento de solução tecnológica integrada, mediante disponibilização de plataforma web e aplicativo, incluindo cessão de direito de u</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/31030892000105/2026/29" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-07T15:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>07/01/2027 15:00</time></span></span>
     
@@ -909,7 +911,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - A presente licitação tem por objetivo registrar preços com a finalidade de selecionar a proposta mais vantajosa para futura(s) e eventual(is) contratação(ões) de empresa(s) com mão de obra </p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/95782793000154/2026/103" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-08T08:00">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>08/01/2027 08:00</time></span></span>
     
@@ -922,7 +924,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">REGISTRO DE PREÇO PARA AQUISIÇÃO DE UNIFORMES DESTINADOS AOS SERVIDORES DA SECRETARIA MUNICIPAL DE SAÚDE E SANEAMENTO DE GUARACIABA/SC.</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/11355924000127/2026/80" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<article class="edital">
+<article class="edital" data-ate="2027-01-12T08:59">
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>12/01/2027 08:59</time></span></span>
     
@@ -935,7 +937,28 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">[Portal de Compras Públicas] - Registro preços com a finalidade de selecionar a proposta mais vantajosa para aquisição futura e parcelada futura aquisição de uniformes escolares para os alunos da Rede Municipal de Ensino</p>
   <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/82915026000124/2026/100" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</div>
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><template><article class="edital" data-ate="2027-01-13T13:59">
+  <div class="edital-top">
+    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>13/01/2027 13:59</time></span></span>
+    
+  </div>
+  <h3>Municipio de Braco do Norte</h3>
+  <div class="edital-meta">
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Braço do Norte/SC</span>
+    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 1.484.500,00</b></span></span>
+  </div>
+  <p class="objeto">[Portal de Compras Públicas] - &quot;Registro de Preços para aquisição de itens de higiene pessoal, vestuário, calçados e itens de cama, banho e apoio ao acolhimento, destinados ao atendimento dos diversos públicos acompanhad</p>
+  <div class="edital-foot"><a class="link-pncp" href="https://pncp.gov.br/app/editais/82926551000145/2026/239" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
+</article>
+</template><script>(function(s){
+  const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0};
+  tirar();
+  const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
+  while(cartoes().length<10&&novos.length)lista.insertBefore(novos.shift(),reserva);
+  tirar();setInterval(tirar,60000)
+})(document.currentScript)</script></div>
  <div class="lock-cta"><strong>Tem mais editais na planilha completa</strong><p>Os próximos da fila estão desfocados aqui. Na planilha você vê todos, com os links oficiais.</p><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=uniformes&amp;uf=SC">Quero ver todas · R$ 59,90/mês</a></div>
  <p class="lock-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Confirme sempre o prazo no link oficial do PNCP antes de enviar sua proposta.</span></p>
 </div></section>

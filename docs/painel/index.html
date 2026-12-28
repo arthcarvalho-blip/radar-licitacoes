@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Painel do assinante — Licitações no Radar</title>
+<title>Área do assinante — Licitações no Radar</title>
 <meta name="description" content="Entre com seu e-mail para ver todas as licitações abertas.">
 <link rel="canonical" href="https://licitacoesnoradar.com.br/painel/">
 <meta name="robots" content="noindex,nofollow">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Licitações no Radar">
-<meta property="og:title" content="Painel do assinante — Licitações no Radar">
+<meta property="og:title" content="Área do assinante — Licitações no Radar">
 <meta property="og:description" content="Entre com seu e-mail para ver todas as licitações abertas.">
 <meta property="og:url" content="https://licitacoesnoradar.com.br/painel/">
 <meta name="twitter:card" content="summary">
@@ -869,7 +869,7 @@ function radarData(refs){
   f.textContent=horas>48?'Última atualização'+quem+': '+br(g)+' — a coleta de hoje ainda não chegou'
     :'Dados de '+br(g).slice(0,5)+quem+' — '+(agora.slice(11)<'06:10'?'próxima atualização às 6h10':'atualização em andamento')}
 </script>
-<section id=entrar hidden><h1>Entrar no painel</h1><p class=mu>Sem senha: digite o e-mail da assinatura e enviamos um link de acesso.</p>
+<section id=entrar hidden><h1>Entrar na Área do assinante</h1><p class=mu>Sem senha: digite o e-mail da assinatura e enviamos um link de acesso.</p>
 <form id=fl class=f><label>E-mail<input id=le type=email required autocomplete=email></label><button class=cta>Receber link de acesso</button><p id=lm class=mu></p></form>
 <p class=mu>Ainda não assina? <a href="https://licitacoesnoradar.com.br/assinar.html">Assine por R$ 59,90/mês no cartão ou R$ 49,75/mês no anual (R$ 597 no PIX, 12 meses)</a>.</p></section>
 <section id=espera hidden><h1>Quase lá</h1><div class=box id=emsg>Aguardando o Mercado Pago aprovar a primeira cobrança no cartão. Esta página atualiza sozinha.</div></section>
@@ -968,7 +968,7 @@ $('xls').onclick=async()=>{const b=$('xls'); b.disabled=true; b.textContent='Ger
     const filtro=[F.r&&$('fr').selectedOptions[0].text,F.u,F.t&&'busca: '+F.t].filter(Boolean).join(' · ')||'nenhum (tudo)';
     const rs=X.utils.aoa_to_sheet([['Licitações no Radar — resumo'],['Gerado em',new Date().toLocaleString('pt-BR')],['Filtros',filtro],['Editais',f.length],['Valor estimado (ignora valores acima de R$ 1 bi)',somaValor(f)],[],['Ramo','Editais'],...conta(f,'nome_ramo'),[],['UF','Editais'],...conta(f,'uf')]);
     if(rs.B5)rs.B5.z='#,##0.00'; rs['!cols']=[{wch:48},{wch:20}];
-    const cu=X.utils.aoa_to_sheet([['Como usar esta planilha'],['1. Na aba Editais, use as setas do cabeçalho para filtrar por ramo, estado, prazo ou valor.'],['2. Clique em "Abrir" para ver o edital no PNCP ou enviar a proposta no sistema do órgão.'],['3. Antes de enviar proposta, leia o edital oficial: prazos e regras podem mudar.'],['4. A lista é atualizada todos os dias no painel. Baixe de novo para ter a versão mais nova.'],[],['Dados públicos do PNCP. Serviço independente, sem vínculo com o governo.']]);
+    const cu=X.utils.aoa_to_sheet([['Como usar esta planilha'],['1. Na aba Editais, use as setas do cabeçalho para filtrar por ramo, estado, prazo ou valor.'],['2. Clique em "Abrir" para ver o edital no PNCP ou enviar a proposta no sistema do órgão.'],['3. Antes de enviar proposta, leia o edital oficial: prazos e regras podem mudar.'],['4. A lista é atualizada todos os dias na Área do assinante. Baixe de novo para ter a versão mais nova.'],[],['Dados públicos do PNCP. Serviço independente, sem vínculo com o governo.']]);
     cu['!cols']=[{wch:100}];
     const wb=X.utils.book_new(); X.utils.book_append_sheet(wb,ws,'Editais'); X.utils.book_append_sheet(wb,rs,'Resumo'); X.utils.book_append_sheet(wb,cu,'Como usar');
     X.writeFile(wb,'licitacoes-no-radar-'+agoraBR().slice(0,10)+'.xlsx');

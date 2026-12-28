@@ -99,18 +99,19 @@ def prazo(fim, hoje_iso):
 KIT = os.path.join(os.path.dirname(__file__), "kit")
 PREMIUM = open(os.path.join(KIT, "premium.css"), encoding="utf-8").read()  # visual v5 (27/12): camada única de estilo, vale para todas as páginas
 CONTATO = "contato@editaisnoradar.com.br"  # caixa de contato do serviço, a mesma dos e-mails de divulgação
-REEMBOLSO = (f'Vale para qualquer plano, mensal ou anual: você tem até 7 dias depois do pagamento para pedir, sem explicar o motivo. No mensal, peça com um clique no painel. '
-             f'No anual no PIX, peça por <a href="mailto:{CONTATO}">{CONTATO}</a>.')  # texto único do reembolso: FAQ da página inicial e de assinar.html; a regra completa fica em regras.html
-EMPRESA = ""  # "Razão social — CNPJ 00.000.000/0000-00"; vazio não aparece. Vai no rodapé, na privacidade e nos termos
+REEMBOLSO = (f'Vale para qualquer plano, mensal ou anual: você tem até 7 dias depois do pagamento para pedir, sem explicar o motivo. No mensal, peça com um clique na Área do assinante. '
+             f'No anual no PIX, peça por <a href="mailto:{CONTATO}">{CONTATO}</a>. Veja a <a href="{BASE}/regras.html#reembolso">política de reembolso</a>.')  # texto único do reembolso: FAQ da página inicial e de assinar.html; a regra completa fica em regras.html
+EMPRESA = ""  # PREENCHER com o dado do cartão CNPJ: "Razão social — CNPJ 00.000.000/0000-00"; vazio não aparece. Vai no rodapé, na privacidade e nos termos
+COMO_PAGA = 'O mensal é cobrado no cartão de crédito, pelo Mercado Pago, e você cancela na Área do assinante, em "Cancelar renovação".'
 PIX_PORQUE = "O anual vem no PIX porque o pagamento único libera acesso sem cobrança mensal."
 MUNICIPIOS_PNCP = ("5.468", "5.571")  # municípios que já publicaram no PNCP, de quantos existem (conferido em 26/12/2026; é a conta dos 98,2% do rodapé)
 # O texto do kit v4 foi escrito para compra avulsa; o produto é assinatura mensal. Corrige só fatos (botões de crescimento ficam como estão).
 CORRECOES = [
     ("<span>Paga uma vez e recebe a lista completa.</span>", "<span>Assine e veja a lista completa no seu painel.</span>"),
-    ("Você recebe tudo num arquivo Excel, já organizado por ramo e por estado.", "Tudo fica no seu painel, com filtro por ramo e estado e download para Excel."),
+    ("Você recebe tudo num arquivo Excel, já organizado por ramo e por estado.", "Tudo fica na Área do assinante, com filtro por ramo e estado e download para Excel."),
     ("O pagamento é único e feito pelo Mercado Pago. Não pedimos cadastro: depois que o pagamento é confirmado, o download da planilha é liberado.",
-     "O mensal é cobrado no cartão de crédito, pelo Mercado Pago. O anual é pago no PIX, pelo Asaas. Não há boleto. Depois da aprovação, você entra no painel por um link enviado ao seu e-mail, sem senha."),
-    ("Em planilha Excel (.xlsx), que abre também", "No painel do assinante, com filtros, e em planilha Excel (.xlsx) para baixar, que abre também"),
+     "O mensal é cobrado no cartão de crédito, pelo Mercado Pago. O anual é pago no PIX, pelo Asaas. Não há boleto. Depois da aprovação, você entra na Área do assinante por um link enviado ao seu e-mail, sem senha."),
+    ("Em planilha Excel (.xlsx), que abre também", "Na Área do assinante, com filtros, e em planilha Excel (.xlsx) para baixar, que abre também"),
     ("Arquivo Excel (.xlsx), sem cadastro e sem mensalidade.", "Painel com todos os ramos e estados e download para Excel (.xlsx)."),
     ("<small>pagamento único, sem mensalidade</small>", f"<small style=\"letter-spacing:0;line-height:1.4\">renovação automática, cancele quando quiser. Ou {ANUAL_CURTO}</small>"),
     ("<span>pagamento único · reembolso em 7 dias</span>", "<span>cancele quando quiser</span>"),
@@ -130,7 +131,7 @@ CORRECOES = [
     # títulos de bloco: CAIXA ALTA (já no kit) com Sora
     ("</style>", 'h2,h3,h4{font-family:Sora,"Plus Jakarta Sans",system-ui,sans-serif}' + PREMIUM + "</style>"),
 ]
-HTML_CRU = {"GRADE_RAMOS", "GRADE_UFS", "LISTA_EDITAIS", "MENSAGEM", "ABERTOS", "AMOSTRA_HOME"}  # já montados aqui, com escape feito
+HTML_CRU = {"REEMBOLSO", "GRADE_RAMOS", "GRADE_UFS", "LISTA_EDITAIS", "MENSAGEM", "ABERTOS", "AMOSTRA_HOME"}  # já montados aqui, com escape feito
 
 
 def kit(modelo, caminho, extra="", main=None, indexar=None, refs=None, **v):
@@ -347,10 +348,10 @@ def hero(titulo, sub, ramo, uf, linhas):
 
 def bloco_compra(ramo, uf, n, valor_total):
     return f"""<div class=box><h2 style="margin-top:0">Lista completa: {n} editais de {e(CAT[ramo]['nome'].lower())} em {e(UFN[uf])}</h2>
-<p>No painel do assinante: órgão, município, modalidade, valor estimado (soma {e(brl(valor_total))}),
+<p>Na Área do assinante: órgão, município, modalidade, valor estimado (soma {e(brl(valor_total))}),
 abertura e encerramento das propostas, objeto completo e link oficial de cada edital, com filtro por estado e download para Excel.
 A assinatura vale para <b>todos os ramos e estados</b>, atualizados todos os dias.</p>
-<p><b>{PRECO}</b> no cartão de crédito pelo Mercado Pago, com renovação automática todo mês. Cancele quando quiser pelo painel. Ou <a href="{BASE}/assinar-pix.html">{ANUAL_CURTO}</a>, pagamento único.</p>{botao(ramo, uf)}
+<p><b>{PRECO}</b> no cartão de crédito pelo Mercado Pago, com renovação automática todo mês. Cancele quando quiser na Área do assinante. Ou <a href="{BASE}/assinar-pix.html">{ANUAL_CURTO}</a>, pagamento único.</p>{botao(ramo, uf)}
 </div>"""
 
 
@@ -423,7 +424,7 @@ $('fa').onsubmit=async ev=>{ev.preventDefault(); const b=$('fa').querySelector('
   try{if(emAntes&&emAntes!==em)chave=nova(); emAntes=em; const d=await aparelho(), corpo={email:em,idempotency_key:chave}; if(d)corpo.device_id=d;
     const r=await fetch(API+'?acao=assinar&redir=0',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(corpo)}).then(r=>r.json());
     if(r.ok&&r.link){try{if(r.n)localStorage.setItem('radar_nonce',r.n)}catch(e){} location.href=r.link; return}
-    $('erro').innerHTML=(r.mensagem||'Não foi possível iniciar agora.').replace(/</g,'&lt;')+' <b>Nada foi cobrado agora.</b>'+(r.painel?' <a href="__BASE__/painel/">Abrir o painel</a>':''); $('erro').hidden=false}
+    $('erro').innerHTML=(r.mensagem||'Não foi possível iniciar agora.').replace(/</g,'&lt;')+' <b>Nada foi cobrado agora.</b>'+(r.painel?' <a href="__BASE__/painel/">Abrir a Área do assinante</a>':''); $('erro').hidden=false}
   catch(e){$('fa').submit(); return}
   b.disabled=false; b.textContent='Assinar agora'};
 </script>"""
@@ -441,7 +442,7 @@ def cartao_pix(n_ramos):
     """Cartão do plano anual com o formulário (assinar.html e assinar-pix.html). method=post: sem JavaScript, CPF e e-mail não vão para o endereço."""
     return f"""<div class="ck-card ck-ouro" id=anual><div class=ck-top><span>Anual</span><span class=ck-sel>Melhor valor por mês</span></div>
 <div class=ck-pr><small>R$</small>{ANUAL_REAIS}<sup>,{ANUAL_CENTS}</sup><span>/mês</span></div><p class=ck-tot>{ANUAL} à vista no PIX — 12 meses</p><p class=ck-dia>Você economiza {ECONOMIA} em relação ao mensal. Equivale a {ANUAL_DIA} por dia.</p>
-<ul class=ck-inc><li>Pagamento único, sem cobrança todo mês</li><li>12 meses de acesso</li><li>7 dias de garantia</li><li>Todos os ramos ({n_ramos}) e os 27 estados</li><li>Mesmo painel e Excel do plano mensal</li></ul>
+<ul class=ck-inc><li>Pagamento único, sem cobrança todo mês</li><li>12 meses de acesso</li><li><a href="{BASE}/regras.html#reembolso">7 dias de garantia</a></li><li>Todos os ramos ({n_ramos}) e os 27 estados</li><li>Mesma Área do assinante e Excel do plano mensal</li></ul>
 <form id=fp class=ck-f action="{API_PIX}?acao=criar_pix" method=post>
 <label for=pn>Nome completo ou razão social</label><input id=pn name=nome required minlength=3 maxlength=120 autocomplete=name>
 <label for=pd>CPF ou CNPJ <span>(só números)</span></label><input id=pd name=cpfCnpj required inputmode=numeric maxlength=18 autocomplete=off>
@@ -466,13 +467,13 @@ function mostra(p){P=p; $('px-form').hidden=true; $('px-pagar').hidden=false; $(
 async function olha(){const p=P; if(!p)return;
   const r=await fetch(API+'?acao=status&pedido_id='+encodeURIComponent(p.pedido_id)+'&token='+encodeURIComponent(p.token)).then(r=>r.json()).catch(()=>({}));
   if(P!==p)return;
-  if(r.estado==='pago'){diz(['Pagamento confirmado','Enviamos o link de acesso para o seu e-mail. Confira também o spam. Se preferir, abra o painel e peça outro link com o mesmo e-mail.']);
+  if(r.estado==='pago'){diz(['Pagamento confirmado','Enviamos o link de acesso para o seu e-mail. Confira também o spam. Se preferir, abra a Área do assinante e peça outro link com o mesmo e-mail.']);
     $('px-qr').hidden=true; $('px-ok').hidden=false; grava(null); return}
   if(r.estado==='expirado'||r.motivo==='pedido_nao_encontrado'){diz(['Este PIX expirou','Gere outro para continuar. Se você já pagou, o acesso chega no seu e-mail.']); $('px-qr').hidden=true; $('px-novo').hidden=false; return}
   if(Date.now()<fim)setTimeout(olha,5000);
   else{$('px-s').textContent='Ainda não recebemos a confirmação. Se você já pagou, pode fechar esta página: o acesso chega no e-mail assim que o pagamento for confirmado.'; $('px-novo').hidden=false}}
 $('fp').onsubmit=async ev=>{ev.preventDefault(); const f=$('fp'), b=f.querySelector('button'), m=$('pm'), doc=f.cpfCnpj.value.replace(/\D/g,''); m.hidden=true;
-  const erro=(t,painel)=>{m.textContent=t; if(painel){const a=document.createElement('a'); a.href='__BASE__/painel/'; a.textContent=' Abrir o painel'; m.append(a)} m.hidden=false; b.disabled=false; b.textContent='Gerar PIX anual'};
+  const erro=(t,painel)=>{m.textContent=t; if(painel){const a=document.createElement('a'); a.href='__BASE__/painel/'; a.textContent=' Abrir a Área do assinante'; m.append(a)} m.hidden=false; b.disabled=false; b.textContent='Gerar PIX anual'};
   if(doc.length!==11&&doc.length!==14)return erro('Digite um CPF com 11 números ou um CNPJ com 14 números.');
   b.disabled=true; b.textContent='Gerando o PIX…';
   const r=await fetch(API+'?acao=criar_pix',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nome:f.nome.value.trim(),cpfCnpj:doc,email:f.email.value.trim()})}).then(r=>r.json()).catch(()=>({mensagem:'Falha de conexão. Tente de novo.'}));
@@ -502,7 +503,7 @@ def paginas_assinatura(dados, refs):
 <h1 class=ck-h>Todas as licitações abertas do Brasil, <em>num painel só</em></h1>
 <p class=ck-p>Todos os dias lemos os editais que estão recebendo propostas no PNCP, conferimos cada um no registro oficial e entregamos no seu painel, com filtros e Excel.</p>
 <div class=ck-st><div><b>{format(len(todas), ',').replace(',', '.')}</b>{abertos("Editais abertos", refs)}</div><div><b>{sum(1 for l in todas if prazo(l['fim_propostas'], HOJE_ISO))}</b><span>encerram em até 7 dias</span></div><div><b>{n_ufs}</b><span>estados com editais</span></div></div>
-<ol class=ck-pas><li><b>1</b><span>Digite seu e-mail</span></li><li><b>2</b><span>Pague no cartão ou no PIX</span></li><li><b>3</b><span>Acesse o painel assim que o pagamento for aprovado</span></li></ol></div>
+<ol class=ck-pas><li><b>1</b><span>Digite seu e-mail</span></li><li><b>2</b><span>Pague no cartão ou no PIX</span></li><li><b>3</b><span>Entre na Área do assinante assim que o pagamento for aprovado</span></li></ol></div>
 <h2 class=ck-pl id=planos>Planos</h2>
 <div class=ck-card><div class=ck-top><span>Mensal</span><span class=ck-sel>Cancela quando quiser</span></div>
 <div class=ck-pr><small>R$</small>{PRECO_REAIS}<sup>,{PRECO_CENT}</sup><span>/mês</span></div><p class=ck-tot>No cartão, todo mês</p><p class=ck-dia>Cancela quando quiser. Equivale a {MES_DIA} por dia.</p>
@@ -512,21 +513,21 @@ def paginas_assinatura(dados, refs):
 <input id=em name=email type=email required autocomplete=email placeholder="voce@empresa.com.br">
 <button>Assinar agora <i aria-hidden=true>→</i></button></form>
 <ul class=ck-seg><li><svg viewBox="0 0 24 24" aria-hidden=true><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/></svg>Pagamento seguro pelo Mercado Pago</li>
-<li><svg viewBox="0 0 24 24" aria-hidden=true><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>7 dias de garantia</li>
+<li><svg viewBox="0 0 24 24" aria-hidden=true><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg><a href="{BASE}/regras.html#reembolso">7 dias de garantia</a></li>
 <li><svg viewBox="0 0 24 24" aria-hidden=true><path d="M5 12l5 5L20 7"/></svg>Sem fidelidade e sem multa</li></ul>
-<p class=ck-fine>Cobrança no cartão de crédito, renovada automaticamente todo mês até você cancelar pelo painel.</p></div>
+<p class=ck-fine>Cobrança no cartão de crédito, renovada automaticamente todo mês até você cancelar na Área do assinante.</p></div>
 {cartao_pix(len(dados))}
-<div class=ck-ct><p>{CONTA_ANO}</p><p><b>Qual escolher?</b> {QUAL_PLANO}</p><p class=ck-anc>{ancora(refs, todas)}</p></div></section>
-<h2>Editais que já estão no painel</h2>{tabela(amostra, 3)}<p class=mu>+ {max(len(todas) - len(amostra), 0)} editais no painel do assinante.</p>
+<div class=ck-ct><p>{CONTA_ANO}</p><p><b>Qual escolher?</b> {QUAL_PLANO}</p><p>{COMO_PAGA} {PIX_PORQUE}</p><p class=ck-anc>{ancora(refs, todas)}</p></div></section>
+<h2>Editais que já estão no painel</h2>{tabela(amostra, 3)}<p class=mu>+ {max(len(todas) - len(amostra), 0)} editais na Área do assinante.</p>
 <h2>Perguntas frequentes</h2>
 <details><summary>Qual a diferença entre mensal e anual?</summary><p>{DIFERENCA}</p></details>
 <details><summary>Como recebo o acesso?</summary><p>No mensal, você cadastra o cartão no Mercado Pago e volta para o nosso site. No anual, você paga o PIX pelo QR Code ou copia-e-cola. Nos dois, o acesso é liberado assim que o pagamento for aprovado e enviamos um link de acesso para o seu e-mail.</p></details>
-<details><summary>Renova sozinho?</summary><p>O anual no PIX não renova: é um pagamento único. O mensal, sim: a assinatura é cobrada todo mês no mesmo cartão até você cancelar. Para parar, clique em "Cancelar renovação" no painel: nada mais é cobrado e o acesso continua até o fim do mês já pago.</p></details>
-<details><summary>Preciso de senha?</summary><p>Não. Para entrar, digite seu e-mail no painel e clique no link que enviamos. Sem senha para lembrar.</p></details>
+<details><summary>Renova sozinho?</summary><p>O anual no PIX não renova: é um pagamento único. O mensal, sim: a assinatura é cobrada todo mês no mesmo cartão até você cancelar. Para parar, clique em "Cancelar renovação" na Área do assinante: nada mais é cobrado e o acesso continua até o fim do mês já pago.</p></details>
+<details><summary>Preciso de senha?</summary><p>Não. Para entrar, digite seu e-mail na Área do assinante e clique no link que enviamos. Sem senha para lembrar.</p></details>
 <details><summary>Como funciona o reembolso?</summary><p>{REEMBOLSO}</p></details>
 <details><summary>Quais formas de pagamento?</summary><p>No plano mensal, cartão de crédito, pelo Mercado Pago. No plano anual, PIX, pelo Asaas. Não trabalhamos com boleto.</p></details>
 <details><summary>Como falo com vocês?</summary><p>Suporte: <a href="mailto:{CONTATO}">{CONTATO}</a> — resposta em até 1 dia útil.</p></details>
-<details><summary>Já sou assinante</summary><p><a href="{BASE}/painel/">Entre no painel</a> com seu e-mail.</p></details>
+<details><summary>Já sou assinante</summary><p><a href="{BASE}/painel/">Entre na Área do assinante</a> com seu e-mail.</p></details>
 """ + ASSINAR_JS.replace("__API__", API).replace("__BASE__", BASE) + PIX_JS, "assinar.html", refs)
 
     pagina(f"Plano anual no PIX — Licitações no Radar — {ANUAL_MES}/mês", f"{ANUAL_MES} por mês: pagamento único de {ANUAL} no PIX, com acesso por 12 meses a todos os ramos e estados.", FORM_CSS + PIX_CSS + f"""
@@ -538,15 +539,15 @@ def paginas_assinatura(dados, refs):
 <ol><li>Abra o aplicativo do seu banco e escolha pagar com PIX.</li><li>Leia o QR Code ou cole o código abaixo.</li><li>Confira o valor e confirme.</li></ol>
 <label for=px-cod>PIX copia-e-cola</label><textarea id=px-cod readonly rows=6></textarea>
 <button class=cta id=px-copiar type=button>Copiar código PIX</button><p class=mu id=px-exp></p></div>
-<p id=px-ok hidden><a class=cta href="{BASE}/painel/">Abrir painel</a></p>
+<p id=px-ok hidden><a class=cta href="{BASE}/painel/">Abrir a Área do assinante</a></p>
 <p><button class="cta sec" id=px-novo type=button hidden>Gerar outro PIX</button></p>
 <p class=ck-fine>Dúvidas? <a href="mailto:{CONTATO}">{CONTATO}</a> — resposta em até 1 dia útil.</p></div></section>
 """ + PIX_JS, "assinar-pix.html")
 
     pagina("Ativar assinatura — Licitações no Radar", "Confirmando sua assinatura.", FORM_CSS + r"""<div id=st class=box role=status aria-live=polite><h1 id=tt>Confirmando seu pagamento…</h1>
-<p id=tx>Pode levar alguns minutos. Assim que o pagamento for aprovado, você recebe o e-mail e o painel libera. Pode fechar esta página.</p>
+<p id=tx>Pode levar alguns minutos. Assim que o pagamento for aprovado, você recebe o e-mail e a Área do assinante libera. Pode fechar esta página.</p>
 <p id=av class=mu hidden></p>
-<p id=ok hidden><a class=cta href="./">Abrir o painel</a></p>
+<p id=ok hidden><a class=cta href="./">Abrir a Área do assinante</a></p>
 <p id=nao hidden><a class=cta id=outro href="__BASE__/assinar.html">Tentar com outro cartão</a></p></div>
 <form id=fl class=f hidden><label>Seu e-mail<input id=le type=email required autocomplete=email></label>
 <button class=cta>Enviar link de acesso</button><p id=lm class=mu></p></form>
@@ -555,11 +556,11 @@ const API='__API__', $=i=>document.getElementById(i), pre=new URLSearchParams(lo
 const guardado=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
 let ses=guardado('radar_sessao');
 const aviso=t=>{$('av').textContent=t||''; $('av').hidden=!t};
-function aprovado(){$('tt').textContent='Pagamento aprovado — acesso liberado'; $('tx').textContent='Seu painel já está aberto com todos os ramos e estados.'; $('ok').hidden=false}
+function aprovado(){$('tt').textContent='Pagamento aprovado — acesso liberado'; $('tx').textContent='Sua Área do assinante já está aberta com todos os ramos e estados.'; $('ok').hidden=false}
 function recusado(aberta){$('tt').textContent='Pagamento não aprovado'; $('nao').hidden=false;
   // com a assinatura ainda aberta no Mercado Pago, o servidor não deixa criar outra: primeiro cancela a renovação no painel
   if(aberta){$('outro').href='./'; $('outro').textContent='Abrir o painel'}
-  $('tx').innerHTML='O Mercado Pago não aprovou a cobrança neste cartão. '+(aberta?'Para tentar com outro cartão, abra o painel, clique em "Cancelar renovação" e assine de novo.':'Tente de novo com outro cartão.')+' Se precisar de ajuda, escreva para <a href="mailto:__CONTATO__">__CONTATO__</a>.'}
+  $('tx').innerHTML='O Mercado Pago não aprovou a cobrança neste cartão. '+(aberta?'Para tentar com outro cartão, abra a Área do assinante, clique em "Cancelar renovação" e assine de novo.':'Tente de novo com outro cartão.')+' Se precisar de ajuda, escreva para <a href="mailto:__CONTATO__">__CONTATO__</a>.'}
 async function vai(){
   if(!pre){$('tt').textContent='Não recebemos o número da assinatura'; $('tx').textContent='Se você já assinou, peça um link de acesso abaixo.'; $('fl').hidden=false; return}
   const r=await fetch(API+'?acao=ativar',{method:'POST',headers:{'content-type':'application/json','x-radar-sessao':ses},body:JSON.stringify({preapproval_id:pre,n:guardado('radar_nonce')})}).then(r=>r.json()).catch(()=>({rede:1}));
@@ -571,15 +572,15 @@ async function vai(){
   // só repete a consulta quando ela não dispara outro e-mail: antes da autorização, com sessão reconhecida (campo pagamento) ou em falha
   const repete=r.aguardando||r.rede||r.motivo==='erro_interno'||(r.ok&&r.pagamento==='processando'&&!r.ja_ativado);
   if(repete){if(tent++<45) setTimeout(vai,4000); return}
-  if(!r.ok){$('tt').textContent='Não foi possível conferir a assinatura'; $('tx').textContent=r.mensagem||'Entre pelo painel com seu e-mail.'; $('fl').hidden=false}}
+  if(!r.ok){$('tt').textContent='Não foi possível conferir a assinatura'; $('tx').textContent=r.mensagem||'Entre pela Área do assinante com seu e-mail.'; $('fl').hidden=false}}
 $('fl').onsubmit=async ev=>{ev.preventDefault(); $('lm').textContent='Enviando…';
   const r=await fetch(API+'?acao=entrar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:$('le').value})}).then(r=>r.json()).catch(()=>({mensagem:'Falha de conexão. Tente de novo.'}));
   $('lm').textContent=r.mensagem||''};
 vai();
 </script>""".replace("__API__", API).replace("__BASE__", BASE).replace("__CONTATO__", CONTATO), "painel/ativar.html")
 
-    pagina("Painel do assinante — Licitações no Radar", "Entre com seu e-mail para ver todas as licitações abertas.", FORM_CSS + '<div id="faixa-data" role="status" hidden></div>' + DATA_JS + r"""
-<section id=entrar hidden><h1>Entrar no painel</h1><p class=mu>Sem senha: digite o e-mail da assinatura e enviamos um link de acesso.</p>
+    pagina("Área do assinante — Licitações no Radar", "Entre com seu e-mail para ver todas as licitações abertas.", FORM_CSS + '<div id="faixa-data" role="status" hidden></div>' + DATA_JS + r"""
+<section id=entrar hidden><h1>Entrar na Área do assinante</h1><p class=mu>Sem senha: digite o e-mail da assinatura e enviamos um link de acesso.</p>
 <form id=fl class=f><label>E-mail<input id=le type=email required autocomplete=email></label><button class=cta>Receber link de acesso</button><p id=lm class=mu></p></form>
 <p class=mu>Ainda não assina? <a href="__BASE__/assinar.html">Assine por __PRECO__ no cartão ou __ANUAL__</a>.</p></section>
 <section id=espera hidden><h1>Quase lá</h1><div class=box id=emsg>Aguardando o Mercado Pago aprovar a primeira cobrança no cartão. Esta página atualiza sozinha.</div></section>
@@ -678,7 +679,7 @@ $('xls').onclick=async()=>{const b=$('xls'); b.disabled=true; b.textContent='Ger
     const filtro=[F.r&&$('fr').selectedOptions[0].text,F.u,F.t&&'busca: '+F.t].filter(Boolean).join(' · ')||'nenhum (tudo)';
     const rs=X.utils.aoa_to_sheet([['Licitações no Radar — resumo'],['Gerado em',new Date().toLocaleString('pt-BR')],['Filtros',filtro],['Editais',f.length],['Valor estimado (ignora valores acima de R$ 1 bi)',somaValor(f)],[],['Ramo','Editais'],...conta(f,'nome_ramo'),[],['UF','Editais'],...conta(f,'uf')]);
     if(rs.B5)rs.B5.z='#,##0.00'; rs['!cols']=[{wch:48},{wch:20}];
-    const cu=X.utils.aoa_to_sheet([['Como usar esta planilha'],['1. Na aba Editais, use as setas do cabeçalho para filtrar por ramo, estado, prazo ou valor.'],['2. Clique em "Abrir" para ver o edital no PNCP ou enviar a proposta no sistema do órgão.'],['3. Antes de enviar proposta, leia o edital oficial: prazos e regras podem mudar.'],['4. A lista é atualizada todos os dias no painel. Baixe de novo para ter a versão mais nova.'],[],['Dados públicos do PNCP. Serviço independente, sem vínculo com o governo.']]);
+    const cu=X.utils.aoa_to_sheet([['Como usar esta planilha'],['1. Na aba Editais, use as setas do cabeçalho para filtrar por ramo, estado, prazo ou valor.'],['2. Clique em "Abrir" para ver o edital no PNCP ou enviar a proposta no sistema do órgão.'],['3. Antes de enviar proposta, leia o edital oficial: prazos e regras podem mudar.'],['4. A lista é atualizada todos os dias na Área do assinante. Baixe de novo para ter a versão mais nova.'],[],['Dados públicos do PNCP. Serviço independente, sem vínculo com o governo.']]);
     cu['!cols']=[{wch:100}];
     const wb=X.utils.book_new(); X.utils.book_append_sheet(wb,ws,'Editais'); X.utils.book_append_sheet(wb,rs,'Resumo'); X.utils.book_append_sheet(wb,cu,'Como usar');
     X.writeFile(wb,'licitacoes-no-radar-'+agoraBR().slice(0,10)+'.xlsx');
@@ -724,13 +725,13 @@ def main():
                                     f"{len(v)} editais de {nome.lower()} em {UFN[uf]} recebendo propostas. Prazo, órgão e link oficial.",
                                     LINK_RAMO=f"{BASE}/{ramo}/"))
         itens.append(item_ramo(ramo, len(linhas)))
-    todas = unicos(dados)
+    todas, soma_setores = unicos(dados), sum(map(len, dados.values()))
     urls.insert(0, kit("01-inicial.html", "index.html", TITULO_PAGINA="Licitações no Radar — editais abertos por ramo e estado, atualizados todo dia",
                        DESCRICAO="Editais recebendo propostas no PNCP por ramo e estado, conferidos com o registro oficial. Lista grátis e painel completo.",
                        GRADE_RAMOS="".join(itens) or "<li>atualizando…</li>", TOTAL_EDITAIS=f"{len(todas):,}".replace(",", "."), TOTAL_VALOR=curto(soma(todas)),
                        N_URGENTES=sum(1 for l in todas if prazo(l["fim_propostas"], HOJE_ISO)), AMOSTRA_HOME=amostra_home(dados, gerado),
                        PRECO_REAIS=PRECO_REAIS, PRECO_CENT=PRECO_CENT, ANUAL=ANUAL, ANUAL_REAIS=ANUAL_REAIS, ANUAL_CENTS=ANUAL_CENTS, ANUAL_DIA=ANUAL_DIA, MES_DIA=MES_DIA,
-                       ANUAL_ECONOMIA=ECONOMIA, CONTA_ANO=CONTA_ANO, QUAL_PLANO=QUAL_PLANO, ANCORA=ancora(refs, todas), N_RAMOS=len(dados), REEMBOLSO=REEMBOLSO, PIX_PORQUE=PIX_PORQUE, N_MUN=MUNICIPIOS_PNCP[0], N_MUN_TOTAL=MUNICIPIOS_PNCP[1], DIA=dia_br(data_ref(refs)), LINHA_PRECO=f"{PRECO} no cartão ou {ANUAL_CURTO}", N_ESTADOS=len(ufs),
+                       ANUAL_ECONOMIA=ECONOMIA, CONTA_ANO=CONTA_ANO, QUAL_PLANO=QUAL_PLANO, ANCORA=ancora(refs, todas), N_RAMOS=len(dados), REEMBOLSO=REEMBOLSO, PIX_PORQUE=PIX_PORQUE, COMO_PAGA=COMO_PAGA, SOMA_SETORES=f"{soma_setores:,}".replace(",", "."), N_MUN=MUNICIPIOS_PNCP[0], N_MUN_TOTAL=MUNICIPIOS_PNCP[1], DIA=dia_br(data_ref(refs)), LINHA_PRECO=f"{PRECO} no cartão ou {ANUAL_CURTO}", N_ESTADOS=len(ufs),
                        ATUALIZADO=atualizado(refs), ABERTOS=abertos("Editais abertos", refs), refs=refs))
     for a in ("hero.mp4", "hero.jpg", "favicon.svg"):
         os.makedirs(os.path.join(DOCS, "assets"), exist_ok=True); shutil.copy(os.path.join(KIT, "assets", a), os.path.join(DOCS, "assets", a))
@@ -739,7 +740,7 @@ def main():
 <ol><li>Veja grátis, em cada página de ramo e estado, quantos editais estão abertos e os que encerram primeiro.</li>
 <li>Assine por {PRECO} no cartão de crédito, pelo Mercado Pago. A assinatura renova sozinha todo mês até você cancelar.</li>
 <li>Prefere pagar uma vez só? O <a href="{BASE}/assinar-pix.html">plano anual no PIX</a> sai por {ANUAL_MES}/mês: {ANUAL} à vista, 12 meses, e não renova sozinho.</li>
-<li>O painel é liberado assim que o pagamento for aprovado, o que pode levar alguns minutos. Depois, é só digitar seu e-mail no painel: enviamos um link de acesso (sem senha).</li>
+<li>O painel é liberado assim que o pagamento for aprovado, o que pode levar alguns minutos. Depois, é só digitar seu e-mail na Área do assinante: enviamos um link de acesso (sem senha).</li>
 <li>No painel: todos os ramos e estados, atualizados todos os dias, com filtros e download para Excel.</li></ol>
 <h2>O que vem em cada edital</h2><p>Número de controle PNCP, órgão, UF, município, modalidade, valor estimado, data de abertura e de encerramento das propostas,
 objeto completo, link oficial no PNCP e link do sistema onde a proposta é enviada.</p>
@@ -747,16 +748,16 @@ objeto completo, link oficial no PNCP e link do sistema onde a proposta é envia
 <h2>Como conferimos</h2><p>A busca do PNCP só serve para achar o edital. Cada linha é lida no registro oficial da compra (API de consulta do PNCP).
 Entra só o que tem órgão, UF, objeto, link e prazo de propostas ainda aberto no momento da geração.</p>""", "como-funciona.html")
     pagina("Regras, correção e reembolso — Licitações no Radar", "Preço, atualização, cancelamento e reembolso em até 7 dias.", f"""<h1>Regras</h1>
-<ul><li><b>Preço:</b> {PRECO}. Assinatura mensal com todos os ramos e estados. <b>Renovação automática:</b> cobrada todo mês no mesmo cartão até você cancelar. Cancele quando quiser pelo painel, sem multa: nada mais é cobrado e o acesso continua até o fim do mês já pago.</li>
+<ul><li><b>Preço:</b> {PRECO}. Assinatura mensal com todos os ramos e estados. <b>Renovação automática:</b> cobrada todo mês no mesmo cartão até você cancelar. Cancele quando quiser na Área do assinante, sem multa: nada mais é cobrado e o acesso continua até o fim do mês já pago.</li>
 <li><b>Plano anual no PIX:</b> {ANUAL_MES}/mês, em pagamento único de {ANUAL}, com acesso por 12 meses a partir da confirmação. Não renova sozinho e nada mais é cobrado.</li>
 <li><b>Prazo:</b> o acesso é liberado assim que o Mercado Pago aprovar a cobrança no cartão ou o PIX for confirmado, o que pode levar alguns minutos.</li>
 <li><b>Atualização:</b> todos os dias. Entram só editais com prazo de proposta ainda aberto, conferidos no registro oficial.</li>
-<li><b>Reembolso:</b> vale para qualquer plano, mensal ou anual no PIX, a pedido, em até 7 dias de cada pagamento. <b>O acesso daquele pagamento termina no momento do reembolso</b> e a renovação, quando houver, é cancelada. No mensal, peça pelo próprio painel. No anual no PIX, peça por <a href="mailto:{CONTATO}">{CONTATO}</a>.</li>
+<li><b id=reembolso>Reembolso:</b> vale para qualquer plano, mensal ou anual no PIX, a pedido, em até 7 dias de cada pagamento. <b>O acesso daquele pagamento termina no momento do reembolso</b> e a renovação, quando houver, é cancelada. No mensal, peça na própria Área do assinante. No anual no PIX, peça por <a href="mailto:{CONTATO}">{CONTATO}</a>.</li>
 <li><b>Contestação no cartão (chargeback) ou disputa:</b> o acesso é suspenso automaticamente enquanto o pagamento não estiver aprovado.</li>
 <li><b>Dados:</b> públicos, do PNCP. Da sua conta guardamos o e-mail de acesso e os números da assinatura e dos pagamentos. Não há senha: o acesso é por link enviado ao seu e-mail. Os dados do cartão ficam só no Mercado Pago. No PIX anual, nome e CPF/CNPJ vão para o Asaas, que emite a cobrança; no nosso banco eles não ficam.</li></ul>""", "regras.html")
     quem = EMPRESA or "Licitações no Radar"
     urls.append(pagina("Política de privacidade — Licitações no Radar", "Quais dados o Licitações no Radar usa, para quê, com quem compartilha e como pedir acesso ou exclusão.", f"""<h1>Política de privacidade</h1>
-<p>Vale para o site licitacoesnoradar.com.br e para o painel do assinante. Responsável pelos dados: {quem}. Contato para qualquer pedido sobre dados pessoais: <a href="mailto:{CONTATO}">{CONTATO}</a>.</p>
+<p>Vale para o site licitacoesnoradar.com.br e para a Área do assinante. Responsável pelos dados: {quem}. Contato para qualquer pedido sobre dados pessoais: <a href="mailto:{CONTATO}">{CONTATO}</a>.</p>
 <h2>O que usamos e para quê</h2>
 <ul><li><b>Conta e acesso:</b> seu e-mail, para criar a conta, enviar o link de entrada e avisar sobre a assinatura. Não há senha.</li>
 <li><b>Assinatura e pagamentos:</b> números, valores, datas e situação da assinatura e dos pagamentos, para liberar o painel, cancelar e reembolsar.</li>
@@ -768,18 +769,18 @@ Entra só o que tem órgão, UF, objeto, link e prazo de propostas ainda aberto 
 <li><b>Contato comercial com empresas:</b> nome, telefone, e-mail e contratos de empresas fornecedoras, a partir do PNCP e de outros dados públicos, para apresentar o serviço. Para não receber mais, responda "sair" ou escreva para o nosso e-mail.</li></ul>
 <h2>Base legal</h2><p>Usamos os dados para cumprir o contrato com o assinante, para cumprir obrigações legais ligadas aos pagamentos e, na segurança, na contagem de visitas e no contato comercial com empresas, por legítimo interesse (Lei 13.709/2018, a LGPD, art. 7º).</p>
 <h2>Com quem compartilhamos</h2><p>Só com quem faz o serviço funcionar: Supabase (banco de dados, em São Paulo), Mercado Pago e Asaas (pagamentos), Brevo (e-mails de acesso), Bird (caixa de suporte e mensagens a empresas), GitHub (hospedagem do site) e Google (letras usadas nas páginas). Alguns podem tratar dados fora do Brasil. Não vendemos dados pessoais.</p>
-<h2>O que fica no seu navegador</h2><p>O navegador guarda a sua sessão do painel, por até 30 dias, a origem da visita e, enquanto você paga, o código do PIX. Você pode apagar isso saindo do painel ou limpando os dados do site.</p>
+<h2>O que fica no seu navegador</h2><p>O navegador guarda a sua sessão da Área do assinante, por até 30 dias, a origem da visita e, enquanto você paga, o código do PIX. Você pode apagar isso saindo da Área do assinante ou limpando os dados do site.</p>
 <h2>Por quanto tempo</h2><p>Guardamos os dados da conta enquanto ela existir. Registros de pagamento ficam pelo prazo exigido em lei. O link de entrada vale 30 minutos.</p>
 <h2>Seus direitos</h2><p>Você pode pedir confirmação do uso, acesso, correção, portabilidade, informação sobre compartilhamento, oposição e exclusão dos seus dados pelo e-mail <a href="mailto:{CONTATO}">{CONTATO}</a>. Também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>
 <h2>Cadastro de fornecedores</h2><p>A página "Para fornecedores" é de um serviço separado, de intermediação de pedidos de compra. Os dados preenchidos ali servem só para enviar pedidos do seu ramo e região.</p>
 <p class=mu>Versão de 28/12/2026.</p>""", "privacidade.html"))
-    urls.append(pagina("Termos de uso — Licitações no Radar", "Condições de uso do site e do painel do Licitações no Radar.", f"""<h1>Termos de uso</h1>
+    urls.append(pagina("Termos de uso — Licitações no Radar", "Condições de uso do site e da Área do assinante do Licitações no Radar.", f"""<h1>Termos de uso</h1>
 <p>Ao assinar ou usar o painel, você concorda com estas condições. O serviço é oferecido por {quem}.</p>
 <h2>O serviço</h2><p>Reunimos editais que estão recebendo propostas no PNCP, organizados por ramo e estado, com filtros, download para Excel e link oficial. É um serviço independente, sem vínculo com o governo ou com o PNCP.</p>
 <h2>O que depende de você</h2><p>Confirme prazo e regras no link oficial antes de enviar proposta: o que vale é o que está publicado no PNCP. A decisão de participar e a proposta são suas. Não enviamos propostas e não garantimos resultado em licitação.</p>
 <h2>Conta</h2><p>O acesso é pelo e-mail usado na assinatura, com link de entrada. Cuide desse e-mail: quem tem acesso a ele entra na sua conta.</p>
-<h2>Planos e pagamento</h2><p>Mensal: {PRECO} no cartão, com renovação automática até você cancelar pelo painel, sem multa. Anual: {ANUAL_MES}/mês, em pagamento único de {ANUAL} no PIX, com 12 meses de acesso e sem renovação automática. Cancelamento, reembolso e contestação seguem as <a href="{BASE}/regras.html">regras</a>.</p>
-<h2>Uso dos dados</h2><p>Os editais são dados públicos. Você pode usar as listas no trabalho da sua empresa. Não é permitido revender o acesso ao painel nem sobrecarregar o serviço com consultas automáticas.</p>
+<h2>Planos e pagamento</h2><p>Mensal: {PRECO} no cartão, com renovação automática até você cancelar na Área do assinante, sem multa. Anual: {ANUAL_MES}/mês, em pagamento único de {ANUAL} no PIX, com 12 meses de acesso e sem renovação automática. Cancelamento, reembolso e contestação seguem as <a href="{BASE}/regras.html">regras</a>.</p>
+<h2>Uso dos dados</h2><p>Os editais são dados públicos. Você pode usar as listas no trabalho da sua empresa. Não é permitido revender o acesso à Área do assinante nem sobrecarregar o serviço com consultas automáticas.</p>
 <h2>Disponibilidade</h2><p>A lista é atualizada todos os dias, mas depende do PNCP. Se a coleta atrasar, a página mostra a data dos dados.</p>
 <h2>Mudanças e lei aplicável</h2><p>Se os termos mudarem, a nova versão aparece aqui, com a data. Vale a lei brasileira, incluindo o Código de Defesa do Consumidor. Dúvidas: <a href="mailto:{CONTATO}">{CONTATO}</a>. Veja também a <a href="{BASE}/privacidade.html">política de privacidade</a>.</p>
 <p class=mu>Versão de 28/12/2026.</p>""", "termos.html"))
@@ -809,7 +810,7 @@ if(tok) mostra(tok); else confere();
         DESCRICAO="Compra indisponível no momento. Nada foi cobrado.", TITULO_MENSAGEM="Compra indisponível agora",
         MENSAGEM="<span id=m>Esta compra não pode ser feita agora.</span> <b>Nada foi cobrado.</b> A lista grátis dos editais continua na página do ramo.",
         extra=f"""<script>
-const q=new URLSearchParams(location.search), M={{vendas_ainda_fechadas:'O pagamento online ainda está sendo ativado. Volte em breve: a assinatura do painel estará disponível por {PRECO}.',
+const q=new URLSearchParams(location.search), M={{vendas_ainda_fechadas:'O pagamento online ainda está sendo ativado. Volte em breve: a assinatura estará disponível por {PRECO}.',
  vendas_pausadas:'As vendas estão pausadas por alguns minutos para manutenção. Tente de novo mais tarde.'}};
 const t=M[q.get('motivo')]||q.get('m'); if(t) document.getElementById('m').textContent=t;
 const r=q.get('ramo')||'', u=(q.get('uf')||'').toLowerCase(), volta=document.querySelector('.state-actions a.btn');

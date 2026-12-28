@@ -852,9 +852,9 @@ details{background:var(--card);border:1px solid var(--li);border-radius:12px;pad
 .ck-ct{grid-column:1/-1;display:grid;gap:8px;color:#cfd9ee}.ck .ck-ct p{margin:0}.ck-ct b{color:#fff}.ck-ct .ck-anc{font-size:.9rem;color:#b9c6e0}
 @media(max-width:860px){.ck{grid-template-columns:minmax(0,1fr);padding:28px 20px;gap:28px;border-radius:22px}.ck-st b{font-size:1.35rem}.ck-card{padding:24px 20px}}
 @media(max-width:420px){.ck-st{grid-template-columns:1fr 1fr}.ck-pr{font-size:3rem}}</style><div id=st class=box role=status aria-live=polite><h1 id=tt>Confirmando seu pagamento…</h1>
-<p id=tx>Pode levar alguns minutos. Assim que o pagamento for aprovado, você recebe o e-mail e o painel libera. Pode fechar esta página.</p>
+<p id=tx>Pode levar alguns minutos. Assim que o pagamento for aprovado, você recebe o e-mail e a Área do assinante libera. Pode fechar esta página.</p>
 <p id=av class=mu hidden></p>
-<p id=ok hidden><a class=cta href="./">Abrir o painel</a></p>
+<p id=ok hidden><a class=cta href="./">Abrir a Área do assinante</a></p>
 <p id=nao hidden><a class=cta id=outro href="https://licitacoesnoradar.com.br/assinar.html">Tentar com outro cartão</a></p></div>
 <form id=fl class=f hidden><label>Seu e-mail<input id=le type=email required autocomplete=email></label>
 <button class=cta>Enviar link de acesso</button><p id=lm class=mu></p></form>
@@ -863,11 +863,11 @@ const API='https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar', $=i=>do
 const guardado=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
 let ses=guardado('radar_sessao');
 const aviso=t=>{$('av').textContent=t||''; $('av').hidden=!t};
-function aprovado(){$('tt').textContent='Pagamento aprovado — acesso liberado'; $('tx').textContent='Seu painel já está aberto com todos os ramos e estados.'; $('ok').hidden=false}
+function aprovado(){$('tt').textContent='Pagamento aprovado — acesso liberado'; $('tx').textContent='Sua Área do assinante já está aberta com todos os ramos e estados.'; $('ok').hidden=false}
 function recusado(aberta){$('tt').textContent='Pagamento não aprovado'; $('nao').hidden=false;
   // com a assinatura ainda aberta no Mercado Pago, o servidor não deixa criar outra: primeiro cancela a renovação no painel
   if(aberta){$('outro').href='./'; $('outro').textContent='Abrir o painel'}
-  $('tx').innerHTML='O Mercado Pago não aprovou a cobrança neste cartão. '+(aberta?'Para tentar com outro cartão, abra o painel, clique em "Cancelar renovação" e assine de novo.':'Tente de novo com outro cartão.')+' Se precisar de ajuda, escreva para <a href="mailto:contato@editaisnoradar.com.br">contato@editaisnoradar.com.br</a>.'}
+  $('tx').innerHTML='O Mercado Pago não aprovou a cobrança neste cartão. '+(aberta?'Para tentar com outro cartão, abra a Área do assinante, clique em "Cancelar renovação" e assine de novo.':'Tente de novo com outro cartão.')+' Se precisar de ajuda, escreva para <a href="mailto:contato@editaisnoradar.com.br">contato@editaisnoradar.com.br</a>.'}
 async function vai(){
   if(!pre){$('tt').textContent='Não recebemos o número da assinatura'; $('tx').textContent='Se você já assinou, peça um link de acesso abaixo.'; $('fl').hidden=false; return}
   const r=await fetch(API+'?acao=ativar',{method:'POST',headers:{'content-type':'application/json','x-radar-sessao':ses},body:JSON.stringify({preapproval_id:pre,n:guardado('radar_nonce')})}).then(r=>r.json()).catch(()=>({rede:1}));
@@ -879,7 +879,7 @@ async function vai(){
   // só repete a consulta quando ela não dispara outro e-mail: antes da autorização, com sessão reconhecida (campo pagamento) ou em falha
   const repete=r.aguardando||r.rede||r.motivo==='erro_interno'||(r.ok&&r.pagamento==='processando'&&!r.ja_ativado);
   if(repete){if(tent++<45) setTimeout(vai,4000); return}
-  if(!r.ok){$('tt').textContent='Não foi possível conferir a assinatura'; $('tx').textContent=r.mensagem||'Entre pelo painel com seu e-mail.'; $('fl').hidden=false}}
+  if(!r.ok){$('tt').textContent='Não foi possível conferir a assinatura'; $('tx').textContent=r.mensagem||'Entre pela Área do assinante com seu e-mail.'; $('fl').hidden=false}}
 $('fl').onsubmit=async ev=>{ev.preventDefault(); $('lm').textContent='Enviando…';
   const r=await fetch(API+'?acao=entrar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:$('le').value})}).then(r=>r.json()).catch(()=>({mensagem:'Falha de conexão. Tente de novo.'}));
   $('lm').textContent=r.mensagem||''};

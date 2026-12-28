@@ -43,7 +43,7 @@ assert g.montar({}, det("x " * 400 + "uniformes"), g.CATALOGO["uniformes"])["set
 # do edital ao relatório: excluído sai sem virar problema; alto e baixo ficam, marcados
 linhas = [g.montar({}, det(o, n), g.CATALOGO["uniformes"]) for n, o in enumerate(("camisetas", "materiais diversos", "merenda escolar"), 1)]
 mob = [g.montar({}, det(o, n), g.CATALOGO["mobiliario"]) for n, o in enumerate(("cadeiras", "materiais diversos"), 1)]
-assert [r["setor_sinal"] for r in mob] == ["alto", "baixo"] and [r for r in g.CATALOGO if g.CATALOGO[r].get("exige_sinal")] == ["uniformes"]
+assert [r["setor_sinal"] for r in mob] == ["alto", "baixo"] and [r for r in g.CATALOGO if g.CATALOGO[r].get("exige_sinal")] == ["alimentos", "uniformes"]
 ok, prob = g.conferir(linhas, "2026-12-26T00:00")
 assert [r["setor_sinal"] for r in ok] == ["alto", "baixo"] and prob == []
 assert g.sinais(ok, {"excluidos": 1}) == {"com_sinal": 1, "sem_sinal": 1, "excluidos": 1, "total": 2} and g.sinais(ok, {}) == {}
@@ -54,6 +54,12 @@ for o in ("prestação de serviços de malharia e confecção em geral", "JAQUET
     assert classificar(o, UNI) == "alto", o
 for o in ("materiais escolares, destinados à composição de conjuntos escolares", "material odontológico", "confecção de material gráfico"):
     assert classificar(o, UNI) == "baixo", o
+# alimentos: objetos reais de 28/12 que o filtro não reconhecia, e outros que saem da lista
+for o in ("AQUISIÇÃO DE 1.400 CESTAS BÁSICAS", "composição de cestas", "fornecimento de kits alimentação", "Aquisição de Gênero Alimentícios para o ano letivo de 2027", "GÊNEROS DE ALIMENTAÇÃO",
+          "Aquisição de gêneros do QR - remanescentes", "Alimentação Escolar 2027 - Bloco 2 CRE Formosa", "FORNECEDORES DA AGRICULTURA FAMILIAR"):
+    assert classificar(o, g.CATALOGO["alimentos"]) == "alto", o
+for o in ("aquisição parcelada de materiais de limpeza, higiene pessoal, descartáveis", "UTENSÍLIOS DE COPA E COZINHA", "LOCAÇÃO DE SOFTWARES", "fornecimento de cartões de vale-alimentação"):
+    assert classificar(o, g.CATALOGO["alimentos"]) == "baixo", o
 with tempfile.TemporaryDirectory() as d:
     g.SAIDA = d; enviados = []; g.enviar, original = (lambda ramo, rows, conf: (enviados.append((ramo, rows, conf)), (True, "ok"))[1]), g.enviar
     velhas = [{**r, "setor_sinal": "baixo"} for r in (g.montar({}, det("serviços de malharia", 7), UNI), linhas[1])] + [linhas[0]]

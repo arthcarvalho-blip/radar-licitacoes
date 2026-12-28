@@ -11,6 +11,7 @@ import asaas_local
 
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI)
 ADMIN, TOKEN, SEGREDO = "a" * 40, "token-simulador", "segredo-webhook"
+RECUSA, corpos = "Pagamento não aprovado — Licitações no Radar", {}
 res, emails, email_status, ips = [], [], [201], itertools.count(1)
 
 
@@ -26,7 +27,7 @@ DB = f"postgres://postgres@127.0.0.1:{PG}/postgres"
 class Brevo(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         c = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        if email_status[0] < 300: emails.append((c["to"][0]["email"], c["subject"]))
+        if email_status[0] < 300: emails.append((c["to"][0]["email"], c["subject"])); corpos[c["to"][0]["email"]] = c["htmlContent"]
         self.send_response(email_status[0]); self.end_headers(); self.wfile.write(b"{}")
     def log_message(self, *a): pass
 
@@ -144,8 +145,25 @@ def testes():
     caso("G. pendente, em analise e aprovado: estados certos, consulta repetida sem e-mail", r0.get("aguardando") and (r1["pagamento"], r1["ativo"], r2["pagamento"], r2["ativo"], r3["pagamento"], r3["ativo"]) == ("processando", False, "processando", False, "aprovado", True)
          and links == [] and "sessao" not in r2 and titulos("g@x.com") == ["Pagamento aprovado. Acesso liberado."], titulos("g@x.com"))
     _, r = assinar("g2@x.com"); mock("/__cobrar", {"preapproval_id": r["preapproval_id"], "status": "rejected"}); _, r1 = ativar(r["preapproval_id"], r["n"])
-    caso("G. cartao recusado: pagamento recusado, sem acesso e sem e-mail de liberacao", (r1["pagamento"], r1["ativo"], titulos("g2@x.com")) == ("recusado", False, []) and http_(f"{API}?acao=dados", None, {"x-radar-sessao": r1["sessao"]})[0] == 402)
+    caso("G. cartao recusado: pagamento recusado, sem acesso e sem e-mail de liberacao", (r1["pagamento"], r1["ativo"], titulos("g2@x.com")) == ("recusado", False, [RECUSA]) and http_(f"{API}?acao=dados", None, {"x-radar-sessao": r1["sessao"]})[0] == 402)
     _, r1 = ativar(pre, "", sessao("g2@x.com")); caso("G. sessao de outra conta nao vale: segue o link por e-mail", r1.get("ja_ativado") and "sessao" not in r1)
+    # R. e-mail de pagamento não aprovado
+    _, r = assinar("r@x.com"); pre = r["preapproval_id"]; pid = mock("/__cobrar", {"preapproval_id": pre, "status": "rejected"})["payment"]["id"]
+    st, _ = webhook("payment", pid, "ev-r"); webhook("payment", pid, "ev-r"); webhook("subscription_preapproval", pre)
+    ts = [threading.Thread(target=webhook, args=("payment", pid)) for _ in range(5)]; [t.start() for t in ts]; [t.join() for t in ts]
+    corpo = corpos.get("r@x.com", "")
+    caso("R. recusado: 1 e-mail, mesmo com aviso repetido e 5 simultaneos", st == 200 and titulos("r@x.com") == [RECUSA], titulos("r@x.com"))
+    caso("R. e-mail traz outro cartao, anual no PIX e suporte", all(x in corpo for x in ("/assinar.html", "/assinar-pix.html", "R$ 597, 12 meses", "contato@editaisnoradar.com.br")), corpo)
+    pid2 = mock("/__cobrar", {"preapproval_id": pre, "status": "rejected"})["payment"]["id"]; webhook("payment", pid2)
+    caso("R. segundo cartao recusado no mesmo dia: sem outro e-mail", titulos("r@x.com") == [RECUSA])
+    pid3 = mock("/__cobrar", {"preapproval_id": pre})["payment"]["id"]; webhook("payment", pid3); webhook("payment", pid2)
+    caso("R. aprovado depois: so o e-mail de liberacao a mais", titulos("r@x.com") == [RECUSA, "Pagamento aprovado. Acesso liberado."], titulos("r@x.com"))
+    _, r = assinar("r2@x.com"); pre = r["preapproval_id"]; pid = mock("/__cobrar", {"preapproval_id": pre, "status": "rejected"})["payment"]["id"]
+    sql(f"update radar.mp_mock set corpo = corpo || '{{\"date_created\": \"2026-01-01T12:00:00Z\"}}' where id='pay-{pid}'"); st, _ = webhook("payment", pid)
+    caso("R. recusa antiga relida: sem e-mail", st == 200 and titulos("r2@x.com") == [])
+    _, r = assinar("r3@x.com"); pid = mock("/__cobrar", {"preapproval_id": r["preapproval_id"], "status": "rejected"})["payment"]["id"]; email_status[0] = 500
+    st1, _ = webhook("payment", pid, "ev-r3"); email_status[0] = 201; st2, _ = webhook("payment", pid, "ev-r3")
+    caso("R. e-mail falhou: 500, e o reenvio manda uma vez", (st1, st2, titulos("r3@x.com")) == (500, 200, [RECUSA]), [st1, st2, titulos("r3@x.com")])
     # E. falha no GET do MP
     _, r = assinar("e@x.com"); c = mock("/__cobrar", {"preapproval_id": r["preapproval_id"]}); mock("/__falhar", {"vezes": 1}); t0 = time.time()
     st1, _ = webhook("payment", c["payment"]["id"], "ev-e"); p1 = sql("select processado from radar.eventos where id='real:ev-e'"); seg = time.time() - t0

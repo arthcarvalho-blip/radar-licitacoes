@@ -137,6 +137,8 @@ async function linkDeAcesso(contaId: number) {
   await sql`insert into radar.links_acesso (token_hash, conta_id, expira) values (${await sha(t)}, ${contaId}, now() + ${LINK_MIN + " minutes"}::interval)`;
   return { t, url: `${SITE}/painel/?k=${t}` };
 }
+const ANUAL_PIX = "R$ 597, 12 meses de acesso"; // preço cobrado em radar-asaas; mudou lá, mudar aqui
+const AVISO_RECUSA_H = 48;
 const brl = (c: number) => `R$ ${(c / 100).toFixed(2).replace(".", ",")}`;
 
 // Relê a assinatura no MP e grava status e próxima cobrança. Só aceita assinatura criada por nós (referência na tabela).
@@ -154,6 +156,33 @@ async function sincronizarAssinatura(amb: Amb, preId: string, op: OpcoesMp & { s
 // Garante "uma vez só" para venda e e-mail: a chave primária de radar.eventos deixa passar apenas o primeiro.
 async function primeiraVez(id: string, tipo: string) {
   return (await sql`insert into radar.eventos (id, tipo, corpo, processado) values (${id}, ${tipo}, '{}', true) on conflict do nothing returning id`).length > 0;
+}
+// Cartão recusado: um e-mail por pagamento e no máximo um por conta por dia (o cliente pode tentar vários cartões seguidos).
+// Recusa antiga (relida pela reconciliação) e conta que já pagou depois da recusa não recebem nada.
+async function avisarRecusa(amb: Amb, p: any, a: any, preco: number): Promise<boolean | "email_falhou"> {
+  const quando = new Date(p.date_created ?? Date.now());
+  if (Date.now() - quando.getTime() > AVISO_RECUSA_H * 3.6e6) return true;
+  const [pago] = await sql`select 1 from radar.pedidos where conta_id=${a.conta_id} and status_pagamento='approved' and validade > now()
+    and (tipo='anual_pix' or criado > ${quando}) limit 1`;
+  if (pago) return true;
+  const chaves = [`email-recusa:${amb}:${p.id}`, `email-recusa-dia:${amb}:${a.conta_id}:${new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" })}`];
+  for (const c of chaves) if (!await primeiraVez(c, "email_recusa")) return true;
+  let envio = "teste";
+  if (amb === "real") {
+    const [c] = await sql`select email from radar.contas where id=${a.conta_id}`;
+    envio = await avisarPorEmail(c.email, "Pagamento não aprovado — Licitações no Radar",
+      `<p>Olá! O Mercado Pago não aprovou o pagamento de ${brl(preco)} da assinatura mensal do Licitações no Radar.</p>
+         <p>Você pode:</p>
+         <ul><li><a href="${SITE}/assinar.html">Tentar com outro cartão</a> no plano mensal; ou</li>
+         <li><a href="${SITE}/assinar-pix.html">Pagar o anual no PIX</a>: ${ANUAL_PIX}.</li></ul>
+         <p>Se a assinatura mensal ainda estiver aberta, cancele antes na <a href="${SITE}/painel/">Área do assinante</a>, em "Cancelar renovação".</p>`).catch((e) => `erro_${e}`);
+  }
+  await registrar("email_recusa", { pid: p.id, resultado: envio }, amb);
+  if (/^(falhou|erro)_/.test(envio)) { // solta as chaves para o próximo aviso tentar de novo
+    await sql`delete from radar.eventos where id in ${sql(chaves)}`;
+    return "email_falhou";
+  }
+  return true;
 }
 // Um pagamento mensal da assinatura vira uma linha em pedidos (janela própria de acesso). Idempotente por payment_id.
 // Vale tanto para o pagamento que já chega aprovado quanto para o que chega pendente e é aprovado depois.
@@ -173,6 +202,7 @@ async function gravarPagamentoAssinatura(amb: Amb, p: any, assinatura?: any): Pr
         validade = case when radar.pedidos.status_pagamento is distinct from 'approved' and excluded.status_pagamento='approved' then excluded.validade else radar.pedidos.validade end,
         estado = case when radar.pedidos.estado='reembolsado' then 'reembolsado' else excluded.estado end, atualizado=now()
       returning estado, status_pagamento`;
+  if (p.status === "rejected" && ped.status_pagamento === "rejected") return await avisarRecusa(amb, p, a, preco);
   if (p.status !== "approved" || ped.estado !== "ativo") return true;
   const primeira = (await sql`select count(*)::int n from radar.pedidos where assinatura_id=${a.id} and status_pagamento='approved'`)[0].n === 1;
   if (await primeiraVez(`venda:${amb}:${p.id}`, "venda_assinatura")) await registrar("venda_assinatura", { pid: p.id, valor: preco, renovacao: !primeira }, amb);

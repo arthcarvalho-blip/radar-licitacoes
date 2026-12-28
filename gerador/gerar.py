@@ -176,10 +176,25 @@ def manter_bom(antes, horas=72):
 
 
 def sinais(linhas, conf):
-    """Contagem do setor para o saude.json; total = com_sinal + sem_sinal (o que fica na lista). Vazio em setor sem filtro."""
+    """Contagem do setor para o saude.json; total = o que fica na lista. Vazio em setor sem filtro.
+    Setor com `exige_sinal`: os sem sinal saíram da lista, `sem_sinal` diz quantos e `sem_sinal_fora` avisa que não entram no total."""
     if "excluidos" not in conf: return {}
-    sem = sum(l.get("setor_sinal") == "baixo" for l in linhas)
-    return {"com_sinal": len(linhas) - sem, "sem_sinal": sem, "excluidos": conf["excluidos"], "total": len(linhas)}
+    sem = sum(l.get("setor_sinal") == "baixo" for l in linhas); fora = "sem_sinal_retirados" in conf
+    return {"com_sinal": len(linhas) - sem, "sem_sinal": conf["sem_sinal_retirados"] if fora else sem, "excluidos": conf["excluidos"], "total": len(linhas), **({"sem_sinal_fora": True} if fora else {})}
+
+
+def retirados(conf):
+    """Quantos editais o filtro do setor tirou da lista."""
+    return conf.get("excluidos", 0) + conf.get("sem_sinal_retirados", 0)
+
+
+def refiltrar(antes, cfg):
+    """Lista já gravada de setor com `exige_sinal`: aplica o filtro atual sem coletar de novo. Devolve (lista, mudou)."""
+    if not (antes and cfg.get("exige_sinal")) or all(l.get("setor_sinal") == "alto" for l in antes["linhas"]): return antes, False
+    linhas = [{**l, "setor_sinal": "alto"} for l in antes["linhas"] if l.get("setor_sinal") == "alto" or classificar(l["objeto"], cfg) == "alto"]
+    ca = antes["conferencia"]
+    return {**antes, "linhas": linhas, "conferencia": {**ca, "aprovados": len(linhas), "excluidos": ca.get("excluidos", 0),
+            "sem_sinal_retirados": ca.get("sem_sinal_retirados", 0) + len(antes["linhas"]) - len(linhas)}}, True
 
 
 def gravar(nome, dado):
@@ -231,6 +246,8 @@ def gerar(ramo):
         rows.append(r)
     if sem_tempo: motivos.append(f"rodada parou aos {LIMITE_COLETA_MIN:.0f} min: {len(sem_tempo)} de {len(achados)} editais ficaram sem conferência")
     agora = agora_brt(); excluidos = sum(r.get("setor_sinal") == "excluido" for r in rows)
+    sem_sinal = sum(r.get("setor_sinal") == "baixo" for r in rows)
+    if cfg.get("exige_sinal"): rows = [r for r in rows if r.get("setor_sinal") != "baixo"]
     rows, prob = conferir(rows, agora)
     rows.sort(key=lambda r: (r["fim_propostas"], -r["valor_estimado"]))
     taxa_falha = falhas_det / max(1, len(achados))
@@ -245,6 +262,7 @@ def gerar(ramo):
             # identidade da rodada: calculada uma vez e repetida em toda tentativa de envio (chave ramo+gerado no banco, em milissegundos)
             "gerado": dt.datetime.now(dt.timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")}
     if cfg.get("positivos"): conf["excluidos"] = excluidos
+    if cfg.get("exige_sinal"): conf["sem_sinal_retirados"] = sem_sinal
     return rows, conf
 
 
@@ -273,7 +291,7 @@ def decidir(antes, rows, conf):
     elif conf["busca_incompleta"] and not ca.get("busca_incompleta"): motivo, velho = "busca incompleta: " + conf["motivo"], manter_bom(antes)
     elif conf["busca_incompleta"]:  # duas parciais: conta os editais ainda abertos, somando os que o filtro do setor tirou
         motivo, velho = "busca incompleta e com menos editais que a lista anterior: " + conf["motivo"], manter_bom(antes)
-        if velho and len(velho["linhas"]) + ca.get("excluidos", 0) <= len(rows) + conf.get("excluidos", 0): velho = None
+        if velho and len(velho["linhas"]) + retirados(ca) <= len(rows) + retirados(conf): velho = None
     else: motivo, velho = "", None
     return (velho, motivo) if velho else (novo, "")
 
@@ -284,7 +302,8 @@ def rodar(ramos):
     saude = {r: s for r, s in (ler("saude.json") or {}).items() if r in CATALOGO}  # ramo não refeito agora mantém o que a última rodada anotou
     ramos = sorted(ramos, key=lambda r: "rodada parou" not in (saude.get(r, {}).get("motivo") or ""))  # quem ficou sem tempo na última rodada vai primeiro
     for ramo in ramos:
-        antes = ler(f"{ramo}.json"); s = saude.setdefault(ramo, {})
+        antes, mudou = refiltrar(ler(f"{ramo}.json"), CATALOGO[ramo]); s = saude.setdefault(ramo, {})
+        if mudou: gravar(f"{ramo}.json", antes); s["envio_ok"] = False  # o servidor ainda tem a lista sem o filtro: se esta continuar valendo, vai de novo com a mesma hora
         ca = (antes or {}).get("conferencia", {})
         # retomada: ramo já gerado há pouco não é refeito, a não ser que tenha saído incompleto
         if not os.environ.get("FORCAR") and recente(ca, float(os.environ.get("RETOMADA_H") or 12)) and not ca.get("busca_incompleta"):

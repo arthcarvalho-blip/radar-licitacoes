@@ -57,7 +57,7 @@ def problemas(saude, catalogo, agora, limite_h=LIMITE_H, sem_sinal_pct=SEM_SINAL
             cheios = [f"\"{t}\": {b['coletados']} de {b['total']}" for t, b in (s.get("buscas") or {}).items() if (b.get("total") or 0) > b.get("coletados", 0)]
             lista.append(f"`{ramo}`: a busca parou no teto de páginas e há mais editais no PNCP ({'; '.join(cheios) or 'total desconhecido'}); aumentar MAX_PAGINAS")
         sem, total = s.get("sem_sinal") or 0, s.get("total") or 0
-        if total and 100 * sem / total > sem_sinal_pct:
+        if total and not s.get("sem_sinal_fora") and 100 * sem / total > sem_sinal_pct:
             lista.append(f"`{ramo}`: {sem} de {total} editais ({100 * sem / total:.0f}%) sem palavra do setor no objeto, acima do limite de {sem_sinal_pct:g}%; rever `positivos` e `exclusoes` em gerador/catalogo.json")
         if s.get("envio_ok") is False:
             lista.append(f"`{ramo}`: a lista não chegou ao servidor (3 tentativas); o painel do assinante segue com a versão anterior")

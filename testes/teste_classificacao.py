@@ -42,9 +42,28 @@ assert g.montar({}, det("x " * 400 + "uniformes"), g.CATALOGO["uniformes"])["set
 
 # do edital ao relatório: excluído sai sem virar problema; alto e baixo ficam, marcados
 linhas = [g.montar({}, det(o, n), g.CATALOGO["uniformes"]) for n, o in enumerate(("camisetas", "materiais diversos", "merenda escolar"), 1)]
+mob = [g.montar({}, det(o, n), g.CATALOGO["mobiliario"]) for n, o in enumerate(("cadeiras", "materiais diversos"), 1)]
+assert [r["setor_sinal"] for r in mob] == ["alto", "baixo"] and [r for r in g.CATALOGO if g.CATALOGO[r].get("exige_sinal")] == ["uniformes"]
 ok, prob = g.conferir(linhas, "2026-12-26T00:00")
 assert [r["setor_sinal"] for r in ok] == ["alto", "baixo"] and prob == []
 assert g.sinais(ok, {"excluidos": 1}) == {"com_sinal": 1, "sem_sinal": 1, "excluidos": 1, "total": 2} and g.sinais(ok, {}) == {}
+
+# uniformes: só fica quem tem palavra do setor; os retirados são contados, e a lista já gravada é refeita e reenviada com a mesma hora
+UNI = g.CATALOGO["uniformes"]
+for o in ("prestação de serviços de malharia e confecção em geral", "JAQUETA, EM TECIDO", "indumentárias tradicionais gaúchas", "CREDENCIAMENTO DE COSTUREIRAS(OS)"):
+    assert classificar(o, UNI) == "alto", o
+for o in ("materiais escolares, destinados à composição de conjuntos escolares", "material odontológico", "confecção de material gráfico"):
+    assert classificar(o, UNI) == "baixo", o
+with tempfile.TemporaryDirectory() as d:
+    g.SAIDA = d; enviados = []; g.enviar, original = (lambda ramo, rows, conf: (enviados.append((ramo, rows, conf)), (True, "ok"))[1]), g.enviar
+    velhas = [{**r, "setor_sinal": "baixo"} for r in (g.montar({}, det("serviços de malharia", 7), UNI), linhas[1])] + [linhas[0]]
+    g.gravar("uniformes.json", {"ramo": "uniformes", "linhas": velhas, "conferencia": {"vendavel": True, "aprovados": 3, "excluidos": 5, "gerado_brt": g.agora_brt(), "gerado": "G", "chamadas": 0}})
+    g.rodar(["uniformes"]); s = g.ler("saude.json")["uniformes"]
+    assert [l["objeto"] for l in g.ler("uniformes.json")["linhas"]] == ["serviços de malharia", "camisetas"]
+    assert (s["com_sinal"], s["sem_sinal"], s["excluidos"], s["total"], s["editais"], s["sem_sinal_fora"], s["envio_ok"]) == (2, 1, 5, 2, 2, True, True), s
+    assert len(enviados) == 1 and enviados[0][2]["gerado"] == "G" and len(enviados[0][1]) == 2
+    g.rodar(["uniformes"]); assert len(enviados) == 1 and g.ler("saude.json")["uniformes"]["sem_sinal"] == 1  # segunda vez não muda nada
+    g.enviar = original
 
 # termo tirado da busca de propósito aparece no saude.json, dentro do setor, e some se voltar
 with tempfile.TemporaryDirectory() as d:

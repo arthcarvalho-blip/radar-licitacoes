@@ -126,7 +126,7 @@ CORRECOES = [
     # títulos de bloco: CAIXA ALTA (já no kit) com Sora
     ("</style>", 'h2,h3,h4{font-family:Sora,"Plus Jakarta Sans",system-ui,sans-serif}' + re.sub(r"/\*.*?\*/\n?", "", PREMIUM + MOVIMENTO_CSS, flags=re.S) + "</style>"),
 ]
-HTML_CRU = {"REEMBOLSO", "GRADE_RAMOS", "GRADE_UFS", "LISTA_EDITAIS", "MENSAGEM", "ABERTOS", "AMOSTRA_HOME", "RADAR", "PONTOS", "FAIXA_UF"}  # já montados aqui, com escape feito
+HTML_CRU = {"REEMBOLSO", "GRADE_RAMOS", "GRADE_UFS", "LISTA_EDITAIS", "MENSAGEM", "ABERTOS", "AMOSTRA_HOME", "RADAR", "PONTOS", "FAIXA_UF", "ACENTOS", "SIGLAS", "LIGACOES"}  # já montados aqui, com escape feito
 
 
 def pontos(*lugares):
@@ -150,7 +150,9 @@ def kit(modelo, caminho, extra="", main=None, indexar=None, refs=None, **v):
     refs = [(ramo, gerado_brt)] dos relatórios mostrados na página: liga a faixa de aviso e os textos de data."""
     s = open(os.path.join(KIT, "modelos", modelo), encoding="utf-8").read()
     s = s.replace("<!--RODAPE-->", RODAPE)
-    for a, b in CORRECOES: s = s.replace(a, b, 1 if a == "</style>" else -1)
+    if modelo == "05-painel.html": s = s.replace("<!--DATA-->", DATA_JS)  # o painel tem estilo próprio, sem as camadas do site
+    else:
+        for a, b in CORRECOES: s = s.replace(a, b, 1 if a == "</style>" else -1)
     if main is not None:
         i, f = s.index('<main id="conteudo"'), s.index("</main>") + 7
         s = s[:i] + f'<main id="conteudo" class="casca"><div class="wrap">{main}</div></main>' + s[f:]
@@ -615,123 +617,8 @@ $('fl').onsubmit=async ev=>{ev.preventDefault(); $('lm').textContent='Enviando�
 vai();
 </script>""".replace("__API__", API).replace("__BASE__", BASE).replace("__CONTATO__", CONTATO), "painel/ativar.html")
 
-    pagina("Área do assinante — Licitações no Radar", "Entre com seu e-mail para ver todas as licitações abertas.", FORM_CSS + '<div id="faixa-data" role="status" hidden></div>' + DATA_JS + r"""
-<section id=entrar hidden><h1>Entrar na Área do assinante</h1><p class=mu>Sem senha: digite o e-mail da assinatura e enviamos um link de acesso.</p>
-<form id=fl class=f><label>E-mail<input id=le type=email required autocomplete=email></label><button class=cta>Receber link de acesso</button><p id=lm class=mu></p></form>
-<p class=mu>Ainda não assina? <a href="__BASE__/assinar.html">Assine por __PRECO__ no cartão ou __ANUAL__</a>.</p></section>
-<section id=espera hidden><h1>Quase lá</h1><div class=box id=emsg>Aguardando o Mercado Pago aprovar a primeira cobrança no cartão. Esta página atualiza sozinha.</div></section>
-<section id=inativo hidden><h1>Assinatura inativa</h1><div class=av id=im>Sua assinatura não está ativa. Assine para ver os editais.</div>
-<a class=cta href="__BASE__/assinar.html">Assinar por __PRECO__</a></section>
-<section id=painel hidden><div class=cab><div><h1 style="margin:0" data-abertos="Licitações abertas">Licitações abertas</h1><p class=mu id=info style="margin:0"></p></div>
-<div class=acoes style="margin:0"><button class=cta id=xls>Baixar Excel (.xlsx)</button></div></div>
-<div class=kpis><div class="kpi dest"><b id=k1>0</b><span>editais abertos</span></div><div class=kpi><b id=k2>—</b><span>em valor estimado</span></div>
-<div class=kpi><b id=k3>0</b><span>encerram em até 7 dias</span></div><div class=kpi><b id=k4>0</b><span>estados</span></div><div class=kpi><b id=k5>0</b><span>órgãos compradores</span></div></div>
-<div class=duas><div><div class=tt>Por ramo</div><div class=pn id=br></div></div><div><div class=tt>Estados com mais editais</div><div class=pn id=bu></div></div></div>
-<div class=tt>Encerram primeiro</div><div class=urg id=urg></div>
-<div class=tt>Todos os editais</div>
-<div class=flt><select id=fr aria-label="Ramo"></select><select id=fu aria-label="Estado"></select>
-<input id=ft type=search placeholder="Buscar no objeto, órgão ou cidade" aria-label="Buscar"><select id=fo aria-label="Ordenar"><option value=prazo>Encerra primeiro</option><option value=valor>Maior valor</option><option value=orgao>Órgão (A–Z)</option></select></div>
-<div class=acoes><span id=cont class=mu></span><button class="cta sec" id=limpa hidden>Limpar filtros</button></div>
-<div class=lista id=lst></div><p id=mais hidden><button class="cta sec" id=bm>Mostrar mais</button></p></section>
-<section id=conta hidden><div class=tt>Minha assinatura</div><div class=box style="background:#fff;margin-top:0"><div id=cinfo></div><div id=pags></div>
-<p class=acoes style="margin-top:14px"><button class="cta sec" id=canc hidden>Cancelar renovação</button> <button class="cta sec" id=sair>Sair</button></p><p id=cm class=mu></p></div></section>
-<script>
-const API='__API__', $=i=>document.getElementById(i); let ses=''; try{ses=localStorage.getItem('radar_sessao')||''}catch(e){}
-let L=[], vis=40, espera=0; const F={r:'',u:'',t:'',o:'prazo'};
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const url=s=>/^https?:\/\//i.test(s||'')?esc(s):'#';
-const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-const brl=v=>v?Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'não informado';
-const curto=v=>{const f=(x,u)=>'R$ '+x.toLocaleString('pt-BR',{maximumFractionDigits:1})+' '+u; return v>=1e9?f(v/1e9,'bi'):v>=1e6?f(v/1e6,'mi'):v>=1e3?f(v/1e3,'mil'):brl(v)};
-const dt=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4)+' '+s.slice(11,16):'—', dia=s=>s?new Date(s).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'}):'—';
-const agoraBR=()=>new Date(Date.now()-3*36e5).toISOString(), dias=f=>Math.round((new Date((f||'9999').slice(0,10))-new Date(agoraBR().slice(0,10)))/864e5);
-const PEQ=new Set(['DE','DA','DO','DAS','DOS','E','EM']);
-const nome=s=>!s||s!==s.toUpperCase()?s||'':s.split(' ').map((w,i)=>PEQ.has(w)&&i?w.toLowerCase():w.length<=3&&!PEQ.has(w)?w:w.charAt(0)+w.slice(1).toLowerCase()).join(' ');
-const chama=(acao,corpo)=>fetch(API+'?acao='+acao,{method:corpo?'POST':'GET',headers:{'content-type':'application/json','x-radar-sessao':ses},body:corpo?JSON.stringify(corpo):undefined}).then(async r=>({st:r.status,...await r.json().catch(()=>({}))})).catch(()=>({st:0,mensagem:'Falha de conexão.'}));
-function tela(...ids){for(const s of['entrar','espera','inativo','painel','conta'])$(s).hidden=!ids.includes(s)}
-function guarda(){try{ses?localStorage.setItem('radar_sessao',ses):localStorage.removeItem('radar_sessao')}catch(e){}}
-function selo(f){const d=dias(f);return d<=0?'encerra hoje':d===1?'encerra amanhã':d<=7?'em '+d+' dias':''}
-function filtrados(sem){const t=norm(F.t), ag=agoraBR().slice(0,16);
-  const f=L.filter(l=>(sem==='r'||!F.r||l.ramo===F.r)&&(sem==='u'||!F.u||l.uf===F.u)&&(l.fim_propostas||'')>ag&&(!t||l._b.includes(t)));
-  if(F.o==='valor')f.sort((a,b)=>(b.valor_estimado||0)-(a.valor_estimado||0)); else if(F.o==='orgao')f.sort((a,b)=>a._o.localeCompare(b._o,'pt-BR'));
-  return f}
-const somaValor=f=>f.reduce((s,l)=>s+(l.valor_estimado>0&&l.valor_estimado<=1e9?l.valor_estimado:0),0); // ignora erros do PNCP acima de R$ 1 bi
-function conta(f,k){const m=new Map(); for(const l of f)m.set(l[k],(m.get(l[k])||0)+1); return [...m].sort((a,b)=>b[1]-a[1])}
-function barras(id,campo,pares){const max=Math.max(1,...pares.map(p=>p[2]));
-  $(id).innerHTML=pares.map(([k,n,q])=>'<button class="bar'+(F[campo]===k?' on':'')+'" data-c="'+campo+'" data-k="'+esc(k)+'" title="Filtrar por '+esc(n)+'"><span>'+esc(n)+'</span><i style="width:'+(q/max*100).toFixed(1)+'%"></i><b>'+q+'</b></button>').join('')||'<p class=mu>Nada com estes filtros.</p>'}
-const card=l=>{const s=selo(l.fim_propostas);return '<div class=ed><div class=pz>'+dt(l.fim_propostas)+(s?'<small>'+s+'</small>':'')+'</div><div><div class=og>'+esc(l._o)+'</div><span class=mu>'+esc(l.municipio)+'/'+esc(l.uf)+' · '+esc(l.nome_ramo)+(l.valor_estimado?' · '+brl(l.valor_estimado):'')+(l.modalidade?' · '+esc(l.modalidade):'')+'</span></div><div class=lk><a href="'+url(l.link)+'" target=_blank rel="noopener nofollow">Ver no PNCP ↗</a>'+(l.link_sistema_origem?'<br><a href="'+url(l.link_sistema_origem)+'" target=_blank rel="noopener nofollow">Enviar proposta ↗</a>':'')+'</div><div class=ob>'+esc(l.objeto)+'</div></div>'};
-function desenha(){const f=filtrados();
-  $('k1').textContent=f.length.toLocaleString('pt-BR'); $('k2').textContent=curto(somaValor(f)); $('k3').textContent=f.filter(l=>dias(l.fim_propostas)<=7).length;
-  $('k4').textContent=new Set(f.map(l=>l.uf)).size; $('k5').textContent=new Set(f.map(l=>l._o)).size.toLocaleString('pt-BR');
-  const nr=Object.fromEntries(L.map(l=>[l.ramo,l.nome_ramo]));
-  barras('br','r',conta(filtrados('r'),'ramo').map(([k,q])=>[k,nr[k],q])); barras('bu','u',conta(filtrados('u'),'uf').slice(0,10).map(([k,q])=>[k,k,q]));
-  const u=[...f].sort((a,b)=>(a.fim_propostas||'9').localeCompare(b.fim_propostas||'9')).slice(0,4);
-  $('urg').innerHTML=u.map(l=>'<a href="'+url(l.link)+'" target=_blank rel="noopener nofollow"><b>'+(selo(l.fim_propostas)||dt(l.fim_propostas))+'</b>'+esc(l._o)+' — '+esc(l.municipio)+'/'+esc(l.uf)+'<br><span class=mu>'+esc(l.objeto.slice(0,110))+'</span></a>').join('')||'<p class=mu>Nada com estes filtros.</p>';
-  $('cont').textContent=f.length+' editais encontrados'; $('limpa').hidden=!(F.r||F.u||F.t);
-  $('lst').innerHTML=f.slice(0,vis).map(card).join(''); $('mais').hidden=f.length<=vis;
-  $('fr').value=F.r; $('fu').value=F.u}
-function mostraConta(c){const r=c.renovacao, ok=r&&['authorized','pending','paused'].includes(r.status);
-  const an=(c.pagamentos||[]).some(p=>p.tipo==='anual_pix'&&p.estado==='pago'&&new Date(p.validade)>new Date()); // anual no PIX: pagamento único
-  const st=!r?(an?'Plano anual no PIX, não renova sozinho':'Sem renovação ativa'):{authorized:'Automática, todo mês no cartão',pending:'Aguardando confirmação do cartão',paused:'Pausada'}[r.status]||r.status;
-  $('cinfo').innerHTML='<div class=kv><span>E-mail</span><b>'+esc(c.email)+'</b></div><div class=kv><span>Acesso</span><b>'+(c.ativo?'Liberado até '+dia(c.validade):'Sem acesso no momento')+'</b></div><div class=kv><span>Renovação</span><b>'+esc(st)+'</b></div>'
-    +(r&&r.status==='authorized'&&r.proximo_pagamento?'<div class=kv><span>Próxima cobrança</span><b>'+dia(r.proximo_pagamento)+' · '+brl(c.preco_centavos/100)+'</b></div>':'');
-  const rot=p=>p.estado==='reembolsado'?'reembolsado':{approved:'aprovado',rejected:'recusado',in_mediation:'em disputa',pending:'em análise'}[p.status_pagamento]||p.status_pagamento;
-  $('pags').innerHTML=(c.pagamentos||[]).length?'<p class=mu style="margin:14px 0 4px">Pagamentos</p>'+(c.pagamentos.map(p=>'<div class=kv><span>'+dia(p.criado)+' · '+brl(p.valor_centavos/100)+(p.tipo==='anual_pix'?' · anual no PIX':'')+'</span><b>'+esc(rot(p))+(p.pode_reembolsar?' <button class="cta sec" style="padding:4px 10px;font-size:.82rem" data-p="'+esc(p.payment_id)+'">Pedir reembolso</button>':'')+'</b></div>').join(''))+(an?'<p class=mu>Reembolso do plano anual: em até 7 dias do pagamento, por <a href="mailto:__CONTATO__">__CONTATO__</a>.</p>':''):'';
-  $('canc').hidden=!ok}
-async function carrega(){
-  if(!ses){tela('entrar');return}
-  const [d,c]=await Promise.all([chama('dados'),chama('conta')]);
-  if(d.st===401||c.st===401){ses='';guarda();tela('entrar');return}
-  if(c.ok)mostraConta(c);
-  if(d.st===402){const r=c.renovacao;
-    if(r&&['authorized','pending'].includes(r.status)&&espera++<60){tela('espera','conta');setTimeout(carrega,10000);return}
-    $('im').textContent=d.mensagem||$('im').textContent; tela('inativo','conta'); return}
-  if(!d.ok){tela('entrar'); $('lm').textContent=d.mensagem||'Erro ao carregar. Tente de novo.'; return}
-  L=[]; for(const r of d.ramos)for(const l of r.linhas||[]){const o=nome(l.orgao); L.push({...l,ramo:r.ramo,nome_ramo:r.nome,_o:o,_b:norm(l.objeto+' '+o+' '+l.municipio)})}
-  L.sort((a,b)=>(a.fim_propostas||'9').localeCompare(b.fim_propostas||'9'));
-  const rs=[...new Map(L.map(l=>[l.ramo,l.nome_ramo]))].sort((a,b)=>a[1].localeCompare(b[1],'pt-BR')), us=[...new Set(L.map(l=>l.uf))].sort();
-  $('fr').innerHTML='<option value="">Todos os ramos</option>'+rs.map(([k,n])=>'<option value="'+esc(k)+'">'+esc(n)+'</option>').join('');
-  $('fu').innerHTML='<option value="">Todos os estados</option>'+us.map(u=>'<option>'+esc(u)+'</option>').join('');
-  const g=d.ramos.map(r=>r.gerado).sort().pop(); $('info').textContent='Atualizado em '+(g?new Date(g).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'}).replace(', ',' às '):'—')+' · acesso até '+dia(d.validade);
-  radarData(d.ramos.filter(r=>r.gerado).map(r=>[r.nome,new Date(r.gerado).toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T')]));
-  tela('painel','conta'); desenha()}
-$('fl').onsubmit=async ev=>{ev.preventDefault(); $('lm').textContent='Enviando…'; const r=await chama('entrar',{email:$('le').value}); $('lm').textContent=r.mensagem||'Não foi possível enviar.'};
-$('fr').oninput=()=>{F.r=$('fr').value;vis=40;desenha()}; $('fu').oninput=()=>{F.u=$('fu').value;vis=40;desenha()};
-$('ft').oninput=()=>{F.t=$('ft').value;vis=40;desenha()}; $('fo').oninput=()=>{F.o=$('fo').value;vis=40;desenha()};
-for(const id of['br','bu'])$(id).onclick=ev=>{const b=ev.target.closest('.bar'); if(!b)return; const c=b.dataset.c; F[c]=F[c]===b.dataset.k?'':b.dataset.k; vis=40; desenha()};
-$('limpa').onclick=()=>{F.r=F.u=F.t='';$('ft').value='';vis=40;desenha()};
-$('bm').onclick=()=>{vis+=40;desenha()};
-$('xls').onclick=async()=>{const b=$('xls'); b.disabled=true; b.textContent='Gerando…';
-  try{
-    if(!window.XLSX)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-    const X=XLSX, f=filtrados(), d=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d))?/.exec(s||''); return m?Date.UTC(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0))/864e5+25569:null}; // data/hora do edital como série do Excel, sem fuso
-    const cab=['Encerramento','Ramo','UF','Município','Órgão','Modalidade','Valor estimado (R$)','Abertura','Objeto','Ver no PNCP','Enviar proposta'];
-    const ws=X.utils.aoa_to_sheet([cab,...f.map(l=>[d(l.fim_propostas),l.nome_ramo,l.uf,l.municipio,l._o,l.modalidade,l.valor_estimado||null,d(l.abertura_propostas),l.objeto,l.link?'Abrir':'',l.link_sistema_origem?'Abrir':''])]);
-    f.forEach((l,i)=>{const c=n=>ws[X.utils.encode_cell({r:i+1,c:n})];
-      for(const n of[0,7])if(c(n))c(n).z='dd/mm/yyyy hh:mm'; if(c(6))c(6).z='#,##0.00';
-      if(/^https?:/.test(l.link||''))c(9).l={Target:l.link}; if(/^https?:/.test(l.link_sistema_origem||''))c(10).l={Target:l.link_sistema_origem}});
-    ws['!autofilter']={ref:X.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(f.length,1),c:cab.length-1}})};
-    ws['!cols']=[16,26,5,22,44,22,18,16,90,12,15].map(w=>({wch:w}));
-    const filtro=[F.r&&$('fr').selectedOptions[0].text,F.u,F.t&&'busca: '+F.t].filter(Boolean).join(' · ')||'nenhum (tudo)';
-    const rs=X.utils.aoa_to_sheet([['Licitações no Radar — resumo'],['Gerado em',new Date().toLocaleString('pt-BR')],['Filtros',filtro],['Editais',f.length],['Valor estimado (ignora valores acima de R$ 1 bi)',somaValor(f)],[],['Ramo','Editais'],...conta(f,'nome_ramo'),[],['UF','Editais'],...conta(f,'uf')]);
-    if(rs.B5)rs.B5.z='#,##0.00'; rs['!cols']=[{wch:48},{wch:20}];
-    const cu=X.utils.aoa_to_sheet([['Como usar esta planilha'],['1. Na aba Editais, use as setas do cabeçalho para filtrar por ramo, estado, prazo ou valor.'],['2. Clique em "Abrir" para ver o edital no PNCP ou enviar a proposta no sistema do órgão.'],['3. Antes de enviar proposta, leia o edital oficial: prazos e regras podem mudar.'],['4. A lista é atualizada todos os dias na Área do assinante. Baixe de novo para ter a versão mais nova.'],[],['Dados públicos do PNCP. Serviço independente, sem vínculo com o governo.']]);
-    cu['!cols']=[{wch:100}];
-    const wb=X.utils.book_new(); X.utils.book_append_sheet(wb,ws,'Editais'); X.utils.book_append_sheet(wb,rs,'Resumo'); X.utils.book_append_sheet(wb,cu,'Como usar');
-    X.writeFile(wb,'licitacoes-no-radar-'+agoraBR().slice(0,10)+'.xlsx');
-  }catch(e){alert('Não foi possível gerar o Excel agora. Tente de novo.')}
-  b.disabled=false; b.textContent='Baixar Excel (.xlsx)'};
-$('pags').onclick=async ev=>{const p=ev.target.dataset&&ev.target.dataset.p; if(!p)return;
-  if(!confirm('Pedir reembolso deste pagamento? O acesso dele termina assim que o reembolso for processado e a renovação é cancelada.'))return;
-  const r=await chama('reembolso_assinatura',{payment_id:p}); $('cm').textContent=r.mensagem||''; carrega()};
-$('canc').onclick=async()=>{if(!confirm('Cancelar a renovação automática? Nada mais será cobrado e o acesso continua até o fim do mês já pago.'))return;
-  const r=await chama('cancelar',{}); $('cm').textContent=r.mensagem||''; carrega()};
-$('sair').onclick=async()=>{await chama('sair',{}); ses=''; guarda(); tela('entrar')};
-(async()=>{const k=new URLSearchParams(location.search).get('k');
-  if(k){history.replaceState(null,'',location.pathname); const r=await chama('entrar_link',{k});
-    if(r.ok){ses=r.sessao;guarda()} else if(!ses){tela('entrar'); $('lm').textContent=r.mensagem||'Link inválido. Peça outro.'; return}}
-  carrega()})();
-</script>""".replace("__API__", API).replace("__BASE__", BASE).replace("__PRECO__", PRECO).replace("__ANUAL__", ANUAL_CURTO).replace("__CONTATO__", CONTATO), "painel/index.html")
+    kit("05-painel.html", "painel/index.html", ACENTOS=json.dumps(ACENTOS, ensure_ascii=False), SIGLAS=json.dumps(sorted(SIGLAS)), LIGACOES=json.dumps(sorted(LIGACOES)), TITULO_PAGINA="Área do assinante — Licitações no Radar", DESCRICAO="Entre com seu e-mail para ver todas as licitações abertas.",
+        API=API, PRECO=PRECO, ANUAL_CURTO=ANUAL_CURTO)
 
 
 def main():

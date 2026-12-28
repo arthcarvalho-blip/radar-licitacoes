@@ -838,7 +838,7 @@ details{background:var(--card);border:1px solid var(--li);border-radius:12px;pad
 .ck-dia{color:#5d6779;font-size:.9rem;margin:0 0 18px}
 .ck-inc{list-style:none;padding:16px 0;margin:0 0 18px;border-top:1px solid #e8ecf3;border-bottom:1px solid #e8ecf3;display:grid;gap:10px}
 .ck-inc li{display:flex;gap:10px;font-size:.95rem}.ck-inc li:before{content:"✓";flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e8efff;color:#1f5eff;font-size:.72rem;font-weight:800}
-.ck-f{display:grid;gap:8px}.ck-f label{font-weight:700;font-size:.9rem}.ck-f label span{font-weight:500;color:#5d6779}
+.ck-f{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.ck-f label{font-weight:700;font-size:.9rem}.ck-f label span{font-weight:500;color:#5d6779}
 .ck-f input{font:inherit;padding:14px 16px;border:1.5px solid #dbe2ee;border-radius:12px;background:#f8fafd;transition:border-color .15s,box-shadow .15s}
 .av a{color:inherit}.ck-f+.ck-fine,.ck-f+noscript+.ck-fine,#px-exp{margin-top:14px}.ck-f .ck-er{margin:0;color:#b00020;font-size:.88rem;font-weight:600}
 .ck-f input:focus{outline:0;border-color:#1f5eff;background:#fff;box-shadow:0 0 0 4px rgba(31,94,255,.15)}
@@ -848,6 +848,8 @@ details{background:var(--card);border:1px solid var(--li);border-radius:12px;pad
 .ck-seg{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}.ck-seg li{display:flex;align-items:center;gap:8px;font-size:.85rem;color:#3d4757}
 .ck-seg svg{width:16px;height:16px;flex:none;fill:none;stroke:#0a7a55;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .ck-fine{font-size:.78rem;color:#8590a3;margin:14px 0 0;line-height:1.5}
+.ck-tot{font-size:1.02rem;font-weight:700;color:#0b1733;margin:8px 0 2px}.ck-l+.ck-pl{margin:0}.ck h2.ck-pl{grid-column:1/-1;color:#fff}.ck-ouro{box-shadow:0 0 0 3px #dfab42,0 24px 50px -20px rgba(0,0,0,.5)}
+.ck-ct{grid-column:1/-1;display:grid;gap:8px;color:#cfd9ee}.ck .ck-ct p{margin:0}.ck-ct b{color:#fff}.ck-ct .ck-anc{font-size:.9rem;color:#b9c6e0}
 @media(max-width:860px){.ck{grid-template-columns:minmax(0,1fr);padding:28px 20px;gap:28px;border-radius:22px}.ck-st b{font-size:1.35rem}.ck-card{padding:24px 20px}}
 @media(max-width:420px){.ck-st{grid-template-columns:1fr 1fr}.ck-pr{font-size:3rem}}</style><div id=st class=box role=status aria-live=polite><h1 id=tt>Confirmando seu pagamento…</h1>
 <p id=tx>Pode levar alguns minutos. Assim que o pagamento for aprovado, você recebe o e-mail e o painel libera. Pode fechar esta página.</p>
@@ -887,13 +889,13 @@ vai();
 <div class="cols">
 <div><a class="brand" href="https://licitacoesnoradar.com.br/" aria-label="Licitações no Radar — página inicial"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#logo-mark"/></svg><span>Licitações no Radar<small>Serviço independente</small></span></a><p style="margin-top:14px;max-width:46ch">Todos os dias, os editais abertos no PNCP, conferidos e organizados por ramo e por estado.</p></div>
 <div><h4>Planilhas</h4><ul><li><a href="https://licitacoesnoradar.com.br/#ramos">Oportunidades do meu setor</a></li><li><a href="https://licitacoesnoradar.com.br/#como-funciona">Ver como funciona</a></li></ul></div>
-<div><h4>Ajuda</h4><ul><li><a href="https://licitacoesnoradar.com.br/#faq">Perguntas frequentes</a></li><li><a href="https://licitacoesnoradar.com.br/como-funciona.html">Como funciona</a></li><li><a href="https://licitacoesnoradar.com.br/regras.html">Regras e reembolso</a></li><li><a href="https://licitacoesnoradar.com.br/fornecedores.html">Para fornecedores</a></li><li><a href="https://licitacoesnoradar.com.br/painel/">Área do assinante</a></li></ul></div>
+<div><h4>Ajuda</h4><ul><li><a href="https://licitacoesnoradar.com.br/#faq">Perguntas frequentes</a></li><li><a href="https://licitacoesnoradar.com.br/como-funciona.html">Como funciona</a></li><li><a href="https://licitacoesnoradar.com.br/regras.html">Regras e reembolso</a></li><li><a href="https://licitacoesnoradar.com.br/privacidade.html">Política de privacidade</a></li><li><a href="https://licitacoesnoradar.com.br/termos.html">Termos de uso</a></li><li><a href="https://licitacoesnoradar.com.br/fornecedores.html">Para fornecedores</a></li><li><a href="https://licitacoesnoradar.com.br/painel/">Área do assinante</a></li></ul></div>
 </div>
 <div class="legal">
 <p><strong>Serviço independente, dados públicos do PNCP.</strong> O Licitações no Radar não é órgão do governo e não tem vínculo com o Portal Nacional de Contratações Públicas nem com o Mercado Pago.</p>
 <p>Fonte oficial: PNCP — 98,2% dos municípios brasileiros já publicaram no PNCP; os que ainda não publicam têm até 01/04/2027 para se adaptar à Lei 14.133/2021.</p>
 <p>Suporte: <a href="mailto:contato@editaisnoradar.com.br">contato@editaisnoradar.com.br</a> — resposta em até 1 dia útil.</p>
-<p>Planos: mensal no cartão, R$ 59,90/mês, ou <a href="https://licitacoesnoradar.com.br/assinar-pix.html">anual no PIX, R$ 597 por 12 meses</a>.</p>
+<p>Planos: mensal no cartão, R$ 59,90/mês, ou <a href="https://licitacoesnoradar.com.br/assinar-pix.html">anual, R$ 49,75/mês (R$ 597 no PIX, 12 meses)</a>.</p>
 <p>Conferimos cada edital no registro oficial, mas o prazo e as regras valem como publicados no PNCP: confirme sempre no link oficial antes de enviar sua proposta. Entregamos informação organizada; não garantimos resultado em nenhuma licitação.</p>
 </div></div></footer>
 <script>

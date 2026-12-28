@@ -2,7 +2,7 @@
 Uma página por ramo e por ramo+UF com editais abertos de verdade (prévia grátis útil), sitemap e IndexNow.
 Uso: python site/build.py  -> docs/
 """
-import datetime as dt, html, json, os, re, shutil, sys
+import datetime as dt, html, json, os, re, shutil, sys, unicodedata
 
 RAIZ = os.path.join(os.path.dirname(__file__), "..")
 CAT = json.load(open(os.path.join(RAIZ, "gerador", "catalogo.json"), encoding="utf-8"))
@@ -24,7 +24,7 @@ ANUAL_CURTO = f"{ANUAL_MES}/mês no anual ({ANUAL} no PIX, 12 meses)"
 CONTA_ANO = f"No mensal, 12 meses dão {reais(12 * MES_CENT)}. No anual: {ANUAL}. Economia de {ECONOMIA} — dois meses."  # mudou preço: conferir "dois meses"
 QUAL_PLANO = "Quer testar? Mensal. Quer o ano inteiro pelo menor valor por mês? Anual."
 DIFERENCA = (f"O mensal custa {PRECO} no cartão, todo mês, e você cancela quando quiser. O anual sai por {ANUAL_MES}/mês: {ANUAL} à vista no PIX, pagamento único, 12 meses de acesso, "
-             f"sem cobrança todo mês. {CONTA_ANO} O acesso é o mesmo nos dois, com 7 dias de garantia: todos os ramos, os 27 estados e o download para Excel. {QUAL_PLANO}")
+             f"sem cobrança todo mês. {CONTA_ANO} O acesso é o mesmo nos dois: todos os ramos, os 27 estados e o download para Excel. {QUAL_PLANO}")
 INDEXNOW = "8d1c2f0a6b7e4c39a5f1e2d3c4b5a697"  # chave pública do IndexNow (Bing/Yandex), não é segredo
 UFN = {"AC": "Acre", "AL": "Alagoas", "AP": "Amapá", "AM": "Amazonas", "BA": "Bahia", "CE": "Ceará", "DF": "Distrito Federal", "ES": "Espírito Santo",
        "GO": "Goiás", "MA": "Maranhão", "MT": "Mato Grosso", "MS": "Mato Grosso do Sul", "MG": "Minas Gerais", "PA": "Pará", "PB": "Paraíba",
@@ -53,11 +53,40 @@ main{max-width:960px;margin:0 auto;padding:28px 16px 64px}.mu{color:var(--mu)}
 footer{max-width:960px;margin:0 auto;padding:0 16px 40px;font-size:.85rem;color:var(--mu)}"""
 
 
-def nome_proprio(s):
-    """Órgãos vêm em MAIÚSCULAS do PNCP; deixa legível sem mexer em siglas curtas."""
+def norm_nome(t): return unicodedata.normalize("NFD", t).encode("ascii", "ignore").decode().lower()
+ACENTOS = {norm_nome(w): w for w in """Município Municípios São Câmara Fundação Educação Associação Saúde Administração Colégio Penitenciária Consórcio Serviço Serviços Água Águas
+ Exército Assistência Autônomo Ciência Ciências Região Ministério Ceará Justiça Público Pública Públicos Públicas Goiás José País Aeronáutica Segurança Médio Comunitária Gestão Espírito Maranhão
+ Previdência Polícia Multifinalitário Imóveis Trânsito Agência João Piauí Inovação Esperança Conceição Agropecuária Extensão Superintendência Sustentável Regulação Química Física Licitações
+ Infância Adolescência Criança Guimarães Policlínica Técnico Tecnológico Tecnológica Científico Científica Perícia Indústria Comércio Agrícola Habitação Comunicação Informação Matemática
+ Eletrônica Elétrica Elétricas Energética Logística Histórico Artístico Amazônia Rondônia Paraíba Pará Amapá Brasília Florianópolis Goiânia Belém Vitória Antônio Sebastião Inês Luís Três
+ Repressão Divisão Estância Turística Hidráulica Econômico Econômica Orçamento Finanças Obstetrícia Odontologia Fonoaudiologia Contábeis Instituição Patrimônio Eleições Conservação
+ Reabilitação Alimentação Nutrição Ação Ações Promoção Proteção Participação Construção Operações Aviação Navegação Doação Fé Fábrica Botânico Zoológico Jurídico Jurídica Judiciário Legislação Clínicas Integração Glória Custódia""".split()}
+SIGLAS = set("UF CEM FME FMS FMAS SAAE CIS CIM IF SP MG RS PR SC RJ ES BA SE AL PE PB RN CE PI MA TO GO MT MS DF RO AC AM RR PA AP SA S/A EBSERH DNIT UFJF SENAC SENAI SESI SESC SEBRAE EMBRAPA IFAL ITEP UO ESP CETESB PRODESP ARCON AMAJE CISI IBGE INSS FUNAI IBAMA ICMBIO II III IV".split())
+LIGACOES = {"DE", "DA", "DO", "DAS", "DOS", "E", "EM", "A", "O", "AO", "AOS", "AS", "NA", "NO", "PARA", "COM", "POR"}
+
+
+def nome_proprio(s, municipio=""):
+    """Órgãos vêm em MAIÚSCULAS e sem acento do PNCP. Só para exibir: maiúscula por palavra, siglas como estão, acento das palavras conhecidas e
+    nome da cidade como o próprio PNCP escreve no campo município. O dado gravado não muda."""
     if not s or s != s.upper(): return s or ""
-    peq = {"DE", "DA", "DO", "DAS", "DOS", "E", "EM"}
-    return " ".join(w.lower() if w in peq and i else (w if len(w) <= 3 and w not in peq else w.title()) for i, w in enumerate(s.split()))
+    s = re.sub(r"\bDO PARA\b", "DO PARÁ", s)
+    def palavra(w, i):
+        n = norm_nome(w).upper()
+        if w in LIGACOES and i: return w.lower()
+        if "/" in w and w != "S/A": return "/".join(palavra(x, i) for x in w.split("/"))
+        if n.strip("().,") in SIGLAS or any(c.isdigit() for c in w) or not re.search("[AEIOUY]", n) and n.strip(".,") not in ("DR", "DRS", "STR"): return w
+        return re.sub(r"[^\W\d_]+", lambda m: ACENTOS.get(norm_nome(m[0]), m[0].capitalize()), w)
+    r = " ".join(palavra(w, i) for i, w in enumerate(s.split()))
+    if municipio:
+        a, b = norm_nome(r), norm_nome(municipio)
+        k = re.search(rf"\b{re.escape(b)}\b", a) if len(a) == len(r) and len(b) == len(municipio) else None
+        if k: r = r[:k.start()] + municipio + r[k.end():]
+    return r
+
+
+def cortar(t, n):
+    """Corta em palavra inteira, com reticências."""
+    return t if len(t) <= n else t[:n].rsplit(" ", 1)[0].rstrip(" ,-–") + "…"
 
 
 def prazo(fim, hoje_iso):
@@ -70,22 +99,25 @@ def prazo(fim, hoje_iso):
 KIT = os.path.join(os.path.dirname(__file__), "kit")
 PREMIUM = open(os.path.join(KIT, "premium.css"), encoding="utf-8").read()  # visual v5 (27/12): camada única de estilo, vale para todas as páginas
 CONTATO = "contato@editaisnoradar.com.br"  # caixa de contato do serviço, a mesma dos e-mails de divulgação
+REEMBOLSO = (f'Vale para qualquer plano, mensal ou anual: você tem até 7 dias depois do pagamento para pedir, sem explicar o motivo. No mensal, peça com um clique no painel. '
+             f'No anual no PIX, peça por <a href="mailto:{CONTATO}">{CONTATO}</a>.')  # texto único do reembolso: FAQ da página inicial e de assinar.html; a regra completa fica em regras.html
+EMPRESA = ""  # "Razão social — CNPJ 00.000.000/0000-00"; vazio não aparece. Vai no rodapé, na privacidade e nos termos
+PIX_PORQUE = "O anual vem no PIX porque o pagamento único libera acesso sem cobrança mensal."
+MUNICIPIOS_PNCP = ("5.468", "5.571")  # municípios que já publicaram no PNCP, de quantos existem (conferido em 26/12/2026; é a conta dos 98,2% do rodapé)
 # O texto do kit v4 foi escrito para compra avulsa; o produto é assinatura mensal. Corrige só fatos (botões de crescimento ficam como estão).
 CORRECOES = [
     ("<span>Paga uma vez e recebe a lista completa.</span>", "<span>Assine e veja a lista completa no seu painel.</span>"),
     ("Você recebe tudo num arquivo Excel, já organizado por ramo e por estado.", "Tudo fica no seu painel, com filtro por ramo e estado e download para Excel."),
     ("O pagamento é único e feito pelo Mercado Pago. Não pedimos cadastro: depois que o pagamento é confirmado, o download da planilha é liberado.",
-     f"É uma assinatura de {PRECO} no cartão de crédito, pelo Mercado Pago, com renovação automática. Cancele quando quiser pelo painel, sem multa. "
-     f"Se preferir pagar uma vez só, o plano anual sai por {ANUAL_MES}/mês: {ANUAL} no PIX, 12 meses. "
-     "O painel é liberado assim que o pagamento for aprovado; para voltar depois, você recebe um link de acesso no e-mail (sem senha)."),
+     "O mensal é cobrado no cartão de crédito, pelo Mercado Pago. O anual é pago no PIX, pelo Asaas. Não há boleto. Depois da aprovação, você entra no painel por um link enviado ao seu e-mail, sem senha."),
     ("Em planilha Excel (.xlsx), que abre também", "No painel do assinante, com filtros, e em planilha Excel (.xlsx) para baixar, que abre também"),
     ("Arquivo Excel (.xlsx), sem cadastro e sem mensalidade.", "Painel com todos os ramos e estados e download para Excel (.xlsx)."),
-    ("<small>pagamento único, sem mensalidade</small>", f"<small>renovação automática, cancele quando quiser. Ou {ANUAL_CURTO}</small>"),
-    ("<span>pagamento único · reembolso em 7 dias</span>", "<span>cancele quando quiser · reembolso em 7 dias</span>"),
+    ("<small>pagamento único, sem mensalidade</small>", f"<small style=\"letter-spacing:0;line-height:1.4\">renovação automática, cancele quando quiser. Ou {ANUAL_CURTO}</small>"),
+    ("<span>pagamento único · reembolso em 7 dias</span>", "<span>cancele quando quiser</span>"),
     # plano anual no PIX: rodapé de suporte (todas as páginas) e FAQ da página inicial
     ('<p>Suporte: <a href="mailto:{{CONTATO}}">{{CONTATO}}</a> — resposta em até 1 dia útil.</p>\n',
      '<p>Suporte: <a href="mailto:{{CONTATO}}">{{CONTATO}}</a> — resposta em até 1 dia útil.</p>\n'
-     f'<p>Planos: mensal no cartão, {PRECO}, ou <a href="{{{{URL_HOME}}}}assinar-pix.html">anual, {ANUAL_MES}/mês ({ANUAL} no PIX, 12 meses)</a>.</p>\n'),
+     f'<p>Planos: mensal no cartão, {PRECO}, ou <a href="{{{{URL_HOME}}}}assinar-pix.html">anual, {ANUAL_MES}/mês ({ANUAL} no PIX, 12 meses)</a>.</p>\n' + (f'<p>{EMPRESA}</p>\n' if EMPRESA else '')),
     ('<details><summary>Como funciona o reembolso?<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>',
      '<details><summary>Qual a diferença entre mensal e anual?<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>'
      f'<div class="ans"><p>{DIFERENCA}</p></div></details>'
@@ -93,7 +125,7 @@ CORRECOES = [
     # rodapé/cabeçalho: área do assinante, como funciona e regras precisam ficar a um clique
     ('<li><a href="{{URL_HOME}}#faq">Perguntas frequentes</a></li></ul>',
      '<li><a href="{{URL_HOME}}#faq">Perguntas frequentes</a></li><li><a href="{{URL_HOME}}como-funciona.html">Como funciona</a></li>'
-     '<li><a href="{{URL_HOME}}regras.html">Regras e reembolso</a></li><li><a href="{{URL_HOME}}fornecedores.html">Para fornecedores</a></li><li><a href="{{URL_HOME}}painel/">Área do assinante</a></li></ul>'),
+     '<li><a href="{{URL_HOME}}regras.html">Regras e reembolso</a></li><li><a href="{{URL_HOME}}privacidade.html">Política de privacidade</a></li><li><a href="{{URL_HOME}}termos.html">Termos de uso</a></li><li><a href="{{URL_HOME}}fornecedores.html">Para fornecedores</a></li><li><a href="{{URL_HOME}}painel/">Área do assinante</a></li></ul>'),
     ('</nav><a class="btn btn--sm header-cta"', '<a href="{{URL_HOME}}fornecedores.html">Para fornecedores</a><a href="{{URL_HOME}}painel/">Área do assinante</a></nav><a class="btn btn--sm header-cta"'),
     # títulos de bloco: CAIXA ALTA (já no kit) com Sora
     ("</style>", 'h2,h3,h4{font-family:Sora,"Plus Jakarta Sans",system-ui,sans-serif}' + PREMIUM + "</style>"),
@@ -211,7 +243,7 @@ def tabela(linhas, n=10):
     def card(l):
         selo = prazo(l["fim_propostas"], HOJE_ISO); fim = e(l["fim_propostas"][:10])
         return (f"<div class=ed><div class=pz>{e(fmt_data(l['fim_propostas']))}{f'<small data-fim={fim}>{selo}</small>' if selo else ''}</div>"
-                f"<div><div class=og>{e(nome_proprio(l['orgao']))}</div><span class=mu>{e(l['municipio'] or '')}/{e(l['uf'])}"
+                f"<div><div class=og>{e(nome_proprio(l['orgao'], l['municipio']))}</div><span class=mu>{e(l['municipio'] or '')}/{e(l['uf'])}"
                 f"{' · ' + e(brl(l['valor_estimado'])) if l['valor_estimado'] else ''}</span></div>"
                 f"<a class=lk href=\"{e(l['link'])}\" rel=nofollow>Ver no PNCP ↗</a><div class=ob>{e(l['objeto'][:220])}</div></div>")
     resto = len(linhas) - n
@@ -252,7 +284,7 @@ def cartoes(linhas, n=10):
     reserva = min(sum(1 for l in vivos if l["fim_propostas"] and l["fim_propostas"] <= limite), 120)
     out = []
     for l in vivos[:n + reserva]:
-        v = {"PRAZO": fmt_data(l["fim_propostas"]), "SELO": prazo(l["fim_propostas"], HOJE_ISO), "ORGAO": nome_proprio(l["orgao"]),
+        v = {"PRAZO": fmt_data(l["fim_propostas"]), "SELO": prazo(l["fim_propostas"], HOJE_ISO), "ORGAO": nome_proprio(l["orgao"], l["municipio"]),
              "MUNICIPIO_UF": f"{l['municipio'] or ''}/{l['uf']}".lstrip("/"), "VALOR": brl(l["valor_estimado"]), "OBJETO": l["objeto"][:220], "LINK_PNCP": l["link"]}
         c = m.replace('<article class="edital"', f'<article class="edital" data-ate="{e(l["fim_propostas"][:16])}"', 1)
         for k, x in v.items(): c = c.replace("{{" + k + "}}", e(x))
@@ -275,8 +307,8 @@ def amostra_home(dados, gerado):
         if len(linhas) < 3 and not vistos & {ramo, l["uf"], l["orgao"]}: linhas.append(l); vistos |= {ramo, l["uf"], l["orgao"]}
     def link(u, t): return f'<a href="{e(u)}" target="_blank" rel="nofollow noopener">{t}</a>' if u else f"<span>{t}: —</span>"
     return "".join(
-        f'<div class="dash-row real{" is-hot" if dias(l) <= 7 else ""}"><span title="{e(nome_proprio(l["orgao"]))}">{e(nome_proprio(l["orgao"])) or "—"}</span><span>{e(l["uf"]) or "—"}</span>'
-        f'<b>{e(curto(l["valor_estimado"])) if l["valor_estimado"] else "—"}</b><span class="dash-chip">{l["fim_propostas"][8:10]}/{l["fim_propostas"][5:7]}</span>'
+        f'<div class="dash-row real{" is-hot" if dias(l) <= 7 else ""}"><span title="{e(nome_proprio(l["orgao"], l["municipio"]))}">{e(cortar(nome_proprio(l["orgao"], l["municipio"]), 44)) or "—"}</span><span><i class="sr-only"> | </i>{e(l["uf"]) or "—"}</span>'
+        f'<b>{e(curto(l["valor_estimado"])) if l["valor_estimado"] else "—"}</b><span class="dash-chip">{dia_br(l["fim_propostas"])}</span>'
         f'<span class="dash-obj"><em>{e((l["objeto"].capitalize() if l["objeto"].isupper() else l["objeto"])[:110])}</em>{link(l["link"], "Edital no PNCP")}{link(l.get("link_sistema_origem"), "Sistema de proposta")}</span></div>'
         for l in sorted(linhas, key=lambda l: l["fim_propostas"]))
 
@@ -296,12 +328,12 @@ def pagina_ramo(modelo, caminho, ramo, uf, linhas, titulo, sub, refs, titulo_pag
     return kit(modelo, caminho, TITULO_PAGINA=titulo_pag, DESCRICAO=desc, TITULO=titulo, SUBTITULO=sub, refs=refs,
                DATA=dia_br(data_ref(refs)), ATUALIZADO=atualizado(refs), ABERTOS=abertos("Editais abertos", refs),
                LINK_COMPRA=f"{BASE}/assinar.html?ramo={ramo}&uf={uf}", LISTA_EDITAIS=cartoes(linhas), N_EDITAIS=len(linhas),
-               N_URGENTES=sum(1 for l in linhas if prazo(l["fim_propostas"], HOJE_ISO)), PRECO=PRECO, PRECO_NUM=PRECO_NUM,
+               N_URGENTES=sum(1 for l in linhas if prazo(l["fim_propostas"], HOJE_ISO)), PRECO=PRECO, PRECO_NUM=PRECO_NUM, N_MUN=MUNICIPIOS_PNCP[0], N_MUN_TOTAL=MUNICIPIOS_PNCP[1],
                VALOR_TOTAL=brl(soma(linhas)), **extra)
 
 
 def botao(ramo, uf): return f'<a class=cta href="{BASE}/assinar.html?ramo={ramo}&uf={uf}">Ver todos os editais — {PRECO}</a>'
-TRUST = "<div class=trust><span>Fonte oficial: PNCP</span><span>Cada edital conferido no registro oficial</span><span>Acesso após aprovação do pagamento</span><span>Reembolso em até 7 dias</span></div>"
+TRUST = "<div class=trust><span>Fonte oficial: PNCP</span><span>Cada edital conferido no registro oficial</span><span>Acesso após aprovação do pagamento</span></div>"
 
 
 def hero(titulo, sub, ramo, uf, linhas):
@@ -319,7 +351,7 @@ def bloco_compra(ramo, uf, n, valor_total):
 abertura e encerramento das propostas, objeto completo e link oficial de cada edital, com filtro por estado e download para Excel.
 A assinatura vale para <b>todos os ramos e estados</b>, atualizados todos os dias.</p>
 <p><b>{PRECO}</b> no cartão de crédito pelo Mercado Pago, com renovação automática todo mês. Cancele quando quiser pelo painel. Ou <a href="{BASE}/assinar-pix.html">{ANUAL_CURTO}</a>, pagamento único.</p>{botao(ramo, uf)}
-<p class=mu>Reembolso em até 7 dias pelo próprio painel.</p></div>"""
+</div>"""
 
 
 FORM_CSS = """<style>[hidden]{display:none!important}.f{display:grid;gap:10px;max-width:420px}.f input,.f select,.flt input,.flt select{font:inherit;padding:10px 12px;border:1px solid var(--li);border-radius:10px;background:#fff;width:100%}
@@ -417,7 +449,7 @@ def cartao_pix(n_ramos):
 <p id=pm class=ck-er role=alert hidden></p>
 <button>Gerar PIX anual</button></form>
 <noscript><p class=ck-fine>Para gerar o PIX, ative o JavaScript do navegador.</p></noscript>
-<p class=ck-fine>Pagamento processado pelo Asaas. Nome e CPF/CNPJ servem só para emitir a cobrança. Reembolso em até 7 dias: escreva para <a href="mailto:{CONTATO}">{CONTATO}</a>.</p></div>"""
+<p class=ck-fine>Pagamento processado pelo Asaas. Nome e CPF/CNPJ servem só para emitir a cobrança. {PIX_PORQUE}</p></div>"""
 
 
 # PIX anual: o formulário cria a cobrança e guarda a resposta (sem CPF) nesta aba; assinar-pix.html mostra o QR e pergunta o estado a cada 5 s, por até 10 min.
@@ -480,7 +512,7 @@ def paginas_assinatura(dados, refs):
 <input id=em name=email type=email required autocomplete=email placeholder="voce@empresa.com.br">
 <button>Assinar agora <i aria-hidden=true>→</i></button></form>
 <ul class=ck-seg><li><svg viewBox="0 0 24 24" aria-hidden=true><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/></svg>Pagamento seguro pelo Mercado Pago</li>
-<li><svg viewBox="0 0 24 24" aria-hidden=true><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>Reembolso do último pagamento em até 7 dias</li>
+<li><svg viewBox="0 0 24 24" aria-hidden=true><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>7 dias de garantia</li>
 <li><svg viewBox="0 0 24 24" aria-hidden=true><path d="M5 12l5 5L20 7"/></svg>Sem fidelidade e sem multa</li></ul>
 <p class=ck-fine>Cobrança no cartão de crédito, renovada automaticamente todo mês até você cancelar pelo painel.</p></div>
 {cartao_pix(len(dados))}
@@ -491,7 +523,7 @@ def paginas_assinatura(dados, refs):
 <details><summary>Como recebo o acesso?</summary><p>No mensal, você cadastra o cartão no Mercado Pago e volta para o nosso site. No anual, você paga o PIX pelo QR Code ou copia-e-cola. Nos dois, o acesso é liberado assim que o pagamento for aprovado e enviamos um link de acesso para o seu e-mail.</p></details>
 <details><summary>Renova sozinho?</summary><p>O anual no PIX não renova: é um pagamento único. O mensal, sim: a assinatura é cobrada todo mês no mesmo cartão até você cancelar. Para parar, clique em "Cancelar renovação" no painel: nada mais é cobrado e o acesso continua até o fim do mês já pago.</p></details>
 <details><summary>Preciso de senha?</summary><p>Não. Para entrar, digite seu e-mail no painel e clique no link que enviamos. Sem senha para lembrar.</p></details>
-<details><summary>E se eu não gostar?</summary><p>Peça o reembolso do último pagamento em até 7 dias pelo próprio painel, com um clique. O acesso daquele pagamento termina assim que o reembolso for processado e a renovação é cancelada. No plano anual, peça em até 7 dias por <a href="mailto:{CONTATO}">{CONTATO}</a>.</p></details>
+<details><summary>Como funciona o reembolso?</summary><p>{REEMBOLSO}</p></details>
 <details><summary>Quais formas de pagamento?</summary><p>No plano mensal, cartão de crédito, pelo Mercado Pago. No plano anual, PIX, pelo Asaas. Não trabalhamos com boleto.</p></details>
 <details><summary>Como falo com vocês?</summary><p>Suporte: <a href="mailto:{CONTATO}">{CONTATO}</a> — resposta em até 1 dia útil.</p></details>
 <details><summary>Já sou assinante</summary><p><a href="{BASE}/painel/">Entre no painel</a> com seu e-mail.</p></details>
@@ -698,7 +730,7 @@ def main():
                        GRADE_RAMOS="".join(itens) or "<li>atualizando…</li>", TOTAL_EDITAIS=f"{len(todas):,}".replace(",", "."), TOTAL_VALOR=curto(soma(todas)),
                        N_URGENTES=sum(1 for l in todas if prazo(l["fim_propostas"], HOJE_ISO)), AMOSTRA_HOME=amostra_home(dados, gerado),
                        PRECO_REAIS=PRECO_REAIS, PRECO_CENT=PRECO_CENT, ANUAL=ANUAL, ANUAL_REAIS=ANUAL_REAIS, ANUAL_CENTS=ANUAL_CENTS, ANUAL_DIA=ANUAL_DIA, MES_DIA=MES_DIA,
-                       ANUAL_ECONOMIA=ECONOMIA, CONTA_ANO=CONTA_ANO, QUAL_PLANO=QUAL_PLANO, ANCORA=ancora(refs, todas), N_RAMOS=len(dados), LINHA_PRECO=f"{PRECO} no cartão ou {ANUAL_CURTO}", N_ESTADOS=len(ufs),
+                       ANUAL_ECONOMIA=ECONOMIA, CONTA_ANO=CONTA_ANO, QUAL_PLANO=QUAL_PLANO, ANCORA=ancora(refs, todas), N_RAMOS=len(dados), REEMBOLSO=REEMBOLSO, PIX_PORQUE=PIX_PORQUE, N_MUN=MUNICIPIOS_PNCP[0], N_MUN_TOTAL=MUNICIPIOS_PNCP[1], DIA=dia_br(data_ref(refs)), LINHA_PRECO=f"{PRECO} no cartão ou {ANUAL_CURTO}", N_ESTADOS=len(ufs),
                        ATUALIZADO=atualizado(refs), ABERTOS=abertos("Editais abertos", refs), refs=refs))
     for a in ("hero.mp4", "hero.jpg", "favicon.svg"):
         os.makedirs(os.path.join(DOCS, "assets"), exist_ok=True); shutil.copy(os.path.join(KIT, "assets", a), os.path.join(DOCS, "assets", a))
@@ -722,6 +754,35 @@ Entra só o que tem órgão, UF, objeto, link e prazo de propostas ainda aberto 
 <li><b>Reembolso:</b> vale para qualquer plano, mensal ou anual no PIX, a pedido, em até 7 dias de cada pagamento. <b>O acesso daquele pagamento termina no momento do reembolso</b> e a renovação, quando houver, é cancelada. No mensal, peça pelo próprio painel. No anual no PIX, peça por <a href="mailto:{CONTATO}">{CONTATO}</a>.</li>
 <li><b>Contestação no cartão (chargeback) ou disputa:</b> o acesso é suspenso automaticamente enquanto o pagamento não estiver aprovado.</li>
 <li><b>Dados:</b> públicos, do PNCP. Da sua conta guardamos o e-mail de acesso e os números da assinatura e dos pagamentos. Não há senha: o acesso é por link enviado ao seu e-mail. Os dados do cartão ficam só no Mercado Pago. No PIX anual, nome e CPF/CNPJ vão para o Asaas, que emite a cobrança; no nosso banco eles não ficam.</li></ul>""", "regras.html")
+    quem = EMPRESA or "Licitações no Radar"
+    urls.append(pagina("Política de privacidade — Licitações no Radar", "Quais dados o Licitações no Radar usa, para quê, com quem compartilha e como pedir acesso ou exclusão.", f"""<h1>Política de privacidade</h1>
+<p>Vale para o site licitacoesnoradar.com.br e para o painel do assinante. Responsável pelos dados: {quem}. Contato para qualquer pedido sobre dados pessoais: <a href="mailto:{CONTATO}">{CONTATO}</a>.</p>
+<h2>O que usamos e para quê</h2>
+<ul><li><b>Conta e acesso:</b> seu e-mail, para criar a conta, enviar o link de entrada e avisar sobre a assinatura. Não há senha.</li>
+<li><b>Assinatura e pagamentos:</b> números, valores, datas e situação da assinatura e dos pagamentos, para liberar o painel, cancelar e reembolsar.</li>
+<li><b>PIX anual:</b> nome e CPF ou CNPJ, enviados ao Asaas para emitir a cobrança. Eles não ficam no cadastro da sua conta no nosso banco.</li>
+<li><b>Cartão:</b> os dados são digitados no Mercado Pago. Nós não recebemos o número do cartão.</li>
+<li><b>Segurança:</b> um código gerado a partir do endereço de internet (IP) e do e-mail, para limitar tentativas repetidas. O IP não é gravado. Na página de assinatura, o Mercado Pago identifica o aparelho para prevenir fraude.</li>
+<li><b>Contagem de visitas:</b> página aberta, origem da visita e um código que muda todo dia, sem gravar o IP. Não usamos pixel de anúncio.</li>
+<li><b>Suporte:</b> as mensagens que você nos envia, para responder.</li>
+<li><b>Contato comercial com empresas:</b> nome, telefone, e-mail e contratos de empresas fornecedoras, a partir do PNCP e de outros dados públicos, para apresentar o serviço. Para não receber mais, responda "sair" ou escreva para o nosso e-mail.</li></ul>
+<h2>Base legal</h2><p>Usamos os dados para cumprir o contrato com o assinante, para cumprir obrigações legais ligadas aos pagamentos e, na segurança, na contagem de visitas e no contato comercial com empresas, por legítimo interesse (Lei 13.709/2018, a LGPD, art. 7º).</p>
+<h2>Com quem compartilhamos</h2><p>Só com quem faz o serviço funcionar: Supabase (banco de dados, em São Paulo), Mercado Pago e Asaas (pagamentos), Brevo (e-mails de acesso), Bird (caixa de suporte e mensagens a empresas), GitHub (hospedagem do site) e Google (letras usadas nas páginas). Alguns podem tratar dados fora do Brasil. Não vendemos dados pessoais.</p>
+<h2>O que fica no seu navegador</h2><p>O navegador guarda a sua sessão do painel, por até 30 dias, a origem da visita e, enquanto você paga, o código do PIX. Você pode apagar isso saindo do painel ou limpando os dados do site.</p>
+<h2>Por quanto tempo</h2><p>Guardamos os dados da conta enquanto ela existir. Registros de pagamento ficam pelo prazo exigido em lei. O link de entrada vale 30 minutos.</p>
+<h2>Seus direitos</h2><p>Você pode pedir confirmação do uso, acesso, correção, portabilidade, informação sobre compartilhamento, oposição e exclusão dos seus dados pelo e-mail <a href="mailto:{CONTATO}">{CONTATO}</a>. Também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>
+<h2>Cadastro de fornecedores</h2><p>A página "Para fornecedores" é de um serviço separado, de intermediação de pedidos de compra. Os dados preenchidos ali servem só para enviar pedidos do seu ramo e região.</p>
+<p class=mu>Versão de 28/12/2026.</p>""", "privacidade.html"))
+    urls.append(pagina("Termos de uso — Licitações no Radar", "Condições de uso do site e do painel do Licitações no Radar.", f"""<h1>Termos de uso</h1>
+<p>Ao assinar ou usar o painel, você concorda com estas condições. O serviço é oferecido por {quem}.</p>
+<h2>O serviço</h2><p>Reunimos editais que estão recebendo propostas no PNCP, organizados por ramo e estado, com filtros, download para Excel e link oficial. É um serviço independente, sem vínculo com o governo ou com o PNCP.</p>
+<h2>O que depende de você</h2><p>Confirme prazo e regras no link oficial antes de enviar proposta: o que vale é o que está publicado no PNCP. A decisão de participar e a proposta são suas. Não enviamos propostas e não garantimos resultado em licitação.</p>
+<h2>Conta</h2><p>O acesso é pelo e-mail usado na assinatura, com link de entrada. Cuide desse e-mail: quem tem acesso a ele entra na sua conta.</p>
+<h2>Planos e pagamento</h2><p>Mensal: {PRECO} no cartão, com renovação automática até você cancelar pelo painel, sem multa. Anual: {ANUAL_MES}/mês, em pagamento único de {ANUAL} no PIX, com 12 meses de acesso e sem renovação automática. Cancelamento, reembolso e contestação seguem as <a href="{BASE}/regras.html">regras</a>.</p>
+<h2>Uso dos dados</h2><p>Os editais são dados públicos. Você pode usar as listas no trabalho da sua empresa. Não é permitido revender o acesso ao painel nem sobrecarregar o serviço com consultas automáticas.</p>
+<h2>Disponibilidade</h2><p>A lista é atualizada todos os dias, mas depende do PNCP. Se a coleta atrasar, a página mostra a data dos dados.</p>
+<h2>Mudanças e lei aplicável</h2><p>Se os termos mudarem, a nova versão aparece aqui, com a data. Vale a lei brasileira, incluindo o Código de Defesa do Consumidor. Dúvidas: <a href="mailto:{CONTATO}">{CONTATO}</a>. Veja também a <a href="{BASE}/privacidade.html">política de privacidade</a>.</p>
+<p class=mu>Versão de 28/12/2026.</p>""", "termos.html"))
     urls.append(pagina("Receba pedidos de compra da sua região — Licitações no Radar",
                        "Fornecedor do Nordeste: receba pedidos de compra do seu ramo e região. Sem mensalidade, você só paga 5% se fechar.",
                        open(os.path.join(RAIZ, "site", "fornecedores-corpo.html"), encoding="utf-8").read(), "fornecedores.html"))

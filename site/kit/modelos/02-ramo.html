@@ -627,7 +627,7 @@ h3{font-weight:700;letter-spacing:.01em}
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <header class="site-header"><div class="wrap"><a class="brand" href="{{URL_HOME}}" aria-label="Licitações no Radar — página inicial"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#logo-mark"/></svg><span>Licitações no Radar<small>Serviço independente</small></span></a><nav class="nav" aria-label="Principal"><a href="{{URL_HOME}}">Início</a><a href="#lista">Editais abertos</a><a href="#comprar">Planilha completa</a></nav><a class="btn btn--sm header-cta" href="#comprar">Liberar oportunidades</a></div></header>
 <main id="conteudo">
-<section class="page-hero hero"><div class="grid-floor" aria-hidden="true"></div><div class="wrap">
+<section class="page-hero hero">{{RADAR}}<div class="grid-floor" aria-hidden="true"></div><div class="wrap">
  <div style="display:grid;gap:18px;align-content:center;position:relative;z-index:2">
   <span class="eyebrow eb-pncp"><b class="pncp">PNCP</b><span>Dados públicos · {{ATUALIZADO}}</span></span>
   <h1>{{TITULO}}</h1>
@@ -677,18 +677,7 @@ h3{font-weight:700;letter-spacing:.01em}
  </div>
 </div></div></section>
 </main>
-<footer class="site-footer"><div class="wrap">
-<div class="cols">
-<div><a class="brand" href="{{URL_HOME}}" aria-label="Licitações no Radar — página inicial"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#logo-mark"/></svg><span>Licitações no Radar<small>Serviço independente</small></span></a><p style="margin-top:14px;max-width:46ch">Todos os dias, os editais abertos no PNCP, conferidos e organizados por ramo e por estado.</p></div>
-<div><h4>Planilhas</h4><ul><li><a href="{{URL_HOME}}#ramos">Oportunidades do meu setor</a></li><li><a href="{{URL_HOME}}#como-funciona">Ver como funciona</a></li></ul></div>
-<div><h4>Ajuda</h4><ul><li><a href="{{URL_HOME}}#faq">Perguntas frequentes</a></li></ul></div>
-</div>
-<div class="legal">
-<p><strong>Serviço independente, dados públicos do PNCP.</strong> O Licitações no Radar não é órgão do governo e não tem vínculo com o Portal Nacional de Contratações Públicas nem com o Mercado Pago.</p>
-<p>Fonte oficial: PNCP — 98,2% dos municípios brasileiros já publicaram no PNCP; os que ainda não publicam têm até 01/04/2027 para se adaptar à Lei 14.133/2021.</p>
-<p>Suporte: <a href="mailto:{{CONTATO}}">{{CONTATO}}</a> — resposta em até 1 dia útil.</p>
-<p>Conferimos cada edital no registro oficial, mas o prazo e as regras valem como publicados no PNCP: confirme sempre no link oficial antes de enviar sua proposta. Entregamos informação organizada; não garantimos resultado em nenhuma licitação.</p>
-</div></div></footer>
+<!--RODAPE-->
 <div class="buybar is-hidden" role="region" aria-label="Comprar a planilha completa"><div class="p"><b>{{PRECO}}</b><span>pagamento único · reembolso em 7 dias</span></div><a class="btn" href="{{LINK_COMPRA}}">Liberar tudo</a></div>
 <script>
 (function(){

@@ -2,7 +2,7 @@
 Uma página por ramo e por ramo+UF com editais abertos de verdade (prévia grátis útil), sitemap e IndexNow.
 Uso: python site/build.py  -> docs/
 """
-import datetime as dt, html, json, os, re, shutil, sys, unicodedata
+import datetime as dt, html, json, math, os, re, shutil, sys, unicodedata
 
 RAIZ = os.path.join(os.path.dirname(__file__), "..")
 CAT = json.load(open(os.path.join(RAIZ, "gerador", "catalogo.json"), encoding="utf-8"))
@@ -98,10 +98,11 @@ def prazo(fim, hoje_iso):
 
 KIT = os.path.join(os.path.dirname(__file__), "kit")
 PREMIUM = open(os.path.join(KIT, "premium.css"), encoding="utf-8").read()  # visual v5 (27/12): camada única de estilo, vale para todas as páginas
+MOVIMENTO_CSS, MOVIMENTO_JS, RODAPE = (open(os.path.join(KIT, f), encoding="utf-8").read() for f in ("movimento.css", "movimento.js", "rodape.html"))  # movimento e rodapé (28/12)
 CONTATO = "contato@editaisnoradar.com.br"  # caixa de contato do serviço, a mesma dos e-mails de divulgação
 REEMBOLSO = (f'Vale para qualquer plano, mensal ou anual: você tem até 7 dias depois do pagamento para pedir, sem explicar o motivo. No mensal, peça com um clique na Área do assinante. '
              f'No anual no PIX, peça por <a href="mailto:{CONTATO}">{CONTATO}</a>. Veja a <a href="{BASE}/regras.html#reembolso">política de reembolso</a>.')  # texto único do reembolso: FAQ da página inicial e de assinar.html; a regra completa fica em regras.html
-EMPRESA = "Holistica Carvalho Marketing Empresarial, CNPJ 36.770.541/0001-46"  # dado pelo Arthur em 28/12/2026; discreto: última linha do rodapé, privacidade e termos
+EMPRESA = "Holistica Carvalho Marketing Empresarial, CNPJ 36.770.541/0001-46"  # dado pelo Arthur em 28/12/2026; discreto: última linha do rodapé (kit/rodape.html), privacidade e termos
 COMO_PAGA = 'O mensal é cobrado no cartão de crédito, pelo Mercado Pago, e você cancela na Área do assinante, em "Cancelar renovação".'
 PIX_PORQUE = "O anual vem no PIX porque o pagamento único libera acesso sem cobrança mensal."
 MUNICIPIOS_PNCP = ("5.468", "5.571")  # municípios que já publicaram no PNCP, de quantos existem (conferido em 26/12/2026; é a conta dos 98,2% do rodapé)
@@ -115,46 +116,58 @@ CORRECOES = [
     ("Arquivo Excel (.xlsx), sem cadastro e sem mensalidade.", "Painel com todos os ramos e estados e download para Excel (.xlsx)."),
     ("<small>pagamento único, sem mensalidade</small>", f"<small style=\"letter-spacing:0;line-height:1.4\">renovação automática, cancele quando quiser. Ou {ANUAL_CURTO}</small>"),
     ("<span>pagamento único · reembolso em 7 dias</span>", "<span>cancele quando quiser</span>"),
-    # plano anual no PIX: rodapé de suporte (todas as páginas) e FAQ da página inicial
-    ('<p>Suporte: <a href="mailto:{{CONTATO}}">{{CONTATO}}</a> — resposta em até 1 dia útil.</p>\n',
-     '<p>Suporte: <a href="mailto:{{CONTATO}}">{{CONTATO}}</a> — resposta em até 1 dia útil.</p>\n'
-     f'<p>Planos: mensal no cartão, {PRECO}, ou <a href="{{{{URL_HOME}}}}assinar-pix.html">anual, {ANUAL_MES}/mês ({ANUAL} no PIX, 12 meses)</a>.</p>\n'),
-    ("não garantimos resultado em nenhuma licitação.</p>", f'não garantimos resultado em nenhuma licitação.</p>\n<p style="font-size:.78rem">{EMPRESA}</p>'),
+    # plano anual no PIX: FAQ da página inicial (o rodapé fica em kit/rodape.html)
     ('<details><summary>Como funciona o reembolso?<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>',
      '<details><summary>Qual a diferença entre mensal e anual?<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>'
      f'<div class="ans"><p>{DIFERENCA}</p></div></details>'
      '<details><summary>Como funciona o reembolso?<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>'),
-    # rodapé/cabeçalho: área do assinante, como funciona e regras precisam ficar a um clique
-    ('<li><a href="{{URL_HOME}}#faq">Perguntas frequentes</a></li></ul>',
-     '<li><a href="{{URL_HOME}}#faq">Perguntas frequentes</a></li><li><a href="{{URL_HOME}}como-funciona.html">Como funciona</a></li>'
-     '<li><a href="{{URL_HOME}}regras.html">Regras e reembolso</a></li><li><a href="{{URL_HOME}}privacidade.html">Política de privacidade</a></li><li><a href="{{URL_HOME}}termos.html">Termos de uso</a></li><li><a href="{{URL_HOME}}fornecedores.html">Para fornecedores</a></li><li><a href="{{URL_HOME}}painel/">Área do assinante</a></li></ul>'),
+    # cabeçalho: área do assinante a um clique
     ('</nav><a class="btn btn--sm header-cta"', '<a href="{{URL_HOME}}fornecedores.html">Para fornecedores</a><a href="{{URL_HOME}}painel/">Área do assinante</a></nav><a class="btn btn--sm header-cta"'),
     # títulos de bloco: CAIXA ALTA (já no kit) com Sora
-    ("</style>", 'h2,h3,h4{font-family:Sora,"Plus Jakarta Sans",system-ui,sans-serif}' + PREMIUM + "</style>"),
+    ("</style>", 'h2,h3,h4{font-family:Sora,"Plus Jakarta Sans",system-ui,sans-serif}' + re.sub(r"/\*.*?\*/\n?", "", PREMIUM + MOVIMENTO_CSS, flags=re.S) + "</style>"),
 ]
-HTML_CRU = {"REEMBOLSO", "GRADE_RAMOS", "GRADE_UFS", "LISTA_EDITAIS", "MENSAGEM", "ABERTOS", "AMOSTRA_HOME"}  # já montados aqui, com escape feito
+HTML_CRU = {"REEMBOLSO", "GRADE_RAMOS", "GRADE_UFS", "LISTA_EDITAIS", "MENSAGEM", "ABERTOS", "AMOSTRA_HOME", "RADAR", "PONTOS", "FAIXA_UF"}  # já montados aqui, com escape feito
+
+
+def pontos(*lugares):
+    """Pontos que acendem quando a varredura do radar passa: (ângulo a partir do alto, distância do centro em %). A volta leva 11 s e começa em 62 graus."""
+    return "".join(f'<i class="pt" style="left:{50 + r * math.sin(math.radians(a)):.1f}%;top:{50 - r * math.cos(math.radians(a)):.1f}%;animation-delay:{(a - 62) % 360 / 360 * 11 - 11:.2f}s"></i>' for a, r in lugares)
+PONTOS = f'<span class="pts" aria-hidden="true">{pontos((20, 44), (75, 47), (118, 45), (165, 43), (212, 46), (262, 47), (300, 44), (342, 40))}</span>'
+RADAR = f'<div class="radar" aria-hidden="true">{pontos((25, 32), (80, 21), (140, 38), (195, 26), (238, 41), (275, 30), (318, 37), (350, 18))}</div>'
+
+
+def faixa_uf(linhas):
+    """Faixa da página inicial: editais abertos por estado, cada edital uma vez. A segunda cópia só fecha a volta da animação."""
+    n = {}
+    for l in linhas:
+        if l["uf"] in UFN and l["uf"] != "BR": n[l["uf"]] = n.get(l["uf"], 0) + 1
+    li = '<li class="fx-t">Editais abertos por estado</li>' + "".join(f'<li>{e(UFN[u])} <b>{q}</b></li>' for u, q in sorted(n.items(), key=lambda x: -x[1]))
+    return f'<div class="faixa-uf" role="region" aria-label="Editais abertos por estado" tabindex="0"><div class="fx"><ul>{li}</ul><ul aria-hidden="true">{li}</ul></div></div>'
 
 
 def kit(modelo, caminho, extra="", main=None, indexar=None, refs=None, **v):
     """Preenche um modelo do kit v4. main= troca o <main> (casca para páginas sem modelo); extra vai antes de </body>;
     refs = [(ramo, gerado_brt)] dos relatórios mostrados na página: liga a faixa de aviso e os textos de data."""
     s = open(os.path.join(KIT, "modelos", modelo), encoding="utf-8").read()
+    s = s.replace("<!--RODAPE-->", RODAPE)
     for a, b in CORRECOES: s = s.replace(a, b, 1 if a == "</style>" else -1)
     if main is not None:
         i, f = s.index('<main id="conteudo"'), s.index("</main>") + 7
         s = s[:i] + f'<main id="conteudo" class="casca"><div class="wrap">{main}</div></main>' + s[f:]
     if indexar: s = s.replace('<meta name="robots" content="noindex,nofollow">', '<meta name="robots" content="index,follow">')
     url = f"{BASE}/{caminho}".replace("/index.html", "/")
-    v.update(URL=url, URL_HOME=f"{BASE}/", CONTATO=CONTATO)
+    v.update(URL=url, URL_HOME=f"{BASE}/", CONTATO=CONTATO, EMPRESA=EMPRESA, PRECO_RODAPE=PRECO, ANUAL_MES_RODAPE=f"{ANUAL_MES}/mês", ANUAL_RODAPE=ANUAL, RADAR=RADAR, PONTOS=PONTOS)
     for k, x in v.items(): s = s.replace("{{" + k + "}}", str(x) if k in HTML_CRU else e(str(x)))
     falta = set(re.findall(r"\{\{[A-Z_]+\}\}", s))
     assert not falta, f"{caminho}: placeholders sem valor {falta}"
     # o ícone embutido do kit tem aspas cruas dentro do href e o navegador o ignora: usa o arquivo publicado
     s = re.sub(r'<link rel="icon"[^\n]*>', f'<link rel="icon" type="image/svg+xml" href="{BASE}/favicon.svg">', s)
+    # a folha das fontes não segura a primeira imagem da página: o texto sai na fonte do aparelho e troca em seguida
+    s = re.sub(r'<link rel="stylesheet" (href="https://fonts\.googleapis[^>]*)>', r"""<link rel="stylesheet" \1 media="print" onload="this.media='all'"><noscript><link rel="stylesheet" \1></noscript>""", s)
     if refs:
         s = re.sub(r"<body[^>]*>", lambda m: m[0] + faixa(refs), s, count=1)
         extra = DATA_JS + f"<script>radarData({json.dumps(refs, ensure_ascii=False)})</script>" + extra
-    s = s.replace("</body>", RASTRO + MP_APARELHO + extra + "</body>")
+    s = s.replace("</body>", f"<script>{MOVIMENTO_JS}</script>" + RASTRO + MP_APARELHO + extra + "</body>")
     p = os.path.join(DOCS, caminho); os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, "w", encoding="utf-8").write(s); return url
 
@@ -754,7 +767,7 @@ def main():
                        GRADE_RAMOS="".join(itens) or "<li>atualizando…</li>", TOTAL_EDITAIS=f"{len(todas):,}".replace(",", "."), TOTAL_VALOR=curto(soma(todas)),
                        N_URGENTES=sum(1 for l in todas if prazo(l["fim_propostas"], HOJE_ISO)), AMOSTRA_HOME=amostra_home(dados, gerado),
                        PRECO_REAIS=PRECO_REAIS, PRECO_CENT=PRECO_CENT, ANUAL=ANUAL, ANUAL_REAIS=ANUAL_REAIS, ANUAL_CENTS=ANUAL_CENTS, ANUAL_DIA=ANUAL_DIA, MES_DIA=MES_DIA,
-                       ANUAL_ECONOMIA=ECONOMIA, CONTA_ANO=CONTA_ANO, QUAL_PLANO=QUAL_PLANO, ANCORA=ancora(refs, todas), N_RAMOS=len(dados), REEMBOLSO=REEMBOLSO, PIX_PORQUE=PIX_PORQUE, COMO_PAGA=COMO_PAGA, SOMA_SETORES=f"{soma_setores:,}".replace(",", "."), N_MUN=MUNICIPIOS_PNCP[0], N_MUN_TOTAL=MUNICIPIOS_PNCP[1], DIA=dia_br(data_ref(refs)), LINHA_PRECO=f"{PRECO} no cartão ou {ANUAL_CURTO}", N_ESTADOS=len(ufs),
+                       ANUAL_ECONOMIA=ECONOMIA, CONTA_ANO=CONTA_ANO, QUAL_PLANO=QUAL_PLANO, ANCORA=ancora(refs, todas), N_RAMOS=len(dados), REEMBOLSO=REEMBOLSO, PIX_PORQUE=PIX_PORQUE, COMO_PAGA=COMO_PAGA, SOMA_SETORES=f"{soma_setores:,}".replace(",", "."), N_MUN=MUNICIPIOS_PNCP[0], N_MUN_TOTAL=MUNICIPIOS_PNCP[1], DIA=dia_br(data_ref(refs)), LINHA_PRECO=f"{PRECO} no cartão ou {ANUAL_CURTO}", N_ESTADOS=len(ufs), FAIXA_UF=faixa_uf(todas),
                        ATUALIZADO=atualizado(refs), ABERTOS=abertos("Editais abertos", refs), refs=refs))
     for a in ("hero.mp4", "hero.jpg", "favicon.svg"):
         os.makedirs(os.path.join(DOCS, "assets"), exist_ok=True); shutil.copy(os.path.join(KIT, "assets", a), os.path.join(DOCS, "assets", a))

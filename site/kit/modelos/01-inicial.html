@@ -636,11 +636,12 @@ h3{font-weight:700;letter-spacing:.01em}
   <p class="hero-note hero-note--free"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Veja grátis uma parte dos editais abertos</span></p>
   <p class="hero-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg><span>Sem cadastro.</span></p>
  </div>
- <div class="herovid"><div class="hv-frame"><video autoplay muted loop playsinline preload="metadata" poster="assets/hero.jpg" aria-label="Um trabalhador de EPI e um empresário conversando em um depósito, olhando um tablet"><source src="assets/hero.mp4" type="video/mp4"></video></div>
+ <div class="herovid">{{PONTOS}}<div class="hv-frame"><video autoplay muted loop playsinline preload="metadata" poster="assets/hero.jpg" aria-label="Um trabalhador de EPI e um empresário conversando em um depósito, olhando um tablet"><source src="assets/hero.mp4" type="video/mp4"></video></div>
 <span class="float-tag float-tag--a"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg> Conferido no PNCP</span><span class="float-tag float-tag--b"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg> {{ATUALIZADO}}</span></div>
 </div></section>
 <section class="bigstats" aria-label="Números do dia"><div class="wrap"><ul><li class="reveal" style="--d:0.00s"><span class="bs-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-landmark"/></svg></span><b data-count="1">{{TOTAL_EDITAIS}}</b>{{ABERTOS}}</li><li class="reveal" style="--d:0.08s"><span class="bs-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg></span><b data-count="1">{{TOTAL_VALOR}}</b><span>em valor estimado nos editais</span></li><li class="reveal" style="--d:0.16s"><span class="bs-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg></span><b data-count="1">{{N_ESTADOS}}</b><span>estados cobertos</span></li><li class="reveal bs-seal" style="--d:.24s"><span class="bs-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg></span><b>PNCP</b><span>fonte oficial dos dados</span><em>Portal Nacional de Contratações Públicas</em></li></ul></div></section>
 
+{{FAIXA_UF}}
 <section id="ramos"><div class="wrap">
  <div class="sec-head reveal"><span class="eyebrow">Passo 1</span><h2>Qual é o seu setor?</h2></div>
  <ul class="grid-cards grid-ramos reveal">{{GRADE_RAMOS}}</ul>
@@ -693,22 +694,11 @@ h3{font-weight:700;letter-spacing:.01em}
   <a class="btn btn--ghost" href="{{URL_HOME}}assinar.html">Ver planos <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></div>
  <div class="reveal"><div class="faq"><details><summary>O que vem na planilha?<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="ans"><p>Para cada edital aberto: órgão, município/UF, modalidade, valor estimado, data de abertura e de encerramento das propostas, objeto completo, link oficial do PNCP e link do sistema onde se envia a proposta.</p></div></details><details><summary>Como funciona o pagamento?<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="ans"><p>O pagamento é único e feito pelo Mercado Pago. Não pedimos cadastro: depois que o pagamento é confirmado, o download da planilha é liberado.</p></div></details><details><summary>Como funciona o reembolso?<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="ans"><p>{{REEMBOLSO}}</p></div></details><details><summary>Com que frequência a planilha é atualizada?<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="ans"><p>Todos os dias buscamos de novo os editais que estão recebendo propostas no PNCP e conferimos cada um no registro oficial. A data da última atualização aparece no topo de cada página.</p><p>Prazos podem mudar depois da publicação. Por isso, confirme sempre no link oficial do PNCP antes de enviar sua proposta.</p></div></details><details><summary>Vocês são do governo?<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="ans"><p>Não. O Licitações no Radar é um serviço independente que organiza dados públicos do PNCP. Não temos vínculo com o governo, com o PNCP ou com os órgãos que publicam os editais. Usamos os dados públicos do PNCP, a fonte oficial das contratações. 98,2% dos municípios já publicaram lá; o restante tem prazo legal até 01/04/2027.</p></div></details><details><summary>Em que formato recebo os dados?<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="ans"><p>Em planilha Excel (.xlsx), que abre também em Google Planilhas e em outros programas de planilha. Você filtra, ordena e usa como quiser no seu computador ou celular.</p></div></details></div></div>
 </div></section>
-<section style="padding-block:0"><div class="wrap"><div class="cta-band reveal">
+<section style="padding-block:0"><div class="wrap"><div class="cta-band reveal">{{RADAR}}
 <div><h2>Seu próximo contrato pode estar aqui.</h2><p style="margin-top:10px">Todos os setores e estados num painel, com filtros e Excel.</p><p class="cta-preco">{{LINHA_PRECO}}</p></div>
 <div class="row"><a class="btn btn--light" href="{{URL_HOME}}assinar.html">Começar a crescer agora <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></div></div></div></section>
 </main>
-<footer class="site-footer"><div class="wrap">
-<div class="cols">
-<div><a class="brand" href="{{URL_HOME}}" aria-label="Licitações no Radar — página inicial"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#logo-mark"/></svg><span>Licitações no Radar<small>Serviço independente</small></span></a><p style="margin-top:14px;max-width:46ch">Todos os dias, os editais abertos no PNCP, conferidos e organizados por ramo e por estado.</p></div>
-<div><h4>Planilhas</h4><ul><li><a href="{{URL_HOME}}#ramos">Oportunidades do meu setor</a></li><li><a href="{{URL_HOME}}#como-funciona">Ver como funciona</a></li></ul></div>
-<div><h4>Ajuda</h4><ul><li><a href="{{URL_HOME}}#faq">Perguntas frequentes</a></li></ul></div>
-</div>
-<div class="legal">
-<p><strong>Serviço independente, dados públicos do PNCP.</strong> O Licitações no Radar não é órgão do governo e não tem vínculo com o Portal Nacional de Contratações Públicas nem com o Mercado Pago.</p>
-<p>Fonte oficial: PNCP — 98,2% dos municípios brasileiros já publicaram no PNCP; os que ainda não publicam têm até 01/04/2027 para se adaptar à Lei 14.133/2021.</p>
-<p>Suporte: <a href="mailto:{{CONTATO}}">{{CONTATO}}</a> — resposta em até 1 dia útil.</p>
-<p>Conferimos cada edital no registro oficial, mas o prazo e as regras valem como publicados no PNCP: confirme sempre no link oficial antes de enviar sua proposta. Entregamos informação organizada; não garantimos resultado em nenhuma licitação.</p>
-</div></div></footer>
+<!--RODAPE-->
 <script>
 (function(){
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;

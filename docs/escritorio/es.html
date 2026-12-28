@@ -19,7 +19,7 @@
 <link rel="icon" type="image/svg+xml" href="https://licitacoesnoradar.com.br/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap"></noscript>
 <script>document.documentElement.className+=' js'</script>
 <style>
 /* Licitações no Radar — v4: claro, formal, futurista sem exagero */
@@ -617,9 +617,6 @@ h3{font-weight:700;letter-spacing:.01em}
 .site-footer{padding-bottom:40px}.has-buybar .site-footer{padding-bottom:130px}
 @media(max-width:560px){.resend-row .btn{width:100%}}
 h2,h3,h4{font-family:Sora,"Plus Jakarta Sans",system-ui,sans-serif}
-/* ===== v5 premium: camada única sobre o kit, em todas as páginas =====
-   Duas cores (azul-marinho e dourado), ícones de traço limpo, painéis únicos no lugar de caixas dentro de caixas.
-   Para voltar ao visual anterior, basta tirar este arquivo da montagem (PREMIUM em site/build.py). */
 :root{--bg:#f6f7fa;--bg-2:#eceff5;--navy:#0a1a33;--navy-2:#132b52;--noite:#061226;--tx:#101d33;--tx-2:#42506a;--mut:#5b6880;--line:#e1e6ef;--line-2:#cbd4e3;
  --ouro:#d9a83f;--ouro-c:#f6dc9c;--ouro-e:#805a0c;--bl:#1d4488;--bl-d:#17376f;--cy:#d9a83f;--cta:#e6b450;--cta-d:#d9a83f;--cta-tx:#171003;
  --grad:linear-gradient(110deg,#c99632,#efcf86);--r:12px;--r-lg:18px;--sh:0 1px 2px rgba(10,26,51,.05),0 10px 28px -18px rgba(10,26,51,.22);--sh-2:0 34px 70px -36px rgba(10,26,51,.45)}
@@ -631,13 +628,11 @@ h2{letter-spacing:-.015em;line-height:1.12}
 :focus-visible{outline-color:var(--ouro)}
 #faixa-data:not([style*="800"]){font-size:.8rem!important;font-weight:500!important;line-height:1.45;padding:8px 16px!important}
 
-/* cabeçalho */
 .site-header{background:rgba(255,255,255,.92)}
 .brand{white-space:nowrap}.nav{gap:24px}.nav a{white-space:nowrap;font-size:.86rem}.site-header .btn{white-space:nowrap}
 @media(min-width:900px) and (max-width:1199px){.nav{gap:16px}.nav a{font-size:.8rem}.brand small{display:none}.btn.header-cta{padding-inline:14px;font-size:.7rem}}
 @media(min-width:900px) and (max-width:1039px){.btn.header-cta{display:none}}
 
-/* botões */
 .btn,.btn--light{border-radius:12px;font-weight:700;letter-spacing:.035em;background:linear-gradient(180deg,#f4d07f,#dfab42);color:var(--cta-tx);box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 14px 26px -16px rgba(180,130,30,.9)}
 .btn:hover,.btn--light:hover{background:linear-gradient(180deg,#f9dc98,#e6b450);color:var(--cta-tx);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 20px 30px -16px rgba(180,130,30,.95)}
 .btn--ghost,.btn--ghost:hover{background:#fff;color:var(--navy);box-shadow:0 0 0 1.5px var(--line-2) inset}.btn--ghost:hover{box-shadow:0 0 0 1.5px var(--navy) inset}
@@ -645,14 +640,12 @@ h2{letter-spacing:-.015em;line-height:1.12}
 .hero .btn--ghost:hover,.planos .btn--ghost:hover{background:rgba(255,255,255,.08);color:#fff;box-shadow:0 0 0 1.5px var(--ouro-c) inset}
 .btn--sm{border-radius:10px}
 
-/* ícones: uma peça só, traço dourado sobre azul-marinho */
 .i4 .cube,.card-ramo:hover .i4 .cube,.tilt:hover .i4 .cube{animation:none;transform:none}
 .i4 .l1,.i4 .l2{display:none}
 .i4 .tile{transform:none;border:0;border-radius:12px;background:linear-gradient(150deg,#1a3866,#0a1a33);box-shadow:0 1px 0 rgba(255,255,255,.16) inset,0 10px 18px -12px rgba(10,26,51,.8)}
 .i4 .l3{transform:none;inset:24%;width:52%;height:52%;stroke:#f1cf85;stroke-width:1.7}
 .i4--sm{--s:40px}
 
-/* fundos escuros */
 .hero,.dark,.cta-band,.buy-side,.site-footer{animation:none;background-size:auto}
 .hero{background:radial-gradient(760px 460px at 82% 30%,rgba(217,168,63,.17),transparent 70%),radial-gradient(900px 600px at 0 0,#16315d,transparent 70%),var(--noite)}
 .dark,.cta-band,.buy-side{background:radial-gradient(720px 420px at 85% 15%,rgba(217,168,63,.13),transparent 70%),linear-gradient(165deg,#0d2344,var(--noite))}
@@ -665,7 +658,6 @@ h2{letter-spacing:-.015em;line-height:1.12}
 .hero .hero-note .ico{color:var(--ouro-c)!important}.hero-copy{position:relative;z-index:1}
 .pncp{animation:none;box-shadow:none;border-radius:6px;background:var(--ouro-c)}
 
-/* assinatura visual: varredura de radar */
 .radar{position:absolute;pointer-events:none;border-radius:50%;aspect-ratio:1;background:
  repeating-radial-gradient(circle closest-side,transparent 0 calc(20% - 1px),rgba(246,220,156,.17) calc(20% - 1px) 20%)}
 .radar::before,.herovid::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 62deg,transparent 0 80%,rgba(246,220,156,.1) 99.7%,rgba(246,220,156,.34) 100%);animation:varre 11s linear infinite}
@@ -674,7 +666,6 @@ h2{letter-spacing:-.015em;line-height:1.12}
 .herovid::after{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:128%;aspect-ratio:1;margin:-64% 0 0 -64%;border-radius:50%;background:repeating-radial-gradient(circle closest-side,transparent 0 calc(20% - 1px),rgba(246,220,156,.14) calc(20% - 1px) 20%)}
 .herovid{z-index:0}.hv-frame,.float-tag{z-index:1}
 
-/* números: um painel só, subindo sobre o topo */
 .hero:not(.page-hero){padding-bottom:96px}
 .bigstats{margin-top:-58px;padding-block:0 8px;z-index:3}
 .bigstats ul{gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh-2)}
@@ -683,7 +674,6 @@ h2{letter-spacing:-.015em;line-height:1.12}
 .bigstats b,.bs-seal b{font-family:Sora,sans-serif;font-weight:700;font-size:clamp(1.55rem,3vw,2.3rem);color:var(--navy);-webkit-text-fill-color:var(--navy);letter-spacing:-.03em}
 .bigstats li>span:not(.bs-ico){text-transform:none;letter-spacing:0;font-weight:500;font-size:.88rem;margin-top:4px}.bs-seal em{display:none}
 
-/* setores e estados */
 .grid-cards>li{display:grid}.grid-ramos{grid-auto-rows:1fr}
 .card-ramo,.grid-ramos .card-ramo{border-radius:var(--r-lg);box-shadow:none}
 .card-ramo:hover{border-color:var(--ouro);box-shadow:0 26px 40px -30px rgba(10,26,51,.6)}
@@ -696,27 +686,23 @@ h2{letter-spacing:-.015em;line-height:1.12}
 .grid-ramos .card-ramo::after{content:"";position:absolute;right:24px;top:40px;width:9px;height:9px;border:solid var(--ouro-e);border-width:1.8px 1.8px 0 0;transform:rotate(45deg);transition:transform .3s var(--ease)}.grid-ramos .card-ramo:hover::after{transform:translateX(4px) rotate(45deg)}
 .card-uf{min-height:0}.card-uf .uf{font-family:Sora,sans-serif;font-weight:700;background:none;color:var(--navy);-webkit-text-fill-color:var(--navy)}
 
-/* painel ilustrado */
 .led{padding:1px;box-shadow:0 50px 90px -40px #000;background:rgba(246,220,156,.5)}.led::before,.led::after{display:none}
 .led,.led-in,.led .dash{border-radius:16px}.dash-btn{border-radius:8px;animation:none}
 .dash-row,.dash-row:nth-child(n){box-shadow:none;background:#fff}
 .dash-nota{position:relative;z-index:1}
 .checks .ico,.buy-main li .ico{color:var(--ouro)}.dark .checks .ico{color:var(--ouro-c)}
 
-/* garantias: faixa única */
 .trust2{padding-block:40px 0}
 .trust2-box,.trust2-box:hover{padding:0;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--line);overflow:hidden;box-shadow:none}
 .trust2-tag{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);transform:none}
 .trust2 ul{gap:1px}.trust2 li{border:0;border-radius:0;padding:20px 22px;gap:14px}
 .trust2 strong{font-size:.8rem;letter-spacing:.02em;font-weight:700}.trust2 li span{font-size:.8rem;line-height:1.4}
 
-/* antes de comprar */
 .asksec{background:none}
 .q3{border-radius:var(--r-lg);box-shadow:none;padding:26px 24px}.q3::before,.q3::after{display:none}
 .q3-ico{width:auto;height:auto;background:none;box-shadow:none;place-items:start;margin-bottom:6px}.q3 .i4{--s:48px}
 .q3-n{-webkit-text-stroke:0;color:var(--ouro-e);font-size:.82rem;font-weight:600;right:24px;top:28px}
 
-/* planos */
 #planos,#ramos,#faq,#como-funciona,#lista,#comprar{scroll-margin-top:64px}
 .planos{position:relative;overflow:hidden;color:#dbe4f4;padding-block:88px;background:radial-gradient(900px 520px at 26% 46%,rgba(217,168,63,.16),transparent 68%),linear-gradient(170deg,#0d2344,var(--noite) 70%)}
 .planos .radar{width:min(1080px,190vw);left:50%;top:52%;transform:translate(-50%,-50%)}
@@ -741,7 +727,6 @@ h2{letter-spacing:-.015em;line-height:1.12}
 @media(min-width:620px){.pl-inc{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:860px){.pl-grade{grid-template-columns:1.25fr 1fr;gap:22px;align-items:center}.pl{padding:34px 34px}.pl--ouro{padding:46px 44px;gap:20px}.pl-inc{grid-template-columns:repeat(3,1fr)}}
 
-/* dúvidas, chamada final, compra */
 .faqsec{border-top:0}.faqsec .faq{gap:0}.faqsec .faq details,.faqsec .faq details[open]{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none}
 .faq summary,.faqsec .faq summary{padding:16px 2px;min-height:62px;font-weight:700;font-size:.88rem;letter-spacing:.015em}.faq summary .ico{color:var(--ouro-e)}.faqsec .faq .ans{padding:0 2px 20px}
 .faqsec+section{padding-top:64px!important}
@@ -749,7 +734,6 @@ h2{letter-spacing:-.015em;line-height:1.12}
 .buy,.lock-cta{border-radius:22px}.lock-cta{border-color:var(--ouro)}.price{font-family:Sora,sans-serif;font-weight:700;letter-spacing:-.03em}.fields span{border-radius:6px;background:var(--bg-2)}
 .edital{box-shadow:none}.edital::before{width:3px}.edital:hover{border-color:var(--ouro)}.stat--em b{color:var(--navy)}
 
-/* páginas sem modelo: assinatura, painel, regras (o CSS delas vem no corpo, por isso o seletor mais forte) */
 main.casca{--ac:var(--bl);--ac-h:var(--bl-d);--ac2:#eef2f9;--hd:#0a1a33}
 main.casca .cta{border-radius:12px;box-shadow:none;font-family:inherit}
 main.casca .kpi.dest b{color:var(--ouro-c)}main.casca .kpi.dest span{color:#c6d1e4}
@@ -776,11 +760,75 @@ main.casca .ck-fine{color:#5b6880}
  .herovid::before,.herovid::after{width:112%;margin:-56% 0 0 -56%}
 }
 @media(prefers-reduced-motion:reduce){.pl--ouro .pl-num{background-position:50% 0}}
-/* lista curta não tem cartões desfocados: a chamada de compra vem abaixo, sem cobrir o último edital */
 .lista:not(.is-locked)+.lock-cta{margin-top:18px}
-/* lista grátis em dois blocos e número do edital no cartão */
 .lista-tit{display:grid;gap:4px;margin-top:4px}.lista-tit:not(:first-child){margin-top:26px}.lista-tit h3{font-size:1.1rem;color:var(--navy)}.lista-tit p{margin:0;color:var(--tx-2);font-size:.92rem}
 .edital-foot{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}.edital-num{color:var(--tx-2);font-size:.86rem;font-weight:600}
+
+.site-footer .radar{width:640px;right:-240px;bottom:-330px;opacity:.5}
+.site-footer .rd{display:grid;grid-template-columns:1fr 1fr;gap:28px 20px;margin-bottom:22px}
+.site-footer .rd ul{margin-top:6px;gap:0}.site-footer .rd li a{font-size:.92rem;line-height:1.3;transition:color .2s,transform .25s var(--ease)}
+.site-footer .rd li small{display:block;font-size:.76rem;color:#8fa6c8}.site-footer .rd li:has(small) a{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}
+.rd-marca,.rd-regras{grid-column:1/-1}.rd-sup{margin-top:12px;display:grid}.rd-sup span{font-size:.82rem;color:#8fa6c8}.site-footer .rd-sup a{color:#fff;font-weight:600;justify-self:start}
+.rd-regras ul{display:flex!important;flex-wrap:wrap;column-gap:24px!important}
+.site-footer .legal{gap:8px;padding-top:18px;font-size:.78rem;line-height:1.5}.legal .rd-emp{font-size:.74rem;color:#8093b3}
+@media(hover:hover){.site-footer .rd li a:hover{transform:translateX(4px)}}
+@media(min-width:900px){.site-footer .rd{grid-template-columns:1.7fr 1.2fr 1fr .8fr;gap:32px}.rd-marca,.rd-regras{grid-column:auto}.rd-regras ul{display:grid!important}.site-footer .legal p{max-width:none}}
+.faixa-uf{margin-top:34px;overflow:hidden;border-block:1px solid var(--line);background:#fff}
+.faixa-uf .fx{display:flex;width:max-content}.faixa-uf ul{list-style:none;display:flex;margin:0;padding:0;flex:none}
+.faixa-uf li{display:flex;align-items:baseline;gap:7px;padding:15px 22px;white-space:nowrap;font-size:.88rem;color:var(--tx-2);border-right:1px solid var(--line)}
+.faixa-uf b{font-family:Sora,sans-serif;color:var(--navy);font-weight:700}.faixa-uf .fx-t{color:var(--ouro-e);font-weight:700}
+.faixa-uf+section{padding-top:52px}
+@media(prefers-reduced-motion:reduce){.faixa-uf{overflow-x:auto}.faixa-uf ul+ul{display:none}}
+.pt{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--ouro-c);opacity:.25}
+.page-hero>.radar{width:min(720px,150vw);right:-150px;top:50%;margin-top:max(-360px,-75vw);opacity:.75}
+.page-hero.hero{position:relative;overflow:hidden}
+.cta-band .radar{width:620px;right:-180px;top:50%;margin-top:-310px}.cta-band>div:not(.radar){position:relative;z-index:1}
+.herovid .pts{position:absolute;z-index:-1;left:50%;top:50%;width:128%;aspect-ratio:1;margin:-64% 0 0 -64%}
+@media(max-width:560px){.herovid .pts{width:112%;margin:-56% 0 0 -56%}}
+@media(prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ .site-header{view-transition-name:topo}
+ .fx{animation:corre 70s linear infinite}.faixa-uf:hover .fx,.faixa-uf.fora .fx{animation-play-state:paused}
+ @keyframes corre{to{transform:translateX(-50%)}}
+ .pt{animation:acende 11s linear infinite}
+ @keyframes acende{0%{opacity:1;transform:scale(1.9)}9%{opacity:.95;transform:scale(1)}60%,99%{opacity:.18;transform:scale(1)}100%{opacity:1;transform:scale(1.9)}}
+  .hero::before,.dark::before{content:"";display:block;position:absolute;inset:-20%;pointer-events:none;-webkit-mask:none;mask:none;background:radial-gradient(closest-side,rgba(74,124,214,.26),transparent) 0 0/60% 70% no-repeat;animation:passeia 19s ease-in-out infinite alternate}
+ @keyframes passeia{from{transform:translate(-6%,-4%)}to{transform:translate(48%,26%)}}
+  .hero-copy>*,.page-hero .wrap>div:first-of-type>*{animation:entra .8s var(--ease) backwards}
+ .hero-copy>:nth-child(2),.page-hero .wrap>div:first-of-type>:nth-child(2){animation-delay:.05s}.hero-copy>:nth-child(3),.page-hero .wrap>div:first-of-type>:nth-child(3){animation-delay:.1s}
+ .hero-copy>:nth-child(n+4),.page-hero .wrap>div:first-of-type>:nth-child(n+4){animation-delay:.16s}
+ @keyframes entra{from{transform:translateY(26px)}}
+ .float-tag--a{animation:boia 6s ease-in-out infinite}.float-tag--b{animation:boia 7s ease-in-out -3s infinite}
+ @keyframes boia{50%{transform:translateY(-9px)}}
+ .hero-actions .btn .ico,.cta-band .btn .ico{animation:seta 2.4s var(--ease) infinite}@keyframes seta{0%,55%,100%{transform:none}28%{transform:translateX(6px)}}
+ .hero-actions .btn::before,.pl--ouro .btn::before,.cta-band .btn::before,.lock-cta .btn::before{animation:brilha 5s ease-in-out infinite}
+ @keyframes brilha{0%,62%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+  .mv{opacity:0}.mv-in{animation:sobe .75s var(--ease) backwards;animation-delay:var(--mvd,0s)}
+ @keyframes sobe{from{opacity:0;transform:translateY(34px) scale(.97)}}
+ .js .grid-cards.reveal,.js .trust2 li.reveal{opacity:1;transform:none}
+ .js .sec-head.reveal{transform:none}.js .sec-head.in h2{animation:abre .9s var(--ease) backwards}
+ @keyframes abre{from{clip-path:inset(0 0 100% 0);transform:translateY(28px)}to{clip-path:inset(0 0 -20% 0)}}
+ .sec-head .eyebrow::before{transform-origin:0 50%}.js .sec-head.in .eyebrow::before{animation:risca 1s var(--ease) .15s backwards}@keyframes risca{from{transform:scaleX(0)}}
+  .mv-in .i4 .l3,.in .i4 .l3,.reveal.in>.i4 .l3{stroke-dasharray:70;animation:desenha 1.5s ease-out calc(var(--mvd,0s) + .15s) backwards}
+ @keyframes desenha{from{stroke-dashoffset:70}to{stroke-dashoffset:0}}
+ .checks li{transition:opacity .5s,transform .6s var(--ease)}.js .reveal:not(.in) .checks li{opacity:0;transform:translateX(-18px)}
+ .checks li:nth-child(1){transition-delay:.25s}.checks li:nth-child(2){transition-delay:.45s}.checks li:nth-child(3){transition-delay:.65s}
+  .dash-table{position:relative;overflow:hidden}
+ .dash-table::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 0 72%,rgba(217,168,63,.2) 99%,rgba(217,168,63,.75) 100%);animation:le 6s ease-in-out infinite}
+ @keyframes le{0%{transform:translateY(-101%)}70%,100%{transform:translateY(101%)}}
+ .k-hot{animation:pulsa 3s ease-in-out infinite}@keyframes pulsa{50%{transform:scale(1.045)}}
+ @supports(animation-timeline:view()){
+  .led{animation:deita linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
+  @keyframes deita{from{transform:perspective(1100px) rotateX(20deg) scale(.93)}to{transform:perspective(1100px)}}
+  .site-header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--grad);transform-origin:0 50%;animation:avanca linear both;animation-timeline:scroll(root)}
+  @keyframes avanca{from{transform:scaleX(0)}}
+ }
+  .card-ramo .i4,.q3 .i4{transition:transform .45s var(--ease)}.card-ramo:hover .i4,.q3:hover .i4{transform:translateY(-4px) scale(1.08)}
+ .edital:hover{transform:translateY(-4px)}
+ .pl{transition:opacity .7s var(--ease),transform .7s var(--ease),border-color .3s}.pl:hover{border-color:rgba(246,220,156,.6)}
+  @supports selector(::details-content){.faq{interpolate-size:allow-keywords}.faq details::details-content{height:0;overflow:clip;opacity:0;transition:height .4s var(--ease),opacity .35s,content-visibility .4s allow-discrete}.faq details[open]::details-content{height:auto;opacity:1}}
+}
+@media print{.mv{opacity:1!important}}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Licitações de Material de escritório e expediente em Espírito Santo","description":"4 editais de material de escritório e expediente em Espírito Santo recebendo propostas. Prazo, órgão e link oficial.","brand":{"@type":"Brand","name":"Licitações no Radar"},"offers":{"@type":"Offer","url":"https://licitacoesnoradar.com.br/escritorio/es.html","price":"59.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"}}
@@ -792,7 +840,7 @@ main.casca .ck-fine{color:#5b6880}
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <header class="site-header"><div class="wrap"><a class="brand" href="https://licitacoesnoradar.com.br/" aria-label="Licitações no Radar — página inicial"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#logo-mark"/></svg><span>Licitações no Radar<small>Serviço independente</small></span></a><nav class="nav" aria-label="Principal"><a href="https://licitacoesnoradar.com.br/">Início</a><a href="#lista">Editais abertos</a><a href="#comprar">Planilha completa</a><a href="https://licitacoesnoradar.com.br/fornecedores.html">Para fornecedores</a><a href="https://licitacoesnoradar.com.br/painel/">Área do assinante</a></nav><a class="btn btn--sm header-cta" href="#comprar">Liberar oportunidades</a></div></header>
 <main id="conteudo">
-<section class="page-hero hero"><div class="grid-floor" aria-hidden="true"></div><div class="wrap">
+<section class="page-hero hero"><div class="radar" aria-hidden="true"><i class="pt" style="left:63.5%;top:21.0%;animation-delay:-1.13s"></i><i class="pt" style="left:70.7%;top:46.4%;animation-delay:-10.45s"></i><i class="pt" style="left:74.4%;top:79.1%;animation-delay:-8.62s"></i><i class="pt" style="left:43.3%;top:75.1%;animation-delay:-6.94s"></i><i class="pt" style="left:15.2%;top:71.7%;animation-delay:-5.62s"></i><i class="pt" style="left:20.1%;top:47.4%;animation-delay:-4.49s"></i><i class="pt" style="left:25.2%;top:22.5%;animation-delay:-3.18s"></i><i class="pt" style="left:46.9%;top:32.3%;animation-delay:-2.20s"></i></div><div class="grid-floor" aria-hidden="true"></div><div class="wrap">
  <div style="display:grid;gap:18px;align-content:center;position:relative;z-index:2">
   <span class="eyebrow eb-pncp"><b class="pncp">PNCP</b><span>Dados públicos · Atualizado em 28/12/2026 às 06:31</span></span>
   <h1>Licitações de Material de escritório e expediente em Espírito Santo</h1>
@@ -899,20 +947,20 @@ main.casca .ck-fine{color:#5b6880}
  </div>
 </div></div></section>
 </main>
-<footer class="site-footer"><div class="wrap">
-<div class="cols">
-<div><a class="brand" href="https://licitacoesnoradar.com.br/" aria-label="Licitações no Radar — página inicial"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#logo-mark"/></svg><span>Licitações no Radar<small>Serviço independente</small></span></a><p style="margin-top:14px;max-width:46ch">Todos os dias, os editais abertos no PNCP, conferidos e organizados por ramo e por estado.</p></div>
-<div><h4>Planilhas</h4><ul><li><a href="https://licitacoesnoradar.com.br/#ramos">Oportunidades do meu setor</a></li><li><a href="https://licitacoesnoradar.com.br/#como-funciona">Ver como funciona</a></li></ul></div>
-<div><h4>Ajuda</h4><ul><li><a href="https://licitacoesnoradar.com.br/#faq">Perguntas frequentes</a></li><li><a href="https://licitacoesnoradar.com.br/como-funciona.html">Como funciona</a></li><li><a href="https://licitacoesnoradar.com.br/regras.html">Regras e reembolso</a></li><li><a href="https://licitacoesnoradar.com.br/privacidade.html">Política de privacidade</a></li><li><a href="https://licitacoesnoradar.com.br/termos.html">Termos de uso</a></li><li><a href="https://licitacoesnoradar.com.br/fornecedores.html">Para fornecedores</a></li><li><a href="https://licitacoesnoradar.com.br/painel/">Área do assinante</a></li></ul></div>
+<footer class="site-footer"><div class="radar" aria-hidden="true"></div><div class="wrap">
+<div class="rd">
+<div class="rd-marca"><a class="brand" href="https://licitacoesnoradar.com.br/" aria-label="Licitações no Radar — página inicial"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#logo-mark"/></svg><span>Licitações no Radar<small>Serviço independente</small></span></a>
+<p class="rd-sup"><span>Suporte em até 1 dia útil</span><a href="mailto:contato@editaisnoradar.com.br">contato@editaisnoradar.com.br</a></p></div>
+<nav aria-label="Planos"><h4>Planos</h4><ul><li><a href="https://licitacoesnoradar.com.br/assinar.html">Mensal, R$ 59,90/mês</a></li><li><a href="https://licitacoesnoradar.com.br/assinar-pix.html">Anual, R$ 49,75/mês<small>R$ 597 no PIX, 12 meses</small></a></li><li><a href="https://licitacoesnoradar.com.br/painel/">Área do assinante</a></li></ul></nav>
+<nav aria-label="Conheça"><h4>Conheça</h4><ul><li><a href="https://licitacoesnoradar.com.br/#ramos">Setores</a></li><li><a href="https://licitacoesnoradar.com.br/como-funciona.html">Como funciona</a></li><li><a href="https://licitacoesnoradar.com.br/#faq">Dúvidas</a></li><li><a href="https://licitacoesnoradar.com.br/fornecedores.html">Para fornecedores</a></li></ul></nav>
+<nav class="rd-regras" aria-label="Regras"><h4>Regras</h4><ul><li><a href="https://licitacoesnoradar.com.br/regras.html">Reembolso</a></li><li><a href="https://licitacoesnoradar.com.br/termos.html">Termos</a></li><li><a href="https://licitacoesnoradar.com.br/privacidade.html">Privacidade</a></li></ul></nav>
 </div>
 <div class="legal">
-<p><strong>Serviço independente, dados públicos do PNCP.</strong> O Licitações no Radar não é órgão do governo e não tem vínculo com o Portal Nacional de Contratações Públicas nem com o Mercado Pago.</p>
-<p>Fonte oficial: PNCP — 98,2% dos municípios brasileiros já publicaram no PNCP; os que ainda não publicam têm até 01/04/2027 para se adaptar à Lei 14.133/2021.</p>
-<p>Suporte: <a href="mailto:contato@editaisnoradar.com.br">contato@editaisnoradar.com.br</a> — resposta em até 1 dia útil.</p>
-<p>Planos: mensal no cartão, R$ 59,90/mês, ou <a href="https://licitacoesnoradar.com.br/assinar-pix.html">anual, R$ 49,75/mês (R$ 597 no PIX, 12 meses)</a>.</p>
-<p>Conferimos cada edital no registro oficial, mas o prazo e as regras valem como publicados no PNCP: confirme sempre no link oficial antes de enviar sua proposta. Entregamos informação organizada; não garantimos resultado em nenhuma licitação.</p>
-<p style="font-size:.78rem">Holistica Carvalho Marketing Empresarial, CNPJ 36.770.541/0001-46</p>
+<p>Dados públicos do PNCP, sem vínculo com o governo, com o PNCP ou com o Mercado Pago. Confirme prazo e regras no link oficial antes de enviar a proposta. Não garantimos resultado em nenhuma licitação.</p>
+<p>98,2% dos municípios já publicaram no PNCP. Os demais têm até 01/04/2027 (Lei 14.133/2021).</p>
+<p class="rd-emp">Holistica Carvalho Marketing Empresarial, CNPJ 36.770.541/0001-46</p>
 </div></div></footer>
+
 <div class="buybar is-hidden" role="region" aria-label="Comprar a planilha completa"><div class="p"><b>R$ 59,90/mês</b><span>cancele quando quiser</span></div><a class="btn" href="https://licitacoesnoradar.com.br/assinar.html?ramo=escritorio&amp;uf=ES">Liberar tudo</a></div>
 <script>
 (function(){
@@ -983,7 +1031,31 @@ main.casca .ck-fine{color:#5b6880}
   $('[data-back]').forEach(function(b){b.addEventListener('click',function(){if(history.length>1)history.back();else location.reload()})});
 })();
 </script>
-<script>(function(){try{if(localStorage.getItem('radar_eu'))return;var q=new URLSearchParams(location.search),h='';try{h=document.referrer?new URL(document.referrer).hostname:''}catch(e){}var x=h&&h!==location.hostname?(/google|bing|duckduckgo|yahoo/.test(h)?'busca':/whatsapp/.test(h)?'whatsapp':/facebook|instagram|linkedin|t\.co/.test(h)?'social':/mail|outlook|live\.com/.test(h)?'email':'outro site'):'';var o=q.get('utm_source')||x||sessionStorage.getItem('radar_o')||'direto';sessionStorage.setItem('radar_o',o);navigator.sendBeacon('https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar?acao=visita',new Blob([JSON.stringify({p:location.pathname,o:o,r:h})],{type:'text/plain'}))}catch(e){}})()</script><script src="https://www.mercadopago.com/v2/security.js" view="checkout" async></script><script>
+<script>(function(){
+  var d=document;
+  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  // Só esconde o que ainda está abaixo da tela: nada pisca na abertura e, sem JavaScript, tudo aparece.
+  var alvo='.grid-cards>li,.trust2 li,.edital:not(.locked),.lock-cta,.faq details,.site-footer .rd>*';
+  if(!/\/(painel\/|fornecedores|assinar)/.test(location.pathname))alvo+=',main.casca h2,main.casca ol>li';
+  var visto=new WeakSet();
+  var io=new IntersectionObserver(function(es){
+    var n=0;
+    es.forEach(function(x){
+      var el=x.target;
+      if(x.isIntersecting){
+        io.unobserve(el);
+        if(el.classList.contains('mv')){el.style.setProperty('--mvd',Math.min(n++,7)*.07+'s');el.classList.remove('mv');el.classList.add('mv-in')}
+      }else if(!visto.has(el)&&x.boundingClientRect.top>0)el.classList.add('mv');
+      visto.add(el);
+    });
+  },{rootMargin:'0px 0px -3% 0px'});
+  [].forEach.call(d.querySelectorAll(alvo),function(el){io.observe(el)});
+  d.addEventListener('animationend',function(e){if(e.animationName==='sobe')e.target.classList.remove('mv-in')});
+  // Fora da tela, a faixa para.
+  var f=d.querySelector('.faixa-uf');
+  if(f)new IntersectionObserver(function(es){f.classList.toggle('fora',!es[es.length-1].isIntersecting)}).observe(f);
+})();
+</script><script>(function(){try{if(localStorage.getItem('radar_eu'))return;var q=new URLSearchParams(location.search),h='';try{h=document.referrer?new URL(document.referrer).hostname:''}catch(e){}var x=h&&h!==location.hostname?(/google|bing|duckduckgo|yahoo/.test(h)?'busca':/whatsapp/.test(h)?'whatsapp':/facebook|instagram|linkedin|t\.co/.test(h)?'social':/mail|outlook|live\.com/.test(h)?'email':'outro site'):'';var o=q.get('utm_source')||x||sessionStorage.getItem('radar_o')||'direto';sessionStorage.setItem('radar_o',o);navigator.sendBeacon('https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar?acao=visita',new Blob([JSON.stringify({p:location.pathname,o:o,r:h})],{type:'text/plain'}))}catch(e){}})()</script><script src="https://www.mercadopago.com/v2/security.js" view="checkout" async></script><script>
 function radarData(refs){
   if(!refs.length)return;
   const agora=new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16), hoje=agora.slice(0,10);

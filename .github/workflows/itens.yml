@@ -1,0 +1,25 @@
+name: itens
+
+# Robô sem IA: itens dos editais abertos que o painel mostra (hoje Alimentos de MG), do PNCP para radar.edital_itens.
+# Roda quando o radar-diario termina, com um horário de reserva. Fica no mesmo grupo dos resultados: o PNCP recusa pedidos simultâneos (429).
+on:
+  workflow_run: {workflows: [radar-diario], types: [completed]}
+  schedule: [{cron: "40 18 * * *"}]
+  workflow_dispatch:
+concurrency: {group: resultados, cancel-in-progress: false}
+permissions: {contents: read, actions: read}
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Coletar itens (só biblioteca padrão, nada a instalar)
+        env:
+          RADAR_URL: "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar"
+          RADAR_ADMIN: "${{ secrets.RADAR_ADMIN }}"
+          GITHUB_TOKEN: "${{ github.token }}"
+          MAX_CHAMADAS: "400"
+        run: python gerador/itens.py

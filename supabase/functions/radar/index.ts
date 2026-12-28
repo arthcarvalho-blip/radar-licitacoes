@@ -1,6 +1,6 @@
 // Radar de Licitações — venda e entrega sem atendimento humano.
-// Rotas (?acao=): previa, comprar, entrega, baixar, corrigir, reembolso, webhook | admin: salvar, painel, pausar, reconciliar, resultados_pendentes, resultados_salvar, resultados_consulta
-// Assinatura com renovação automática (MP preapproval): assinar, ativar, entrar (link no e-mail), entrar_link, sair, conta, dados, cancelar, reembolso_assinatura
+// Rotas (?acao=): previa, comprar, entrega, baixar, corrigir, reembolso, webhook | admin: salvar, painel, pausar, reconciliar, resultados_pendentes, resultados_salvar, resultados_consulta, itens_pendentes, itens_salvar, convidar_teste
+// Assinatura com renovação automática (MP preapproval): assinar, ativar, entrar (link no e-mail), entrar_link, sair, conta, dados, itens, marcar, cancelar, reembolso_assinatura
 // Pagamento: Mercado Pago (Checkout Pro). Confirmação só pela API do MP, nunca por comprovante enviado pelo comprador.
 import postgres from "npm:postgres@3.4.5";
 
@@ -122,6 +122,11 @@ async function validadeAtiva(contaId: number): Promise<Date | null> {
                         and ((tipo='assinatura' and estado='ativo') or (tipo='anual_pix' and estado='pago')) -- anual no PIX: função radar-asaas
                         and status_pagamento='approved' and validade > now()`;
   return r?.v ?? null;
+}
+// Teste grátis por convite, sem cartão: vale até a data marcada e só abre os setores do convite. Quem paga deixa de depender dele.
+async function testeAtivo(contaId: number) {
+  const [t] = await sql`select ramos, ufs, fim from radar.testes where conta_id=${contaId} and fim > now()`;
+  return t ?? null;
 }
 const SUPORTE = "contato@editaisnoradar.com.br"; // vai no fim de todo e-mail automático e recebe as respostas
 async function avisarPorEmail(para: string, assunto: string, html: string) { // envia só se o Arthur configurar o remetente (Brevo, plano grátis)
@@ -385,6 +390,11 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
     const k = String(b.k ?? "");
     if (!/^[0-9a-f]{64}$/.test(k)) return recusa("link_invalido", "Link inválido. Peça outro com seu e-mail.", 401);
     const [l] = await sql`update radar.links_acesso set usado=true where token_hash=${await sha(k)} and not usado and expira > now() returning conta_id`;
+    if (!l) { // link do convite de teste: vale até o fim do teste, em mais de um aparelho, e para quando a conta passa a pagar
+      const [c] = await sql`update radar.testes t set primeiro_acesso=coalesce(primeiro_acesso, now()) where token_hash=${await sha(k)} and fim > now()
+        and not exists (select 1 from radar.pedidos p where p.conta_id=t.conta_id) and not exists (select 1 from radar.assinaturas a where a.conta_id=t.conta_id) returning conta_id`;
+      if (c) return json({ ok: true, sessao: await novaSessao(c.conta_id) });
+    }
     if (!l) return recusa("link_invalido", "Este link expirou ou já foi usado. Peça outro com seu e-mail.", 401);
     // 1º login provando posse do e-mail: derruba sessões abertas antes (ex.: alguém que assinou usando este e-mail)
     const [v] = await sql`update radar.contas set email_verificado=true where id=${l.conta_id} and not email_verificado returning id`;
@@ -394,23 +404,33 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
 
   if (acao === "sair") { const t = req.headers.get("x-radar-sessao") ?? ""; await sql`delete from radar.sessoes where token_hash=${await sha(t)}`; return json({ ok: true }); }
 
-  if (acao === "conta" || acao === "dados" || acao === "reembolso_assinatura" || acao === "cancelar") {
+  if (acao === "conta" || acao === "dados" || acao === "itens" || acao === "marcar" || acao === "reembolso_assinatura" || acao === "cancelar") {
     const c = await contaDaSessao(req);
     if (!c) return recusa("sem_sessao", "Entre com seu e-mail.", 401);
     const validade = await validadeAtiva(c.id);
+    const teste = validade ? null : await testeAtivo(c.id);
+    if (acao === "itens" || acao === "marcar") {
+      if (!validade && !teste) return recusa("sem_acesso", "Seu acesso não está ativo. Assine para ver os editais.", 402);
+      return acao === "itens" ? await itensDoEdital(url.searchParams.get("id") ?? "", teste?.ramos ?? null) : await marcar(c.id, await req.json().catch(() => ({})));
+    }
     const vivas = await sql`select * from radar.assinaturas where conta_id=${c.id} and status in ('authorized','pending','paused')
       order by (status='authorized') desc, criado desc`; // a que cobra vem primeiro
     const a = vivas[0];
     if (acao === "conta") {
       const ps = await sql`select payment_id, criado, validade, estado, status_pagamento, valor_centavos, tipo from radar.pedidos where conta_id=${c.id} and (tipo='assinatura' or (tipo='anual_pix' and estado in ('pago','reembolsado'))) order by criado desc limit 24`;
-      return json({ ok: true, email: c.email, ativo: !!validade, validade, preco_centavos: Number(await cfg("preco_assinatura_centavos")),
+      return json({ ok: true, email: c.email, ativo: !!validade || !!teste, validade: validade ?? teste?.fim ?? null, teste: teste ? { ate: teste.fim } : null, preco_centavos: Number(await cfg("preco_assinatura_centavos")),
         renovacao: a ? { status: a.status, proximo_pagamento: a.proximo_pagamento } : null,
         pagamentos: ps.map((p: any) => ({ ...p, pode_reembolsar: p.estado === "ativo" && p.status_pagamento === "approved" && (Date.now() - new Date(p.criado).getTime()) / 8.64e7 <= PRAZO_REEMBOLSO_D })) });
     }
     if (acao === "dados") {
-      if (!validade) return recusa("sem_acesso", a ? "Aguardando a aprovação da cobrança no cartão. Atualize em instantes." : "Sua assinatura não está ativa. Assine para ver os editais.", 402);
+      if (!validade && !teste) return recusa("sem_acesso", a ? "Aguardando a aprovação da cobrança no cartão. Atualize em instantes." : "Sua assinatura não está ativa. Assine para ver os editais.", 402);
       const rs = await sql`select distinct on (ramo) ramo, gerado, linhas from radar.relatorios where coalesce(conferencia->>'vendavel','true')<>'false' order by ramo, gerado desc`;
-      return json({ ok: true, validade, ramos: rs.filter((r: any) => RAMOS[r.ramo]).map((r: any) => ({ ramo: r.ramo, nome: RAMOS[r.ramo], gerado: r.gerado, linhas: r.linhas })) });
+      const itens = new Map((await sql`select numero_controle, selo, n_itens from radar.edital_itens where itens is not null`).map((i: any) => [i.numero_controle, i]));
+      const marcas = await sql`select edital_id, marca, motivo from radar.marcas where conta_id=${c.id}`;
+      return json({ ok: true, validade: validade ?? teste!.fim, teste: teste ? { ate: teste.fim, ramos: teste.ramos, ufs: teste.ufs } : null,
+        marcas: Object.fromEntries(marcas.map((m: any) => [m.edital_id, { marca: m.marca, motivo: m.motivo }])),
+        ramos: rs.filter((r: any) => RAMOS[r.ramo] && (!teste || teste.ramos.includes(r.ramo))).map((r: any) => ({ ramo: r.ramo, nome: RAMOS[r.ramo], gerado: r.gerado,
+          linhas: r.linhas.map((l: any) => ({ ...l, selo: itens.get(l.id)?.selo ?? null, n_itens: itens.get(l.id)?.n_itens ?? null })) })) });
     }
     const cancelaTodas = async () => { // todas as assinaturas vivas da conta; devolve as que não deu para cancelar
       const falhas: { status: string }[] = [];
@@ -678,11 +698,12 @@ async function rota(req: Request, url: URL) {
     catch (e) { console.error("fila_resultados", String(e).slice(0, 200)); await registrar("fila_resultados_falhou", { ramo, e: String(e).slice(0, 200) }, amb).catch(() => {}); }
     return json({ ok: true, ramo, linhas: linhas.length });
   }
-  if (acao.startsWith("resultados_")) {
-    try { const r = await rotaResultados(req, url, acao); if (r) return r; }
+  if (acao === "convidar_teste") return await convidarTeste(await req.json().catch(() => ({})), amb);
+  if (acao.startsWith("resultados_") || acao.startsWith("itens_")) {
+    try { const r = await (acao.startsWith("itens_") ? rotaItens : rotaResultados)(req, url, acao); if (r) return r; }
     catch (e) { // tipo próprio no registro: erro desta coleta não pode somar para a pausa automática das vendas
       const dado = /^22/.test(String((e as any)?.code ?? "")); // valor que não cabe no campo: o coletor marca o edital e segue
-      await registrar("resultados_falhou", { acao, codigo: (e as any)?.code ?? null }, amb).catch(() => {});
+      await registrar(acao.startsWith("itens_") ? "itens_falhou" : "resultados_falhou", { acao, codigo: (e as any)?.code ?? null }, amb).catch(() => {});
       return recusa(dado ? "linha_invalida" : "falha_interna", "Não gravado.", dado ? 422 : 500);
     }
   }
@@ -774,6 +795,95 @@ async function rotaResultados(req: Request, url: URL, acao: string): Promise<Res
       order by data_resultado desc nulls last, id limit ${limite(100, 500)}`);
   }
   return null;
+}
+
+// ---------- Itens dos editais abertos (coletados por gerador/itens.py), marcas do cliente e convite de teste ----------
+const COM_ITENS = [{ ramo: "alimentos", uf: "MG" }]; // onde o painel mostra itens; ampliar aqui
+const ID_EDITAL = /^\d{14}-1-\d{1,9}\/\d{4}$/;
+const ME_EPP = ["exclusivo", "cota", "subcontratacao", "aberto"], RESERVADO = ["exclusivo", "cota"];
+const STATUS_ITENS = ["coletado", "sem_itens", "erro"];
+const MARCAS = ["vou_disputar", "nao_serve"], MOTIVOS = ["produto", "distancia", "valor", "prazo", "documentos", "outro"], MAX_MARCAS = 5000;
+const TESTE_D = 7, MAX_TESTE_D = 15, MAX_TESTES = 5;
+
+// todo = todos os itens só para ME/EPP; em_parte = alguns; aberto = o órgão informou que nenhum é; null = faltou informação para afirmar
+function seloDosItens(itens: { me_epp: string | null }[]) {
+  const so = itens.filter((i) => RESERVADO.includes(i.me_epp ?? "")).length;
+  if (so) return so === itens.length ? "todo" : "em_parte";
+  return itens.length && itens.every((i) => i.me_epp) ? "aberto" : null;
+}
+
+async function rotaItens(req: Request, url: URL, acao: string): Promise<Response | null> {
+  if (acao === "itens_pendentes") { // editais abertos: primeiro os nunca lidos, e entre eles o que fecha antes; depois a releitura (o órgão pode retificar)
+    const limite = Math.min(300, Math.max(1, Math.trunc(Number(url.searchParams.get("limite")) || 150)));
+    return json(await sql`select x.id numero_controle, x.ramo from (
+        select distinct on (l->>'id') l->>'id' id, r.ramo, l->>'fim_propostas' fim
+        from jsonb_to_recordset(${sql.json(COM_ITENS)}) alvo(ramo text, uf text)
+        join lateral (select ramo, linhas from radar.relatorios where ramo=alvo.ramo and coalesce(conferencia->>'vendavel','true')<>'false' order by gerado desc limit 1) r on true,
+        jsonb_array_elements(r.linhas) l
+        where l->>'uf'=alvo.uf and l->>'fim_propostas' > to_char(now() at time zone 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI')) x
+      left join radar.edital_itens e on e.numero_controle=x.id
+      where e.numero_controle is null or e.proximo_em <= now() order by (e.consultado is not null), x.fim, x.id limit ${limite}`);
+  }
+  if (acao === "itens_salvar") {
+    const { numero_controle, ramo, status, itens } = await req.json().catch(() => ({}));
+    if (!ID_EDITAL.test(String(numero_controle)) || !COM_ITENS.some((c) => c.ramo === ramo) || !STATUS_ITENS.includes(status) || !Array.isArray(itens) || itens.length > 20000 || (status === "coletado") !== itens.length > 0)
+      return recusa("corpo_invalido", "numero_controle/ramo/status/itens");
+    const num = (x: unknown) => typeof x === "number" && isFinite(x) ? x : null;
+    const limpos = itens.map((i: any) => ({ n: i?.n, descricao: String(i?.descricao ?? "").slice(0, 2000), qtd: num(i?.qtd), unidade: i?.unidade ? String(i.unidade).slice(0, 60) : null,
+      valor_unit: num(i?.valor_unit), valor_total: num(i?.valor_total), me_epp: ME_EPP.includes(i?.me_epp) ? i.me_epp : null }));
+    if (limpos.some((i: any) => !Number.isInteger(i.n))) return recusa("linha_invalida", "n");
+    const leu = status === "coletado", selo = leu ? seloDosItens(limpos) : null, espera = { coletado: "3 days", sem_itens: "1 day", erro: "6 hours" }[status as string]!;
+    await sql`insert into radar.edital_itens (numero_controle, ramo, itens, selo, n_itens, status, consultado, proximo_em)
+      values (${numero_controle}, ${ramo}, ${leu ? sql.json(limpos) : null}, ${selo}, ${leu ? limpos.length : null}, ${status}, ${leu ? new Date() : null}, now() + ${espera}::interval)
+      on conflict (numero_controle) do update set ramo=excluded.ramo, status=excluded.status, proximo_em=excluded.proximo_em, atualizado_em=now(),
+        itens=case when ${leu} then excluded.itens else edital_itens.itens end, selo=case when ${leu} then excluded.selo else edital_itens.selo end,
+        n_itens=case when ${leu} then excluded.n_itens else edital_itens.n_itens end, consultado=coalesce(excluded.consultado, edital_itens.consultado)`;
+    return json({ ok: true, status, itens: limpos.length, selo });
+  }
+  return null;
+}
+
+async function itensDoEdital(id: string, ramos: string[] | null) { // ramos = setores do convite; null = assinante, vê todos
+  const [e] = ID_EDITAL.test(id) ? await sql`select ramo, selo, consultado, itens from radar.edital_itens where numero_controle=${id} and itens is not null` : [];
+  if (!e || (ramos && !ramos.includes(e.ramo))) return recusa("itens_indisponiveis", "Ainda não temos os itens deste edital. Veja no PNCP.", 404);
+  return json({ ok: true, id, selo: e.selo, consultado: e.consultado, itens: e.itens });
+}
+
+async function marcar(contaId: number, b: any) {
+  const id = String(b?.id ?? ""), marca = b?.marca ?? null, motivo = b?.motivo ?? null;
+  if (!ID_EDITAL.test(id) || (marca !== null && !MARCAS.includes(marca)) || (motivo !== null && (marca !== "nao_serve" || !MOTIVOS.includes(motivo)))) return recusa("corpo_invalido", "Não foi possível salvar esta marcação.");
+  if (marca === null) await sql`delete from radar.marcas where conta_id=${contaId} and edital_id=${id}`;
+  else {
+    const [{ n }] = await sql`select count(*)::int n from radar.marcas where conta_id=${contaId} and edital_id<>${id}`;
+    if (n >= MAX_MARCAS) return recusa("muitas_marcas", "Você chegou ao limite de editais marcados.", 429);
+    await sql`insert into radar.marcas (conta_id, edital_id, marca, motivo) values (${contaId}, ${id}, ${marca}, ${motivo})
+      on conflict (conta_id, edital_id) do update set marca=excluded.marca, motivo=excluded.motivo, atualizado_em=now()`;
+  }
+  return json({ ok: true, id, marca, motivo });
+}
+
+// Cria (ou refaz, com link novo) o convite de uma empresa. Não envia nada: devolve o link para quem convida.
+async function convidarTeste(b: any, amb: Amb) {
+  const email = b?.email ? String(b.email).trim().toLowerCase() : null, rotulo = b?.rotulo ? String(b.rotulo).slice(0, 80) : null;
+  const ramos = Array.isArray(b?.ramos) ? b.ramos : [], ufs = Array.isArray(b?.ufs) ? b.ufs : [];
+  const fim = b?.ate ? new Date(b.ate) : new Date(Date.now() + TESTE_D * 8.64e7);
+  if (!email && !rotulo) return recusa("corpo_invalido", "email ou rotulo");
+  if (email && !emailOk(email)) return recusa("email_invalido", "email");
+  if (!ramos.length || ramos.some((r: any) => !Object.hasOwn(RAMOS, r)) || ufs.some((u: any) => !UFS.includes(u))) return recusa("corpo_invalido", "ramos/ufs");
+  if (isNaN(fim.getTime()) || fim.getTime() <= Date.now() || fim.getTime() > Date.now() + MAX_TESTE_D * 8.64e7) return recusa("corpo_invalido", "ate");
+  const t = hex(crypto.getRandomValues(new Uint8Array(32))), th = await sha(t);
+  return await sql.begin(async (tx: any) => {
+    await tx`select pg_advisory_xact_lock(hashtext('radar.testes'))`; // dois convites ao mesmo tempo não passam do limite
+    let [c] = email ? await tx`select id from radar.contas where email=${email}` : await tx`select conta_id id from radar.testes where rotulo=${rotulo}`;
+    if (c && (await tx`select 1 from radar.pedidos where conta_id=${c.id} union all select 1 from radar.assinaturas where conta_id=${c.id} limit 1`).length) return recusa("ja_cliente", "Esta conta já tem assinatura ou pagamento.", 409);
+    const [{ n }] = await tx`select count(*)::int n from radar.testes where fim > now() and conta_id <> ${c?.id ?? 0}`;
+    if (n >= MAX_TESTES) return recusa("limite_testes", `Já há ${MAX_TESTES} testes em andamento.`, 409);
+    if (!c) [c] = await tx`insert into radar.contas (email) values (${email}) returning id`;
+    await tx`insert into radar.testes (conta_id, token_hash, rotulo, ramos, ufs, fim) values (${c.id}, ${th}, ${rotulo}, ${ramos}, ${ufs}, ${fim})
+      on conflict (conta_id) do update set token_hash=excluded.token_hash, rotulo=coalesce(excluded.rotulo, testes.rotulo), ramos=excluded.ramos, ufs=excluded.ufs, fim=excluded.fim`;
+    await tx`insert into radar.registro (tipo, detalhe, ambiente) values ('teste_convite', ${tx.json({ conta: String(c.id), ramos, ufs, fim })}, ${amb})`;
+    return json({ ok: true, link: `${SITE}/painel/?k=${t}`, ate: fim, ramos, ufs });
+  });
 }
 
 async function reembolsar(amb: Amb, ped: any, motivo: string) {

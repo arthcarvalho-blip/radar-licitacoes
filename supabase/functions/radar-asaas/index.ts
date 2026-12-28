@@ -63,7 +63,7 @@ async function avisarPorEmail(para: string, assunto: string, html: string) { // 
   if (!chave || !de) return "email_nao_configurado";
   const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": chave, "Content-Type": "application/json" }, signal: AbortSignal.timeout(3000),
     body: JSON.stringify({ sender: { name: "Licitações no Radar", email: de }, to: [{ email: para }], replyTo: { name: "Licitações no Radar", email: SUPORTE }, subject: assunto,
-      htmlContent: `${html}<p>Suporte: <a href="mailto:${SUPORTE}">${SUPORTE}</a> — resposta em até 1 dia útil.</p>` }) });
+      htmlContent: `${html}<p>Suporte: <a href="mailto:${SUPORTE}">${SUPORTE}</a> — resposta em até 1 dia útil.</p><p>Site: <a href="${SITE}">${SITE.replace("https://", "")}</a></p>` }) });
   return r.ok ? "enviado" : `falhou_${r.status}`;
 }
 async function linkDeAcesso(contaId: string) {
@@ -113,8 +113,8 @@ async function liberar(p: any): Promise<string> {
   const link = await linkDeAcesso(ped.conta_id);
   const envio = await avisarPorEmail(c.email, "Pagamento aprovado. Acesso liberado.",
     `<p>Olá! O pagamento de ${brl(ped.valor_centavos)} do plano anual foi aprovado e seu acesso ao Licitações no Radar está liberado até ${new Date(ped.validade).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}.</p>
-       <p><a href="${link}">Entrar na minha área</a> (link válido por ${LINK_MIN} minutos; depois peça outro em ${SITE}/painel/ com este e-mail).</p>
-       <p>É um pagamento único: não renova sozinho e nada mais será cobrado por ele. Se você também tem a assinatura mensal no cartão, cancele a renovação na sua área. Reembolso em até 7 dias: responda a este e-mail.</p>`).catch((e) => `erro_${e}`);
+       <p><a href="${link}">Entrar na Área do assinante</a> (link válido por ${LINK_MIN} minutos; depois peça outro em ${SITE}/painel/ com este e-mail).</p>
+       <p>É um pagamento único: não renova sozinho e nada mais será cobrado por ele. Se você também tem a assinatura mensal no cartão, cancele a renovação na Área do assinante. Reembolso em até 7 dias: responda a este e-mail.</p>`).catch((e) => `erro_${e}`);
   await registrar("email_confirmacao", { pid: p.id, resultado: envio });
   if (/^(falhou|erro)_/.test(envio)) { // o acesso já está liberado; solta a chave para o próximo aviso (ou a reconciliação) tentar de novo
     await sql`delete from radar.eventos where id=${chaveEmail}`;
@@ -157,7 +157,7 @@ async function criarPix(req: Request, admin: boolean) {
   const [conta] = await sql`select id from radar.contas where email=${email}`;
   if (conta) {
     const [vigente] = await sql`select max(validade) v from radar.pedidos where conta_id=${conta.id} and tipo='anual_pix' and estado='pago' and validade > now() + ${RENOVA_ANTES_D + " days"}::interval`;
-    if (vigente?.v) return json({ ok: false, motivo: "ja_assinante", painel: `${SITE}/painel/`, mensagem: "Este e-mail já tem o plano anual ativo. Entre no painel com ele: enviamos o link de acesso." }, 409);
+    if (vigente?.v) return json({ ok: false, motivo: "ja_assinante", painel: `${SITE}/painel/`, mensagem: "Este e-mail já tem o plano anual ativo. Entre na Área do assinante com ele: enviamos o link de acesso." }, 409);
   }
   // O pedido nasce antes da cobrança porque o id dele vai na cobrança (externalReference); até o Asaas responder, payment_id é provisório.
   const [ped] = await sql`insert into radar.pedidos (ref, ambiente, gateway, payment_id, ramo, uf, valor_centavos, status_pagamento, payer_email_hash, tipo, conta_id, estado)

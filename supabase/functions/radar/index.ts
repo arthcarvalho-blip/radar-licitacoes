@@ -129,7 +129,7 @@ async function avisarPorEmail(para: string, assunto: string, html: string) { // 
   if (!chave || !de) return "email_nao_configurado";
   const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": chave, "Content-Type": "application/json" }, signal: AbortSignal.timeout(6000),
     body: JSON.stringify({ sender: { name: "Licitações no Radar", email: de }, to: [{ email: para }], replyTo: { name: "Licitações no Radar", email: SUPORTE }, subject: assunto,
-      htmlContent: `${html}<p>Suporte: <a href="mailto:${SUPORTE}">${SUPORTE}</a> — resposta em até 1 dia útil.</p>` }) });
+      htmlContent: `${html}<p>Suporte: <a href="mailto:${SUPORTE}">${SUPORTE}</a> — resposta em até 1 dia útil.</p><p>Site: <a href="${SITE}">${SITE.replace("https://", "")}</a></p>` }) });
   return r.ok ? "enviado" : `falhou_${r.status}`;
 }
 async function linkDeAcesso(contaId: number) {
@@ -184,8 +184,8 @@ async function gravarPagamentoAssinatura(amb: Amb, p: any, assinatura?: any): Pr
     const l = await linkDeAcesso(a.conta_id);
     envio = await avisarPorEmail(c.email, primeira ? "Pagamento aprovado. Acesso liberado." : "Assinatura renovada — Licitações no Radar",
       `<p>Olá! O pagamento de ${brl(preco)}${primeira ? "" : " da renovação mensal"} foi aprovado e seu acesso ao Licitações no Radar está liberado.</p>
-         <p><a href="${l.url}">Entrar na minha área</a> (link válido por ${LINK_MIN} minutos; depois peça outro em ${SITE}/painel/ com este e-mail).</p>
-         <p>A assinatura renova sozinha todo mês no cartão. Para parar, use "Cancelar renovação" na sua área. Reembolso do último pagamento em até ${PRAZO_REEMBOLSO_D} dias.</p>`).catch((e) => `erro_${e}`);
+         <p><a href="${l.url}">Entrar na Área do assinante</a> (link válido por ${LINK_MIN} minutos; depois peça outro em ${SITE}/painel/ com este e-mail).</p>
+         <p>A assinatura renova sozinha todo mês no cartão. Para parar, use "Cancelar renovação" na Área do assinante. Reembolso do último pagamento em até ${PRAZO_REEMBOLSO_D} dias.</p>`).catch((e) => `erro_${e}`);
   }
   await registrar("email_confirmacao", { pid: p.id, resultado: envio }, amb);
   if (/^(falhou|erro)_/.test(envio)) { // o acesso já está liberado; solta a chave para o próximo aviso (ou o robô diário) tentar o e-mail de novo
@@ -265,8 +265,8 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
       if (ex && ex.tipo !== "pendente") {
         if (nav) return Response.redirect(`${SITE}/painel/`, 303);
         return json({ ok: false, motivo: ex.tipo === "ja" ? "ja_assinante" : "assinatura_pausada", painel: `${SITE}/painel/`, mensagem: ex.tipo === "ja"
-          ? "Este e-mail já tem assinatura. Entre no painel com ele: enviamos o link de acesso."
-          : "Este e-mail tem uma assinatura pausada. Entre no painel e cancele a renovação antes de assinar de novo." }, 409);
+          ? "Este e-mail já tem assinatura. Entre na Área do assinante com ele: enviamos o link de acesso."
+          : "Este e-mail tem uma assinatura pausada. Entre na Área do assinante e cancele a renovação antes de assinar de novo." }, 409);
       }
       // sem o código n: a sessão direta continua só do navegador que abriu este checkout primeiro
       if (ex) return nav ? Response.redirect(ex.link!, 303) : json({ ok: true, existente: true, link: ex.link, preapproval_id: ex.preapproval_id });
@@ -303,9 +303,9 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
   if (acao === "ativar") { // volta do MP com ?preapproval_id: confere no MP e entrega a 1ª sessão (uma vez só por assinatura)
     const b = await req.json().catch(() => ({}));
     const preId = String(b.preapproval_id ?? "");
-    if (!/^[\w-]{6,64}$/.test(preId)) return recusa("assinatura_invalida", "Link de volta incompleto. Entre pelo painel com seu e-mail.");
+    if (!/^[\w-]{6,64}$/.test(preId)) return recusa("assinatura_invalida", "Link de volta incompleto. Entre pela Área do assinante com seu e-mail.");
     const [ja] = await sql`select * from radar.assinaturas where preapproval_id=${preId} and ambiente=${amb}`;
-    if (!ja) return recusa("assinatura_nao_encontrada", "Não achamos essa assinatura. Entre pelo painel com seu e-mail.", 404);
+    if (!ja) return recusa("assinatura_nao_encontrada", "Não achamos essa assinatura. Entre pela Área do assinante com seu e-mail.", 404);
     let a: any;
     try { a = await sincronizarAssinatura(amb, preId); } catch (e) { await registrar("erro", { etapa: "ativar_sync", preId, e: String(e) }, amb); }
     a = a ?? ja;
@@ -324,7 +324,7 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
       const [c] = await sql`select email from radar.contas where id=${a.conta_id}`;
       const l = await linkDeAcesso(a.conta_id);
       const envio = amb === "teste" ? "teste" : await avisarPorEmail(c.email, "Seu link de acesso — Licitações no Radar",
-        `<p><a href="${l.url}">Entrar na minha área</a></p><p>O link vale por ${LINK_MIN} minutos e funciona uma vez. Se não foi você, ignore este e-mail.</p>`).catch((e) => `erro_${e}`);
+        `<p><a href="${l.url}">Entrar na Área do assinante</a></p><p>O link vale por ${LINK_MIN} minutos e funciona uma vez. Se não foi você, ignore este e-mail.</p>`).catch((e) => `erro_${e}`);
       await registrar("link_pedido", { email_hash: await sha(c.email), resultado: envio, via: "ativar" }, amb);
       return json({ ok: true, ja_ativado: true, ativo: !!validade, status: a.status, pagamento, mensagem: "Por segurança, enviamos um link de acesso para o e-mail da assinatura. Confira a caixa de entrada e o spam." });
     }
@@ -344,7 +344,7 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
       const l = await linkDeAcesso(c.id);
       if (amb === "teste") { envio = "teste"; teste = l.t; }
       else envio = await avisarPorEmail(email, "Seu link de acesso — Licitações no Radar",
-        `<p><a href="${l.url}">Entrar na minha área</a></p><p>O link vale por ${LINK_MIN} minutos e funciona uma vez. Se não foi você, ignore este e-mail.</p>`).catch((e) => `erro_${e}`);
+        `<p><a href="${l.url}">Entrar na Área do assinante</a></p><p>O link vale por ${LINK_MIN} minutos e funciona uma vez. Se não foi você, ignore este e-mail.</p>`).catch((e) => `erro_${e}`);
     }
     await registrar("link_pedido", { email_hash: eh, resultado: envio }, amb);
     return json({ ok: true, mensagem: "Se este e-mail tiver assinatura, enviamos um link de acesso. Confira a caixa de entrada e o spam.", ...(teste ? { k: teste } : {}) });

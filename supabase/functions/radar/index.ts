@@ -120,7 +120,7 @@ async function contaDaSessao(req: Request) {
 }
 async function validadeAtiva(contaId: number): Promise<Date | null> {
   const [r] = await sql`select max(validade) v from radar.pedidos where conta_id=${contaId}
-                        and ((tipo='assinatura' and estado='ativo') or (tipo='anual_pix' and estado='pago')) -- anual no PIX: função radar-asaas
+                        and ((tipo='assinatura' and estado='ativo') or (tipo in ('anual_pix','mes_pix') and estado='pago')) -- anual e mês avulso no PIX: função radar-asaas
                         and status_pagamento='approved' and validade > now()`;
   return r?.v ?? null;
 }
@@ -169,7 +169,7 @@ async function avisarRecusa(amb: Amb, p: any, a: any, preco: number): Promise<bo
   const quando = new Date(p.date_created ?? Date.now());
   if (Date.now() - quando.getTime() > AVISO_RECUSA_H * 3.6e6) return true;
   const [pago] = await sql`select 1 from radar.pedidos where conta_id=${a.conta_id} and status_pagamento='approved' and validade > now()
-    and (tipo='anual_pix' or criado > ${quando}) limit 1`;
+    and (tipo in ('anual_pix','mes_pix') or criado > ${quando}) limit 1`;
   if (pago) return true;
   const chaves = [`email-recusa:${amb}:${p.id}`, `email-recusa-dia:${amb}:${a.conta_id}:${new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" })}`];
   for (const c of chaves) if (!await primeiraVez(c, "email_recusa")) return true;
@@ -428,7 +428,7 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
       order by (status='authorized') desc, criado desc`; // a que cobra vem primeiro
     const a = vivas[0];
     if (acao === "conta") {
-      const ps = await sql`select payment_id, criado, validade, estado, status_pagamento, valor_centavos, tipo from radar.pedidos where conta_id=${c.id} and (tipo='assinatura' or (tipo='anual_pix' and estado in ('pago','reembolsado'))) order by criado desc limit 24`;
+      const ps = await sql`select payment_id, criado, validade, estado, status_pagamento, valor_centavos, tipo from radar.pedidos where conta_id=${c.id} and (tipo='assinatura' or (tipo in ('anual_pix','mes_pix') and estado in ('pago','reembolsado'))) order by criado desc limit 24`;
       return json({ ok: true, email: c.email, ativo: !!validade || !!teste, validade: validade ?? teste?.fim ?? null, teste: teste ? { ate: teste.fim } : null, preco_centavos: Number(await cfg("preco_assinatura_centavos")),
         renovacao: a ? { status: a.status, proximo_pagamento: a.proximo_pagamento } : null,
         pagamentos: ps.map((p: any) => ({ ...p, pode_reembolsar: p.estado === "ativo" && p.status_pagamento === "approved" && (Date.now() - new Date(p.criado).getTime()) / 8.64e7 <= PRAZO_REEMBOLSO_D })) });
@@ -644,7 +644,7 @@ async function rota(req: Request, url: URL) {
     if (!admin && !(k.length >= 32 && (await sha(k)) === (await cfg("painel_sha")))) return recusa("so_admin", "Chave inválida.", 403);
     const dia = sql`(quando at time zone 'America/Sao_Paulo')::date`;
     const dias = await sql`with v as (select ${dia} d, origem, visitante from radar.visitas where quando > now() - interval '30 days'),
-      r as (select ${dia} d, tipo from radar.registro where ambiente='real' and quando > now() - interval '30 days' and tipo in ('checkout','checkout_assinatura','checkout_anual_pix','venda','venda_assinatura','venda_anual_pix'))
+      r as (select ${dia} d, tipo from radar.registro where ambiente='real' and quando > now() - interval '30 days' and tipo in ('checkout','checkout_assinatura','checkout_anual_pix','checkout_mes_pix','venda','venda_assinatura','venda_anual_pix','venda_mes_pix'))
       select d::text dia, (select count(*) from v where v.d=x.d)::int visitas, (select count(distinct visitante) from v where v.d=x.d)::int visitantes,
         coalesce((select jsonb_object_agg(origem, n) from (select origem, count(*)::int n from v where v.d=x.d group by 1) o), '{}') por_origem,
         (select count(*) from r where r.d=x.d and tipo like 'checkout%')::int cliques_comprar, (select count(*) from r where r.d=x.d and tipo like 'venda%')::int vendas
@@ -952,7 +952,7 @@ Deno.serve(async (req) => {
 const MAX_PRODUTOS = 40, MAX_UFS = 5, NOVO_H = 26; // o relatório sai uma vez por dia
 // Conta que hoje pode ver o painel: pagamento vigente ou teste em andamento (a mesma regra de validadeAtiva e testeAtivo).
 const comAcesso = (conta: any) => sql`(exists (select 1 from radar.testes t where t.conta_id=${conta} and t.fim > now()) or exists (select 1 from radar.pedidos p2 where p2.conta_id=${conta}
-  and ((p2.tipo='assinatura' and p2.estado='ativo') or (p2.tipo='anual_pix' and p2.estado='pago')) and p2.status_pagamento='approved' and p2.validade > now()))`;
+  and ((p2.tipo='assinatura' and p2.estado='ativo') or (p2.tipo in ('anual_pix','mes_pix') and p2.estado='pago')) and p2.status_pagamento='approved' and p2.validade > now()))`;
 
 // O que o painel já pode mostrar: a tela esconde o que está desligado.
 const avisosLigados = async () => (await cfg("avisos_ligados")) === true && !!Deno.env.get("RADAR_EMAIL_AVISOS");

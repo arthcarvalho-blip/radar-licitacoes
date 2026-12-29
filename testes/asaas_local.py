@@ -119,6 +119,21 @@ def testes(t, api, api_sandbox, api_valor, api_radar):
     erros = sql("select count(*) from radar.registro where tipo='erro'"); n = len(Asaas.chamadas); Asaas.falhar[0] = 1; st, x = aviso("PAYMENT_RECEIVED", "pay_888", "evt_outro"); Asaas.falhar[0] = 0
     caso("I. evento de outro negocio: gravado, 200, sem chamar a API e sem contar erro", st == 200 and x["ignorado"] == "outro_negocio" and len(Asaas.chamadas) == n and sql("select processado from radar.eventos where id='asaas:evt_outro'") == "t" and sql("select count(*) from radar.registro where tipo='erro'") == erros, x)
 
+    # J. mês avulso: R$ 59,90, 30 dias, sem renovação
+    st, m = criar("mes@x.com", plano="mes"); cob = Asaas.cobrancas[m["payment_id"]]
+    caso("J. mes avulso cobra R$ 59,90 com referencia radar:<pedido>", st == 200 and (cob["value"], cob["externalReference"], cob["description"]) == (59.9, f"radar:{m['pedido_id']}", "Licitações no Radar — 30 dias de acesso, sem renovação") and pedido(m, "tipo||'|'||valor_centavos||'|'||ambiente") == "mes_pix|5990|real", cob)
+    antes = dados("mes@x.com"); pagar(m); aviso("PAYMENT_RECEIVED", m["payment_id"]); d = float(pedido(m, "extract(epoch from validade-now())/86400"))
+    caso("J. sem pagar nao entra; pago abre o painel por 30 dias, com 1 e-mail que fala em 30 dias", antes in (401, 402) and dados("mes@x.com") == 200 and 29.9 < d <= 30 and len(meus("mes@x.com")) == 1 and "acesso de 30 dias" in t.corpos["mes@x.com"] and "plano anual" not in t.corpos["mes@x.com"], round(d, 2))
+    _, c = http_(f"{api_radar}?acao=conta", None, t.sessao("mes@x.com")); caso("J. painel mostra o mes avulso, sem renovacao", c["ativo"] and c["pagamentos"][0]["tipo"] == "mes_pix" and not c["renovacao"], c["pagamentos"])
+    st, x = criar("mes@x.com", plano="mes"); st2, _ = criar("mail@x.com", plano="mes"); caso("J. quem ja tem acesso (30 dias ou anual) nao paga o mes de novo: 409", (st, x["motivo"], st2) == (409, "ja_assinante", 409))
+    _, an = criar("mes@x.com"); pagar(an); aviso("PAYMENT_RECEIVED", an["payment_id"]); d = float(pedido(an, "extract(epoch from validade-now())/86400"))
+    caso("J. do mes para o anual: cobra R$ 597 e soma os dias que restam", Asaas.cobrancas[an["payment_id"]]["value"] == 597 and 394.9 < d <= 395, round(d, 2))
+    _, f = criar("fim@x.com", plano="mes"); pagar(f); aviso("PAYMENT_RECEIVED", f["payment_id"]); sql(f"update radar.pedidos set validade=now()-interval '1 minute' where id={f['pedido_id']}")
+    caso("J. passados os 30 dias o acesso termina sozinho e da para comprar outro", dados("fim@x.com") == 402 and criar("fim@x.com", plano="mes")[0] == 200)
+    _, e = criar("est@x.com", plano="mes"); pagar(e); aviso("PAYMENT_RECEIVED", e["payment_id"]); meio = dados("est@x.com"); pagar(e, "REFUNDED"); aviso("PAYMENT_REFUNDED", e["payment_id"]); caso("J. reembolso do mes avulso corta o acesso", (meio, dados("est@x.com")) == (200, 402))
+    _, q = criar("mpix@x.com", plano="mes"); pagar(q); Asaas.cobrancas[q["payment_id"]]["value"] = 5; aviso("PAYMENT_RECEIVED", q["payment_id"]); caso("J. valor diferente no mes avulso nao libera", pedido(q, "estado") == "pendente")
+    st, z = criar("outro@x.com", plano="xyz"); caso("J. plano desconhecido vira anual, nunca um preco menor", z["valor_centavos"] == 59700)
+
     # webhook perdido, estorno e contestação, e o trilho do Mercado Pago intacto
     _, r = criar("perdido@x.com"); pagar(r); sql(f"update radar.pedidos set criado=now()-interval '20 minutes' where id={r['pedido_id']}"); _, x = http_(f"{api}?acao=reconciliar", {}, adm)
     caso("E. webhook perdido: reconciliar libera e manda 1 e-mail", x["liberados"] == 1 and pedido(r, "estado") == "pago" and len(meus("perdido@x.com")) == 1, x)

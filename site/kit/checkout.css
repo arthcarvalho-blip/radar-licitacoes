@@ -63,3 +63,4 @@ main.casca .px .cta.sec{color:var(--navy);background:#fff;box-shadow:0 0 0 1.5px
 /* no celular o formulário vem antes da lista do que está incluído: o botão fica perto do topo */
 @media(max-width:860px){.ck[data-plano] .ck-card{display:flex;flex-direction:column}.ck[data-plano] .ck-inc{order:2;margin:18px 0 0;padding-bottom:0;border-bottom:0}.ck[data-plano] .ck-card .ck-dia{padding-bottom:14px;border-bottom:1px solid #e8ecf3}}
 #px-troca,#pix{margin-bottom:18px}
+#pix .ck-fine{margin-top:12px}

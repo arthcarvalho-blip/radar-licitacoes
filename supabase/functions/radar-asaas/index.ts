@@ -1,4 +1,4 @@
-// Radar de Licitações — plano anual no PIX pelo Asaas (pagamento único, 365 dias). Trilho paralelo ao Mercado Pago (função radar).
+// Radar de Licitações — PIX pelo Asaas, pagamento único: plano anual (365 dias) e mês avulso (30 dias, plano="mes", oferta de quem teve o cartão recusado). Trilho paralelo ao Mercado Pago (função radar).
 // Rotas (?acao=): criar_pix, webhook, status | admin: reconciliar, consultar, cancelar_teste, simular_pagamento (só sandbox)
 // Pedido de teste ou de conferência nasce com ambiente='teste': fica fora de receita e de vendas, mas vale para o acesso como qualquer outro.
 // Libera só com o pagamento relido na API do Asaas. O acesso em si é conferido na função radar (validadeAtiva).
@@ -11,8 +11,10 @@ const BASE = (Deno.env.get("ASAAS_BASE_URL") ?? "").trim().replace(/\/+$/, "").r
 const CHAVE = (Deno.env.get("ASAAS_API_KEY") ?? "").trim(), TOKEN = (Deno.env.get("ASAAS_WEBHOOK_TOKEN") ?? "").trim();
 const SANDBOX = /sandbox/i.test(BASE), AMB = SANDBOX ? "teste" : "real";
 const AGENTE = (Deno.env.get("ASAAS_USER_AGENT") ?? "").trim() || "LicitacoesNoRadar/1.0", VALOR_TESTE = (Deno.env.get("ASAAS_VALOR_TESTE_CENTAVOS") ?? "").trim();
-const PRECO = 59700, MIN_CENTAVOS = 500, DIAS = 365, RENOVA_ANTES_D = 30, MAX_CRIAR_IP_H = 20, LINK_MIN = 30;
-const DESCRICAO = "Licitações no Radar — plano anual (12 meses)";
+const MIN_CENTAVOS = 500, MAX_CRIAR_IP_H = 20, LINK_MIN = 30;
+type Plano = { tipo: string; preco: number; dias: number; renovaAntesD: number; descricao: string; nome: string };
+const ANO: Plano = { tipo: "anual_pix", preco: 59700, dias: 365, renovaAntesD: 30, descricao: "Licitações no Radar — plano anual (12 meses)", nome: "plano anual" };
+const MES: Plano = { tipo: "mes_pix", preco: 5990, dias: 30, renovaAntesD: 5, descricao: "Licitações no Radar — 30 dias de acesso, sem renovação", nome: "acesso de 30 dias" };
 const PAGO = ["RECEIVED", "CONFIRMED", "RECEIVED_IN_CASH"], ABERTO = ["PENDING", "OVERDUE"];
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, x-radar-admin", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" };
 
@@ -98,12 +100,13 @@ async function liberar(p: any): Promise<string> {
       conta = (await sql`insert into radar.contas (email) values (${email}) on conflict (email) do update set email=excluded.email returning id`)[0].id;
     }
     const liquido = Math.round(Number(p.netValue ?? p.value) * 100);
-    // 365 dias a partir de agora; quem renova antes do fim soma ao que ainda tem.
+    const plano = ped.tipo === MES.tipo ? MES : ANO;
+    // 365 ou 30 dias a partir de agora; quem compra de novo antes do fim soma ao que ainda tem no PIX.
     const [novo] = await sql`update radar.pedidos set estado='pago', status_pagamento='approved', conta_id=${conta}, atualizado=now(),
         liquido_centavos=${liquido}, taxa_centavos=${ped.valor_centavos - liquido}, liberacao=${p.creditDate ?? null},
-        validade = greatest(now(), (select max(x.validade) from radar.pedidos x where x.conta_id=${conta} and x.tipo='anual_pix' and x.estado='pago')) + ${DIAS + " days"}::interval
+        validade = greatest(now(), (select max(x.validade) from radar.pedidos x where x.conta_id=${conta} and x.tipo in ('anual_pix','mes_pix') and x.estado='pago')) + ${plano.dias + " days"}::interval
       where id=${ped.id} and estado in ('pendente','falhou','expirado') returning *`;
-    if (novo) await registrar("venda_anual_pix", { pid: p.id, pedido: String(ped.id), valor: ped.valor_centavos }, ped.ambiente);
+    if (novo) await registrar(`venda_${plano.tipo}`, { pid: p.id, pedido: String(ped.id), valor: ped.valor_centavos }, ped.ambiente);
     [ped] = await sql`select * from radar.pedidos where id=${ped.id}`; // dois avisos ao mesmo tempo: o outro pode ter liberado
     if (ped.estado !== "pago") return ped.estado;
   }
@@ -112,7 +115,7 @@ async function liberar(p: any): Promise<string> {
   const [c] = await sql`select email from radar.contas where id=${ped.conta_id}`;
   const link = await linkDeAcesso(ped.conta_id);
   const envio = await avisarPorEmail(c.email, "Pagamento aprovado. Acesso liberado.",
-    `<p>Olá! O pagamento de ${brl(ped.valor_centavos)} do plano anual foi aprovado e seu acesso ao Licitações no Radar está liberado até ${new Date(ped.validade).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}.</p>
+    `<p>Olá! O pagamento de ${brl(ped.valor_centavos)} do ${(ped.tipo === MES.tipo ? MES : ANO).nome} foi aprovado e seu acesso ao Licitações no Radar está liberado até ${new Date(ped.validade).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}.</p>
        <p><a href="${link}">Entrar na Área do assinante</a> (link válido por ${LINK_MIN} minutos; depois peça outro em ${SITE}/painel/ com este e-mail).</p>
        <p>É um pagamento único: não renova sozinho e nada mais será cobrado por ele. Se você também tem a assinatura mensal no cartão, cancele a renovação na Área do assinante. Reembolso em até 7 dias: responda a este e-mail.</p>`).catch((e) => `erro_${e}`);
   await registrar("email_confirmacao", { pid: p.id, resultado: envio });
@@ -140,13 +143,14 @@ async function criarPix(req: Request, admin: boolean) {
   if (telefone && !/^\d{10,11}$/.test(telefone)) return recusa("telefone_invalido", "Digite o telefone com DDD.");
   if (!BASE || !CHAVE) return recusa("vendas_ainda_fechadas", "O PIX anual ainda não foi ativado. Nada foi cobrado.", 503);
   if ((SANDBOX || VALOR_TESTE) && !admin) return recusa("vendas_ainda_fechadas", "O PIX anual ainda está em teste. Nada foi cobrado.", 503);
-  let valor = PRECO;
+  const plano = b?.plano === "mes" ? MES : ANO; // sem o campo, ou com qualquer outro valor, é o anual
+  let valor = plano.preco;
   if (b?.valor !== undefined || VALOR_TESTE) { // valor de teste, do pedido ou da variável: sempre com a chave de admin
     valor = b?.valor !== undefined ? Math.round(Number(b.valor) * 100) : Number(VALOR_TESTE);
     if (!admin) return recusa("so_admin", "Valor de teste exige chave.", 403);
-    if (!(Number.isInteger(valor) && valor >= MIN_CENTAVOS && valor <= PRECO)) return recusa("valor_invalido", `O valor de teste vai de ${brl(MIN_CENTAVOS)} a ${brl(PRECO)}.`);
+    if (!(Number.isInteger(valor) && valor >= MIN_CENTAVOS && valor <= plano.preco)) return recusa("valor_invalido", `O valor de teste vai de ${brl(MIN_CENTAVOS)} a ${brl(plano.preco)}.`);
   }
-  const amb = conferencia || valor !== PRECO ? "teste" : AMB;
+  const amb = conferencia || valor !== plano.preco ? "teste" : AMB;
   if ((await cfg("pausado")) === true) return recusa("vendas_pausadas", "Vendas pausadas temporariamente. Nada foi cobrado.", 503);
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
   const ipHash = await sha(`${ip}|${await cfg("admin_sha")}`), emailHash = await sha(email); // IP nunca fica gravado, só o hash com sal
@@ -155,14 +159,18 @@ async function criarPix(req: Request, admin: boolean) {
   await registrar("asaas_criar_pix", { ip_hash: ipHash });
 
   const [conta] = await sql`select id from radar.contas where email=${email}`;
-  if (conta) {
-    const [vigente] = await sql`select max(validade) v from radar.pedidos where conta_id=${conta.id} and tipo='anual_pix' and estado='pago' and validade > now() + ${RENOVA_ANTES_D + " days"}::interval`;
+  if (conta && plano === MES) { // quem já tem acesso pago, no cartão ou no PIX, não paga o mês avulso por cima
+    const [vigente] = await sql`select 1 from radar.pedidos where conta_id=${conta.id} and status_pagamento='approved' and validade > now() + ${MES.renovaAntesD + " days"}::interval
+      and ((tipo='assinatura' and estado='ativo') or (tipo in ('anual_pix','mes_pix') and estado='pago')) limit 1`;
+    if (vigente) return json({ ok: false, motivo: "ja_assinante", painel: `${SITE}/painel/`, mensagem: "Este e-mail já tem acesso ativo. Entre na Área do assinante com ele: enviamos o link de acesso." }, 409);
+  } else if (conta) {
+    const [vigente] = await sql`select max(validade) v from radar.pedidos where conta_id=${conta.id} and tipo='anual_pix' and estado='pago' and validade > now() + ${ANO.renovaAntesD + " days"}::interval`;
     if (vigente?.v) return json({ ok: false, motivo: "ja_assinante", painel: `${SITE}/painel/`, mensagem: "Este e-mail já tem o plano anual ativo. Entre na Área do assinante com ele: enviamos o link de acesso." }, 409);
   }
   // O pedido nasce antes da cobrança porque o id dele vai na cobrança (externalReference); até o Asaas responder, payment_id é provisório.
   const [ped] = await sql`insert into radar.pedidos (ref, ambiente, gateway, payment_id, ramo, uf, valor_centavos, status_pagamento, payer_email_hash, tipo, conta_id, estado)
-    values (${`radar|anual_pix|${valor}|${amb}|${hex(crypto.getRandomValues(new Uint8Array(16)))}`}, ${amb}, 'asaas', ${`asaas:${crypto.randomUUID()}`}, 'assinatura', 'BR', ${valor}, 'pending',
-      ${emailHash}, 'anual_pix', ${conta?.id ?? null}, 'pendente') returning id, token`;
+    values (${`radar|${plano.tipo}|${valor}|${amb}|${hex(crypto.getRandomValues(new Uint8Array(16)))}`}, ${amb}, 'asaas', ${`asaas:${crypto.randomUUID()}`}, 'assinatura', 'BR', ${valor}, 'pending',
+      ${emailHash}, ${plano.tipo}, ${conta?.id ?? null}, 'pendente') returning id, token`;
   try {
     // Só reaproveita o cliente com o mesmo documento E o mesmo e-mail: é do cliente que sai o e-mail do acesso, e nunca alteramos um que já existe.
     const achados = await asaas("GET", `/customers?${new URLSearchParams({ cpfCnpj: doc, email, limit: "10" })}`);
@@ -170,11 +178,11 @@ async function criarPix(req: Request, admin: boolean) {
     // notificationDisabled: quem avisa o cliente somos nós, com um e-mail só
     if (!cliente) cliente = await asaas("POST", "/customers", { name: nome, cpfCnpj: doc, email, ...(telefone ? { mobilePhone: telefone } : {}), notificationDisabled: true });
     const vence = new Date(Date.now() + 8.64e7).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" }); // amanhã, no Brasil
-    const pg = await asaas("POST", "/payments", { customer: cliente.id, billingType: "PIX", value: valor / 100, dueDate: vence, description: DESCRICAO, externalReference: `radar:${ped.id}` }); // o prefixo diz de quem é a cobrança: a conta Asaas é dividida com outro negócio
+    const pg = await asaas("POST", "/payments", { customer: cliente.id, billingType: "PIX", value: valor / 100, dueDate: vence, description: plano.descricao, externalReference: `radar:${ped.id}` }); // o prefixo diz de quem é a cobrança: a conta Asaas é dividida com outro negócio
     await sql`update radar.pedidos set payment_id=${String(pg.id)}, atualizado=now() where id=${ped.id}`;
     const qr = await asaas("GET", `/payments/${encodeURIComponent(pg.id)}/pixQrCode`);
     if (!qr.encodedImage || !qr.payload) throw new Error("qr_vazio");
-    await registrar("checkout_anual_pix", { pid: pg.id, pedido: String(ped.id) }, amb);
+    await registrar(`checkout_${plano.tipo}`, { pid: pg.id, pedido: String(ped.id) }, amb);
     return json({ ok: true, pedido_id: String(ped.id), token: ped.token, payment_id: pg.id, valor_centavos: valor, qr_image: qr.encodedImage, copy_paste: qr.payload, expiracao: `${vence} 23:59:59` }); // o Asaas aceita o QR por 1 ano; para o cliente vale o vencimento, o mesmo prazo de status(). Pago depois disso, o webhook libera do mesmo jeito
   } catch (e) { // rota pública: não conta como 'erro', para ninguém de fora conseguir pausar as vendas
     await sql`update radar.pedidos set estado='falhou', atualizado=now() where id=${ped.id} and estado='pendente'`;

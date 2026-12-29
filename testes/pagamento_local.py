@@ -192,7 +192,7 @@ def main():
         subprocess.run([*como, f"{pgbin}/initdb", "-D", dados, "-U", "postgres", "-A", "trust"], check=True, capture_output=True, cwd="/")
         subprocess.run([*como, f"{pgbin}/pg_ctl", "-D", dados, "-w", "-l", f"{tmp}/pg.log", "-o", f"-p {PG} -k /tmp -c listen_addresses=127.0.0.1", "start"], check=True, stdout=subprocess.DEVNULL, cwd="/")
         subprocess.run(["psql", DB, "-Xq", "-v", "ON_ERROR_STOP=1", "-f", os.path.join(AQUI, "esquema_local.sql")], check=True)
-        for m in ("20261227_asaas.sql", "20261227_asaas_expirado.sql", "20261228_painel_itens.sql") * 2: subprocess.run(["psql", DB, "-Xq", "-v", "ON_ERROR_STOP=1", "-f", os.path.join(RAIZ, "supabase", "migrations", m)], check=True, stderr=subprocess.DEVNULL)  # duas vezes: pode repetir
+        for m in ("20261227_asaas.sql", "20261227_asaas_expirado.sql", "20261228_painel_itens.sql", "20261229_painel_produtos_fichas.sql") * 2: subprocess.run(["psql", DB, "-Xq", "-v", "ON_ERROR_STOP=1", "-f", os.path.join(RAIZ, "supabase", "migrations", m)], check=True, stderr=subprocess.DEVNULL)  # duas vezes: pode repetir
         sha = hashlib.sha256(ADMIN.encode()).hexdigest()
         sql(f"insert into radar.config (chave, valor) values ('admin_sha','\"{sha}\"'),('mock_token','\"{TOKEN}\"'),('segredo_teste','\"{SEGREDO}\"')")
         for ramo in ("mobiliario", "limpeza"):

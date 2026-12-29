@@ -39,7 +39,7 @@ def testes():
     tabs = "array['radar.perfis','radar.editais_vistos','radar.avisos','radar.fichas','radar.custos']"
     caso("Migração: anon e authenticated sem acesso, RLS ligada", P.sql(f"select bool_or(has_table_privilege(p, t, 'select')) from unnest(array['anon','authenticated']) p, unnest({tabs}) t") == "f" and P.sql(f"select bool_and(relrowsecurity) from pg_class where oid = any({tabs}::regclass[])") == "t")
     ed = lambda n, d, uf="MG", **x: linha(n, d, uf=uf, municipio="Cidade <b>", objeto=x.pop("objeto", "gêneros alimentícios"), **x)
-    LINHAS = [ed(1, 5), ed(2, 3), ed(3, 9), ed(4, 5, "SP", objeto="Aquisição de BANANAS e outras frutas"), ed(5, -1), ed(6, 8, "SP", objeto="Aquisição de carne"), ed(7, 8, "RJ")]
+    LINHAS = [ed(1, 5), ed(2, 3), ed(3, 9), ed(4, 5, "SP", objeto="Aquisição de BANANAS e outras frutas"), ed(5, -1), ed(6, 8, "SP", objeto="Aquisição de carne"), ed(7, 4, "RJ")]
     rota("salvar", {"ramo": "alimentos", "chamadas": 1, "linhas": LINHAS})
     it = lambda n, d, **x: {"n": n, "descricao": d, "qtd": 100, "unidade": "KG", "valor_unit": 5.5, "valor_total": 550, "me_epp": "aberto", **x}
     salva = lambda n, itens: rota("itens_salvar", {"numero_controle": ID(n), "ramo": "alimentos", "status": "coletado", "itens": itens})[0]
@@ -63,9 +63,9 @@ def testes():
     rota("perfil", {**ok, "porte": "maior"}, s); caso("empresa maior: exclusivo para ME/EPP não serve", {x["id"]: x["motivo"] for x in resp(s)["nao"]}.get(ID(2)) == "so_me_epp"); rota("perfil", ok, s)
     P.sql(f"update radar.editais_vistos set visto_em=now()-interval '3 days' where numero_controle<>'{ID(2)}'"); rota("salvar", {"ramo": "alimentos", "chamadas": 1, "linhas": LINHAS})
     caso("novo: só o que apareceu no último dia, e a lista de hoje não renova a data", [x["id"] for x in resp(s)["servem"] if x["novo"]] == [ID(2)])
-    fila = lambda: sorted(x["numero_controle"] for x in rota("itens_pendentes")[1])
-    caso("a coleta de itens passa a incluir os estados dos clientes ativos", fila() == [ID(4), ID(6)], fila())
-    P.sql("update radar.testes set fim=now()-interval '1 minute' where rotulo='f1'"); caso("conta vencida não puxa coleta de outro estado", fila() == []); P.sql("update radar.testes set fim=now()+interval '5 days' where rotulo='f1'")
+    fila = lambda: [x["numero_controle"] for x in rota("itens_pendentes")[1]]
+    caso("fila de itens: os estados de clientes ativos passam na frente", fila() == [ID(4), ID(6), ID(7)], fila())
+    P.sql("update radar.testes set fim=now()-interval '1 minute' where rotulo='f1'"); caso("conta vencida não passa ninguém na frente", fila() == [ID(7), ID(4), ID(6)], fila()); P.sql("update radar.testes set fim=now()+interval '5 days' where rotulo='f1'")
     caso("uma empresa não vê o perfil da outra", rota("perfil", None, s2)[1]["perfil"] is None)
 
     # Conta da sobra

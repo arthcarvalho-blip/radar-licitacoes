@@ -27,23 +27,38 @@ export const norm = (t: string) => String(t ?? "").replace(/<[^>]*>/g, " ").repl
 const raiz = (p: string) => p.length < 4 ? p : p.replace(/(oes|aes|aos)$/, "ao").replace(/ns$/, "m").replace(/ais$/, "al").replace(/eis$/, "el").replace(/([rz])es$/, "$1").replace(/([^s])s$/, "$1");
 export const palavras = (t: string) => norm(t).split(" ").filter((p) => p && !SOLTAS.has(p)).map(raiz);
 
-export type Produto = { nome: string; chaves: string[][] };
+type Alvo = { ordem: number; nome: string; c: string[] };
+export type Produto = { nome: string; chaves: string[][]; indice?: { porPalavra: Map<string, Alvo[]>; longas: Alvo[] } };
 // O que o cliente escreveu (ou o nome de um grupo) vira a lista de palavras a procurar.
 export const preparar = (produtos: string[]): Produto[] => produtos.map((nome) => {
   const g = Object.values(GRUPOS).find((g) => norm(g.nome) === norm(nome));
   return { nome: g?.nome ?? nome, chaves: (g?.produtos ?? [nome]).map(palavras).filter((c) => c.length) };
 });
 
-export function vende(texto: string | string[], produtos: Produto[]): string | null {
-  const t = Array.isArray(texto) ? texto : palavras(texto);
+// Índice pela primeira palavra de cada produto, guardado no primeiro da lista: cinco estados grandes são uns 90 mil itens, e a função do servidor tem 2 s de processador.
+function indice(produtos: Produto[]) {
+  if (produtos[0].indice) return produtos[0].indice;
+  const porPalavra = new Map<string, Alvo[]>(), longas: Alvo[] = []; let ordem = 0;
   for (const p of produtos) for (const c of p.chaves) {
+    const a = { ordem: ordem++, nome: p.nome, c };
+    porPalavra.set(c[0], [...porPalavra.get(c[0]) ?? [], a]);
+    if (c.length === 1 && c[0].length > 5) longas.push(a);
+  }
+  return produtos[0].indice = { porPalavra, longas };
+}
+export function vende(texto: string | string[], produtos: Produto[]): string | null {
+  if (!produtos.length) return null;
+  const t = Array.isArray(texto) ? texto : palavras(texto), { porPalavra, longas } = indice(produtos), alvos = new Set<Alvo>();
+  for (let k = 0; k < INICIO && k < t.length; k++) for (const a of porPalavra.get(t[k]) ?? []) alvos.add(a);
+  if (t[0]?.length > 6) for (const a of longas) if (t[0].startsWith(a.c[0])) alvos.add(a);
+  for (const { nome, c } of [...alvos].sort((a, b) => a.ordem - b.ordem)) {
     let i = t.indexOf(c[0]);
     if (i < 0 && c.length === 1 && c[0].length > 5 && t[0]?.startsWith(c[0]) && !t[0].endsWith("ada")) i = 0; // "MELANCIADE TAMANHO": o órgão cola o nome no texto
     if (i < 0 || i >= INICIO || (c.length > 1 && !c.every((x) => t.includes(x)))) continue;
     if (SO_ABRINDO.has(c[0]) && t.slice(0, i).some((x) => !EMBALAGEM.has(x))) continue;
     if (t.slice(0, i).some((x) => OUTRO_PRODUTO.has(x) && !c.includes(x))) continue;
     if (t.slice(i + 1, i + 3).some((x) => VIRA_OUTRO[c[0]]?.includes(x) && !c.includes(x))) continue;
-    return p.nome;
+    return nome;
   }
   return null;
 }
@@ -62,12 +77,19 @@ export function sobra(item: { qtd: number | null; valor_unit: number | null }, c
 
 // Resposta do dia: do que está aberto nos estados do cliente, o que serve, por quê, e o que é novo.
 export type Perfil = { produtos: string[]; ufs: string[]; porte: string };
-type Item = { n: number; descricao: string; qtd: number | null; valor_unit: number | null; valor_total: number | null; me_epp: string | null };
+type Item = { n: number; valor_total: number | null; me_epp: string | null; descricao?: string; t?: string[] }; // t = palavras já separadas
+// Forma curta dos itens, gravada na coleta: número, selo, valor e as palavras. Mudou `palavras`? A releitura de cada edital (3 dias) atualiza.
+const CABECA = INICIO + 3; // daqui para a frente a posição não importa, só se a palavra existe
+export const compacto = (itens: { n: number; me_epp: string | null; valor_total: number | null; descricao: string }[]) => itens.map((i) => {
+  const t = palavras(i.descricao), inicio = t.slice(0, CABECA);
+  return [i.n, i.me_epp, i.valor_total, [...inicio, ...new Set(t.slice(CABECA).filter((p) => !inicio.includes(p)))].join(" ")];
+});
+export const expandir = (itens: any[]): Item[] => itens.map((i) => Array.isArray(i) ? { n: i[0], me_epp: i[1], valor_total: i[2], t: i[3].split(" ") } : i);
 const SO_PEQUENA = ["exclusivo", "cota"];
 export function itensQueVende(itens: Item[], produtos: Produto[], porte: string) {
   const meus: { n: number; produto: string }[] = []; let barrados = 0;
   for (const i of itens) {
-    const produto = vende(i.descricao, produtos);
+    const produto = vende(i.t ?? i.descricao ?? "", produtos);
     if (!produto) continue;
     if (porte === "maior" && SO_PEQUENA.includes(i.me_epp ?? "")) { barrados++; continue; }
     meus.push({ n: i.n, produto });

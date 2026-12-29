@@ -1,4 +1,4 @@
-"""Coleta os itens dos editais ABERTOS que o painel mostra (hoje Alimentos de MG), com a marca de exclusivo ME/EPP. Fonte: PNCP. Sem IA.
+"""Coleta os itens dos editais ABERTOS que o painel mostra (todos os setores e estados, alimentos primeiro), com a marca de exclusivo ME/EPP. Fonte: PNCP. Sem IA.
 Pede a fila ao servidor (itens_pendentes), lê um edital por vez no ritmo de gerador/resultados.py e devolve os itens (itens_salvar).
 Uso: RADAR_URL=... RADAR_ADMIN=... python gerador/itens.py
      python gerador/itens.py --amostra ARQUIVO   (lê saida/alimentos.json, grava num arquivo e não fala com o servidor)
@@ -62,6 +62,10 @@ def main(amostra=None):
             print(f"::warning::PNCP fora do ar: {seguidas} editais seguidos sem resposta; o resto fica para o próximo horário", flush=True); break
     if amostra: json.dump(guardados, open(amostra, "w", encoding="utf-8"), ensure_ascii=False)
     print(f"fim: {dict(contagem)}, selos {dict(selos)}, {R.chamadas} chamada(s) ao PNCP, {R.recusas_429} recusa(s) 429, {(time.monotonic() - t0) / 60:.1f} min", flush=True)
+    if not amostra:
+        try:
+            for r in R.servidor("itens_resumo"): print(f"  {r['ramo']}: {r['abertos']} abertos, {r['com_itens']} com itens, {r['sem_itens']} sem itens no PNCP, {r['erro']} com erro, {r['nao_lidos']} por ler", flush=True)
+        except Exception as e: print(f"::warning::resumo por setor indisponível ({type(e).__name__})", flush=True)  # só informa; a coleta já está salva
     return 1 if nao_salvos else 0
 
 

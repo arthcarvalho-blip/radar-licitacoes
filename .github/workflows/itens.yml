@@ -1,6 +1,6 @@
 name: itens
 
-# Robô sem IA: itens dos editais abertos que o painel mostra (hoje Alimentos de MG), do PNCP para radar.edital_itens.
+# Robô sem IA: itens dos editais abertos que o painel mostra (todos os setores e estados, alimentos primeiro), do PNCP para radar.edital_itens.
 # Roda quando o radar-diario termina, com um horário de reserva. Fica no mesmo grupo dos resultados: o PNCP recusa pedidos simultâneos (429).
 on:
   workflow_run: {workflows: [radar-diario], types: [completed]}
@@ -11,7 +11,7 @@ permissions: {contents: read, actions: read}
 jobs:
   coletar:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,7 +21,8 @@ jobs:
           RADAR_URL: "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar"
           RADAR_ADMIN: "${{ secrets.RADAR_ADMIN }}"
           GITHUB_TOKEN: "${{ github.token }}"
-          MAX_CHAMADAS: "400"
+          LIMITE: "1500"
+          MAX_CHAMADAS: "1500"  # 3,7 s por edital (medido em 29/12/2026): cerca de 95 min; o que sobrar fica para o próximo horário
         run: python gerador/itens.py
       - name: Aviso diário do que é novo (só conta, até avisos_ligados=true e RADAR_EMAIL_AVISOS na função)
         if: always()

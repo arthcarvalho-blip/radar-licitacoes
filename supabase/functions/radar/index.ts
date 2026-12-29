@@ -1,9 +1,9 @@
 // Radar de Licitações — venda e entrega sem atendimento humano.
-// Rotas (?acao=): previa, comprar, entrega, baixar, corrigir, reembolso, webhook | admin: salvar, painel, pausar, reconciliar, resultados_pendentes, resultados_salvar, resultados_consulta, itens_pendentes, itens_salvar, fichas_pendentes, fichas_salvar, avisos_rodar, convidar_teste
+// Rotas (?acao=): previa, comprar, entrega, baixar, corrigir, reembolso, webhook | admin: salvar, painel, pausar, reconciliar, resultados_pendentes, resultados_salvar, resultados_consulta, itens_pendentes, itens_salvar, itens_resumo, fichas_pendentes, fichas_salvar, avisos_rodar, convidar_teste
 // Assinatura com renovação automática (MP preapproval): assinar, ativar, entrar (link no e-mail), entrar_link, sair, conta, dados, itens, marcar, perfil, ficha, custo, cancelar, reembolso_assinatura | sem sessão: parar_aviso
 // Pagamento: Mercado Pago (Checkout Pro). Confirmação só pela API do MP, nunca por comprovante enviado pelo comprador.
 import postgres from "npm:postgres@3.4.5";
-import { GRUPOS, itensQueVende, norm, preparar, respostaDoDia, sobra } from "./produtos.ts";
+import { compacto, expandir, GRUPOS, itensQueVende, norm, preparar, respostaDoDia, sobra } from "./produtos.ts";
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { max: 3, prepare: false });
 const SITE = Deno.env.get("RADAR_SITE") ?? "https://licitacoesnoradar.com.br";
@@ -814,7 +814,8 @@ async function rotaResultados(req: Request, url: URL, acao: string): Promise<Res
 }
 
 // ---------- Itens dos editais abertos (coletados por gerador/itens.py), marcas do cliente e convite de teste ----------
-const COM_ITENS = [{ ramo: "alimentos", uf: "MG" }]; // onde o painel mostra itens; ampliar aqui
+// Itens de todos os setores e estados. Na fila, estes setores passam na frente; ampliar a ficha por IA (que custa) é outra decisão, em UFS_FICHA.
+const PRIMEIROS = ["alimentos"], UFS_FICHA = ["MG"], MAX_FILA = 2000;
 const ID_EDITAL = /^\d{14}-1-\d{1,9}\/\d{4}$/;
 const ME_EPP = ["exclusivo", "cota", "subcontratacao", "aberto"], RESERVADO = ["exclusivo", "cota"];
 const STATUS_ITENS = ["coletado", "sem_itens", "erro"];
@@ -830,40 +831,54 @@ function seloDosItens(itens: { me_epp: string | null }[]) {
 }
 
 async function rotaItens(req: Request, url: URL, acao: string): Promise<Response | null> {
-  if (acao === "itens_pendentes") { // editais abertos: primeiro os nunca lidos, e entre eles o que fecha antes; depois a releitura (o órgão pode retificar)
-    const limite = Math.min(300, Math.max(1, Math.trunc(Number(url.searchParams.get("limite")) || 150)));
+  if (acao === "itens_pendentes") { // editais abertos: primeiro os nunca lidos (na frente os estados de clientes ativos, depois alimentos, depois o que fecha antes); depois a releitura (o órgão pode retificar)
+    const limite = Math.min(MAX_FILA, Math.max(1, Math.trunc(Number(url.searchParams.get("limite")) || 150)));
     return json(await sql`select x.id numero_controle, x.ramo from (
-        select distinct on (l->>'id') l->>'id' id, r.ramo, l->>'fim_propostas' fim
-        from (select ramo, uf from jsonb_to_recordset(${sql.json(COM_ITENS)}) c(ramo text, uf text)
-              union select 'alimentos', unnest(p.ufs) from radar.perfis p where ${comAcesso(sql`p.conta_id`)}) alvo -- mais os estados que algum cliente ativo pediu
-        join lateral (select ramo, linhas from radar.relatorios where ramo=alvo.ramo and coalesce(conferencia->>'vendavel','true')<>'false' order by gerado desc limit 1) r on true,
+        select distinct on (l->>'id') l->>'id' id, r.ramo, l->>'uf' uf, l->>'fim_propostas' fim
+        from (select distinct on (ramo) ramo, linhas from radar.relatorios where ramo in ${sql(Object.keys(RAMOS))} and coalesce(conferencia->>'vendavel','true')<>'false' order by ramo, gerado desc) r,
         jsonb_array_elements(r.linhas) l
-        where l->>'uf'=alvo.uf and l->>'fim_propostas' > to_char(now() at time zone 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI')) x
+        where l->>'fim_propostas' > to_char(now() at time zone 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI')
+        order by l->>'id', (r.ramo in ${sql(PRIMEIROS)}) desc, r.ramo) x
       left join radar.edital_itens e on e.numero_controle=x.id
-      where e.numero_controle is null or e.proximo_em <= now() order by (e.consultado is not null), x.fim, x.id limit ${limite}`);
+      where e.numero_controle is null or e.proximo_em <= now() order by (e.consultado is not null), (x.uf in (select unnest(p.ufs) from radar.perfis p where ${comAcesso(sql`p.conta_id`)})) desc, (x.ramo in ${sql(PRIMEIROS)}) desc, x.fim, x.id limit ${limite}`);
   }
+  if (acao === "itens_resumo") // por setor: abertos, com itens, o que o PNCP não trouxe e o que falta ler (edital em dois setores conta nos dois)
+    return json(await sql`select r.ramo, count(distinct l->>'id')::int abertos, count(distinct l->>'id') filter (where e.itens is not null)::int com_itens,
+        count(distinct l->>'id') filter (where e.itens is null and e.status='sem_itens')::int sem_itens, count(distinct l->>'id') filter (where e.itens is null and e.status='erro')::int erro,
+        count(distinct l->>'id') filter (where e.numero_controle is null)::int nao_lidos
+      from (select distinct on (ramo) ramo, linhas from radar.relatorios where ramo in ${sql(Object.keys(RAMOS))} and coalesce(conferencia->>'vendavel','true')<>'false' order by ramo, gerado desc) r,
+        jsonb_array_elements(r.linhas) l left join radar.edital_itens e on e.numero_controle=l->>'id'
+      where l->>'fim_propostas' > to_char(now() at time zone 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI') group by 1 order by 2 desc`);
   if (acao === "itens_salvar") {
     const { numero_controle, ramo, status, itens } = await req.json().catch(() => ({}));
-    if (!ID_EDITAL.test(String(numero_controle)) || !COM_ITENS.some((c) => c.ramo === ramo) || !STATUS_ITENS.includes(status) || !Array.isArray(itens) || itens.length > 20000 || (status === "coletado") !== itens.length > 0)
+    if (!ID_EDITAL.test(String(numero_controle)) || !Object.hasOwn(RAMOS, String(ramo)) || !STATUS_ITENS.includes(status) || !Array.isArray(itens) || itens.length > 20000 || (status === "coletado") !== itens.length > 0)
       return recusa("corpo_invalido", "numero_controle/ramo/status/itens");
     const num = (x: unknown) => typeof x === "number" && isFinite(x) ? x : null;
     const limpos = itens.map((i: any) => ({ n: i?.n, descricao: String(i?.descricao ?? "").slice(0, 2000), qtd: num(i?.qtd), unidade: i?.unidade ? String(i.unidade).slice(0, 60) : null,
       valor_unit: num(i?.valor_unit), valor_total: num(i?.valor_total), me_epp: ME_EPP.includes(i?.me_epp) ? i.me_epp : null }));
     if (limpos.some((i: any) => !Number.isInteger(i.n))) return recusa("linha_invalida", "n");
     const leu = status === "coletado", selo = leu ? seloDosItens(limpos) : null, espera = { coletado: "3 days", sem_itens: "1 day", erro: "6 hours" }[status as string]!;
-    await sql`insert into radar.edital_itens (numero_controle, ramo, itens, selo, n_itens, status, consultado, proximo_em)
-      values (${numero_controle}, ${ramo}, ${leu ? sql.json(limpos) : null}, ${selo}, ${leu ? limpos.length : null}, ${status}, ${leu ? new Date() : null}, now() + ${espera}::interval)
+    await sql`insert into radar.edital_itens (numero_controle, ramo, itens, busca, selo, n_itens, status, consultado, proximo_em)
+      values (${numero_controle}, ${ramo}, ${leu ? sql.json(limpos) : null}, ${leu ? sql.json(compacto(limpos)) : null}, ${selo}, ${leu ? limpos.length : null}, ${status}, ${leu ? new Date() : null}, now() + ${espera}::interval)
       on conflict (numero_controle) do update set ramo=excluded.ramo, status=excluded.status, proximo_em=excluded.proximo_em, atualizado_em=now(),
-        itens=case when ${leu} then excluded.itens else edital_itens.itens end, selo=case when ${leu} then excluded.selo else edital_itens.selo end,
+        itens=case when ${leu} then excluded.itens else edital_itens.itens end, busca=case when ${leu} then excluded.busca else edital_itens.busca end, selo=case when ${leu} then excluded.selo else edital_itens.selo end,
         n_itens=case when ${leu} then excluded.n_itens else edital_itens.n_itens end, consultado=coalesce(excluded.consultado, edital_itens.consultado)`;
     return json({ ok: true, status, itens: limpos.length, selo });
   }
   return null;
 }
 
-async function itensDoEdital(id: string, ramos: string[] | null) { // ramos = setores do convite; null = assinante, vê todos
-  const [e] = ID_EDITAL.test(id) ? await sql`select ramo, selo, consultado, itens from radar.edital_itens where numero_controle=${id} and itens is not null` : [];
-  if (!e || (ramos && !ramos.includes(e.ramo))) return recusa("itens_indisponiveis", "Ainda não temos os itens deste edital. Veja no PNCP.", 404);
+// ramos = setores do convite; null = assinante, vê todos. O edital pode estar em mais de um setor, e edital_itens guarda só um: por isso olha também a lista atual dos setores do convite.
+async function comItens(id: string, ramos: string[] | null) {
+  if (!ID_EDITAL.test(id)) return null;
+  const [e] = await sql`select ramo, selo, consultado, itens from radar.edital_itens where numero_controle=${id} and itens is not null`;
+  if (!e || !ramos || ramos.includes(e.ramo)) return e ?? null;
+  const [l] = await sql`select 1 from (select distinct on (ramo) linhas from radar.relatorios where ramo in ${sql(ramos)} and coalesce(conferencia->>'vendavel','true')<>'false' order by ramo, gerado desc) r where r.linhas @> ${sql.json([{ id }])}`;
+  return l ? e : null;
+}
+async function itensDoEdital(id: string, ramos: string[] | null) {
+  const e = await comItens(id, ramos);
+  if (!e) return recusa("itens_indisponiveis", "Ainda não temos os itens deste edital. Veja no PNCP.", 404);
   return json({ ok: true, id, selo: e.selo, consultado: e.consultado, itens: e.itens });
 }
 
@@ -959,16 +974,18 @@ async function respostaDaConta(perfil: any, linhas: any[]) {
   const agora = new Date().toLocaleString("sv-SE", { timeZone: "America/Sao_Paulo" }).replace(" ", "T").slice(0, 16);
   const abertas = linhas.filter((l: any) => perfil.ufs.includes(l.uf) && String(l.fim_propostas) > agora), ids = [...new Set(abertas.map((l: any) => l.id))] as string[];
   if (!ids.length) return { servem: [], nao: [], abertos: 0 };
-  const itens = new Map((await sql`select numero_controle, itens from radar.edital_itens where itens is not null and numero_controle in ${sql(ids)}`).map((i: any) => [i.numero_controle, i.itens]));
   const novos = new Set((await sql`select numero_controle from radar.editais_vistos where visto_em > now() - ${NOVO_H + " hours"}::interval and numero_controle in ${sql(ids)}`).map((v: any) => v.numero_controle));
-  const r = respostaDoDia(abertas, itens as any, perfil);
+  const porId = new Map(abertas.map((l: any) => [l.id, l])), r: { servem: any[]; nao: any[] } = { servem: [], nao: [] };
+  for (let k = 0; k < ids.length; k += 300) { // em partes, para a memória da função não crescer com o número de estados
+    const parte = ids.slice(k, k + 300);
+    const itens = new Map((await sql`select numero_controle, coalesce(busca, itens) itens from radar.edital_itens where itens is not null and numero_controle in ${sql(parte)}`).map((i: any) => [i.numero_controle, expandir(i.itens)]));
+    const x = respostaDoDia(parte.map((id) => porId.get(id)), itens, perfil);
+    r.servem.push(...x.servem); r.nao.push(...x.nao);
+  }
   return { servem: r.servem.map((s) => ({ ...s, novo: novos.has(s.id) })), nao: r.nao, abertos: ids.length };
 }
 
-const itensParaFicha = async (id: string, ramos: string[] | null) => { // mesmo limite de setor dos itens
-  const [e] = ID_EDITAL.test(id) ? await sql`select ramo, itens from radar.edital_itens where numero_controle=${id} and itens is not null` : [];
-  return !e || (ramos && !ramos.includes(e.ramo)) ? null : e.itens as any[];
-};
+const itensParaFicha = async (id: string, ramos: string[] | null) => (await comItens(id, ramos))?.itens as any[] | undefined;
 async function fichaDoEdital(contaId: number, id: string, ramos: string[] | null) {
   const itens = await itensParaFicha(id, ramos);
   if (!itens) return recusa("itens_indisponiveis", "Ainda não temos os itens deste edital. Veja no PNCP.", 404);
@@ -995,7 +1012,7 @@ async function rotaFichas(req: Request, url: URL, acao: string): Promise<Respons
     const limite = Math.min(100, Math.max(1, Math.trunc(Number(url.searchParams.get("limite")) || 40)));
     return json(await sql`select x.id numero_controle, f.hash from (
         select distinct on (l->>'id') l->>'id' id, l->>'fim_propostas' fim from (select linhas from radar.relatorios where ramo='alimentos' and coalesce(conferencia->>'vendavel','true')<>'false' order by gerado desc limit 1) r,
-        jsonb_array_elements(r.linhas) l where l->>'fim_propostas' > to_char(now() at time zone 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI')) x
+        jsonb_array_elements(r.linhas) l where l->>'uf' in ${sql(UFS_FICHA)} and l->>'fim_propostas' > to_char(now() at time zone 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI')) x
       join radar.edital_itens e on e.numero_controle=x.id and e.itens is not null left join radar.fichas f on f.numero_controle=x.id
       where f.numero_controle is null or f.proximo_em <= now() order by (f.lida_em is not null), x.fim, x.id limit ${limite}`);
   }

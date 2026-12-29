@@ -17,22 +17,23 @@ def testes():
          and P.sql("select bool_and(relrowsecurity) from pg_class where oid in ('radar.edital_itens'::regclass,'radar.marcas'::regclass,'radar.testes'::regclass)") == "t")
     P.sql("truncate radar.relatorios")
     rota("salvar", {"ramo": "alimentos", "chamadas": 1, "linhas": [linha(n, d, uf=u) for n, d, u in ((1, 5, "MG"), (2, 3, "MG"), (3, 9, "MG"), (4, 5, "SP"), (5, -1, "MG"), (6, 8, "MG"))]})
-    rota("salvar", {"ramo": "epi", "chamadas": 1, "linhas": [linha(50, 5, uf="MG")]})
+    rota("salvar", {"ramo": "epi", "chamadas": 1, "linhas": [linha(50, 5, uf="MG"), linha(6, 8, uf="MG")]})
     # coleta
     caso("rotas de administrador fechadas sem a chave", [rota(a, c, None)[0] for a, c in (("itens_pendentes", None), ("itens_salvar", {}), ("convidar_teste", {}))] == [404] * 3)
     fila = lambda: [x["numero_controle"] for x in rota("itens_pendentes")[1]]
-    caso("fila: só Alimentos de MG ainda abertos, o que fecha antes primeiro", fila() == [ID(2), ID(1), ID(6), ID(3)], fila())
+    caso("fila: todos os setores e estados ainda abertos, alimentos na frente e o que fecha antes primeiro", fila() == [ID(2), ID(1), ID(4), ID(6), ID(3), ID(50)] and rota("itens_pendentes")[1][3]["ramo"] == "alimentos", fila())
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), L.Pncp); threading.Thread(target=srv.serve_forever, daemon=True).start()
     R.BASE, R.PAUSA = f"http://127.0.0.1:{srv.server_port}", 0; raiz = lambda n: f"/v1/orgaos/{CNPJ}/compras/2026/{n}/itens"
     it = lambda n, b, **x: {"numeroItem": n, "descricao": "Banana  prata\n", "quantidade": 10, "unidadeMedida": "KG ", "valorUnitarioEstimado": 5.5, "valorTotal": 55, "tipoBeneficio": b, "situacaoCompraItem": 1, "orcamentoSigiloso": False, **x}
     L.RESPOSTAS.update({raiz(1): [it(2, 4), it(1, 1), it(3, 4, situacaoCompraItem=3)], raiz(2): [it(1, 1), it(2, 3)], raiz(3): [it(1, 4, orcamentoSigiloso=True)], raiz(6): [it(1, 5), it(2, 4)]})
     caso("coletor: termina bem", I.main() == 0)
+    caso("resumo por setor: abertos, com itens, sem itens e por ler", {r["ramo"]: (r["abertos"], r["com_itens"], r["sem_itens"], r["erro"], r["nao_lidos"]) for r in rota("itens_resumo")[1]} == {"alimentos": (5, 4, 1, 0, 0), "epi": (2, 1, 1, 0, 0)}, rota("itens_resumo")[1])
     caso("selo: todo, em parte, aberto e sem informação", P.sql("select string_agg(coalesce(selo,'-')||n_itens, ' ' order by numero_controle) from radar.edital_itens") == "em_parte2 todo2 aberto1 -2",
          P.sql("select string_agg(coalesce(selo,'-')||n_itens, ' ' order by numero_controle) from radar.edital_itens"))
-    caso("lidos saem da fila e voltam em 3 dias", fila() == [] and P.sql("select bool_and(proximo_em between now()+interval '71 hours' and now()+interval '72 hours') from radar.edital_itens") == "t")
+    caso("lidos saem da fila e voltam em 3 dias", fila() == [] and P.sql("select bool_and(proximo_em between now()+interval '71 hours' and now()+interval '72 hours') and bool_and(busca is not null) from radar.edital_itens where status='coletado'") == "t")
     P.sql(f"update radar.edital_itens set proximo_em=now() where numero_controle in ('{ID(1)}','{ID(2)}')"); L.RESPOSTAS[raiz(1)] = 500; L.RESPOSTAS[raiz(2)] = []; esp, R.ESPERAS = R.ESPERAS, (0, 0, 0); I.main(); R.ESPERAS = esp
     caso("PNCP fora ou vazio na releitura: os itens já lidos ficam", P.sql(f"select string_agg(status||n_itens||(itens is not null), ' ' order by numero_controle) from radar.edital_itens where numero_controle in ('{ID(1)}','{ID(2)}')") == "erro2true sem_itens2true")
-    caso("corpo inválido recusado", [rota("itens_salvar", x)[0] for x in ({}, {"numero_controle": ID(1), "ramo": "epi", "status": "coletado", "itens": [{"n": 1}]}, {"numero_controle": ID(1), "ramo": "alimentos", "status": "coletado", "itens": []}, {"numero_controle": ID(1), "ramo": "alimentos", "status": "coletado", "itens": [{"n": "1"}]})] == [422] * 4)
+    caso("corpo inválido recusado", [rota("itens_salvar", x)[0] for x in ({}, {"numero_controle": ID(1), "ramo": "constructor", "status": "coletado", "itens": [{"n": 1}]}, {"numero_controle": ID(1), "ramo": "alimentos", "status": "coletado", "itens": []}, {"numero_controle": ID(1), "ramo": "alimentos", "status": "coletado", "itens": [{"n": "1"}]})] == [422] * 4)
     # convite
     st, c = rota("convidar_teste", {"rotulo": "fornecedor-1", "ramos": ["alimentos"], "ufs": ["MG"]}); k = c["link"].split("k=")[1]
     caso("convite sem e-mail: devolve o link do painel, 7 dias, e não envia nada", st == 200 and "/painel/?k=" in c["link"] and P.emails == [] and 6.9 < (dt.datetime.fromisoformat(c["ate"].replace("Z", "+00:00")) - dt.datetime.now(dt.timezone.utc)).total_seconds() / 86400 <= 7, c["ate"])
@@ -52,6 +53,7 @@ def testes():
     caso("marcação inválida recusada", [m(id="x", marca="vou_disputar"), m(id=ID(1), marca="talvez"), m(id=ID(1), marca="vou_disputar", motivo="valor"), m(id=ID(1), marca="nao_serve", motivo="frio")] == [422] * 4)
     _, c2 = rota("convidar_teste", {"email": "Dois@x.com", "ramos": ["epi"]}); s2 = {"x-radar-sessao": entrar(c2["link"].split("k=")[1])[1]["sessao"]}
     caso("uma empresa não vê as marcas da outra, nem itens de setor fora do convite", rota("dados", None, s2)[1]["marcas"] == {} and [r["ramo"] for r in rota("dados", None, s2)[1]["ramos"]] == ["epi"] and rota(f"itens&id={ID(1)}", None, s2)[0] == 404)
+    caso("edital que está em dois setores: os itens abrem também para quem só tem o segundo", rota(f"itens&id={ID(6)}", None, s2)[0] == 200)
     _, c3 = rota("convidar_teste", {"rotulo": "fornecedor-1", "ramos": ["alimentos"], "ufs": ["MG"]})
     caso("refazer o convite: mesma conta, link novo, o antigo para", entrar(k)[0] == 401 and entrar(c3["link"].split("k=")[1])[0] == 200 and P.sql("select count(*) from radar.testes") == "2")
     caso("convite inválido recusado", [rota("convidar_teste", x)[0] for x in ({"ramos": ["epi"]}, {"rotulo": "a", "ramos": []}, {"rotulo": "a", "ramos": ["constructor"]}, {"rotulo": "a", "ramos": ["epi"], "ufs": ["XX"]}, {"rotulo": "a", "ramos": ["epi"], "ate": "2030-01-01"}, {"rotulo": "a", "ramos": ["epi"], "ate": "2020-01-01"})] == [422] * 6)

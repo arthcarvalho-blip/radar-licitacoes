@@ -713,6 +713,12 @@ async function rota(req: Request, url: URL) {
     catch (e) { console.error("fila_resultados", String(e).slice(0, 200)); await registrar("fila_resultados_falhou", { ramo, e: String(e).slice(0, 200) }, amb).catch(() => {}); }
     return json({ ok: true, ramo, linhas: linhas.length });
   }
+  if (acao === "relatorio") { // a lista valendo de um ramo, para o robô diário (o repositório é público e não guarda mais as listas)
+    const ramo = url.searchParams.get("ramo") ?? "";
+    if (!RAMOS[ramo]) return recusa("corpo_invalido", "ramo");
+    const [r] = await sql`select linhas, conferencia from radar.relatorios where ramo=${ramo} and coalesce(conferencia->>'vendavel','true')<>'false' order by gerado desc limit 1`;
+    return json({ ok: true, relatorio: r ? { ramo, linhas: r.linhas, conferencia: r.conferencia ?? {} } : null });
+  }
   if (acao === "convidar_teste") return await convidarTeste(await req.json().catch(() => ({})), amb);
   if (/^(resultados|itens|fichas|avisos)_/.test(acao)) {
     const grupo = acao.split("_")[0];

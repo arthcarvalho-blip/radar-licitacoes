@@ -18,6 +18,16 @@ def testes():
     P.sql("truncate radar.relatorios")
     rota("salvar", {"ramo": "alimentos", "chamadas": 1, "linhas": [linha(n, d, uf=u) for n, d, u in ((1, 5, "MG"), (2, 3, "MG"), (3, 9, "MG"), (4, 5, "SP"), (5, -1, "MG"), (6, 8, "MG"))]})
     rota("salvar", {"ramo": "epi", "chamadas": 1, "linhas": [linha(50, 5, uf="MG"), linha(6, 8, uf="MG")]})
+    # lista do dia para o robô diário (gerador/listas.py)
+    import json, tempfile, listas
+    st = lambda acao, chave: P.http_(f"{P.API}?acao={acao}", None, {"x-radar-admin": chave} if chave else {})[0]
+    caso("lista do ramo: só com a chave de administrador", (st("relatorio&ramo=alimentos", None), st("relatorio&ramo=alimentos", "x" * 40), st("relatorio&ramo=nada", P.ADMIN), st("relatorio&ramo=alimentos", P.ADMIN)) == (404, 404, 422, 200),
+         [st("relatorio&ramo=alimentos", None), st("relatorio&ramo=nada", P.ADMIN), st("relatorio&ramo=alimentos", P.ADMIN)])
+    P.sql("insert into radar.relatorios (ramo, gerado, linhas, conferencia) values ('epi', now() + interval '1 minute', '[]', '{\"vendavel\": false}')")  # rodada ruim mais nova não vale
+    with tempfile.TemporaryDirectory() as d:
+        listas.baixar(P.API, P.ADMIN, d); l = {f: json.load(open(os.path.join(d, f), encoding="utf-8")) for f in os.listdir(d)}
+        caso("listas baixadas: a última vendável, e nada para ramo sem lista", {f: len(x["linhas"]) for f, x in l.items()} == {"alimentos.json": 6, "epi.json": 2} and all(x["ramo"] + ".json" == f and "conferencia" in x for f, x in l.items()), {f: len(x["linhas"]) for f, x in l.items()})
+    P.sql("delete from radar.relatorios where conferencia->>'vendavel'='false'")
     # coleta
     caso("rotas de administrador fechadas sem a chave", [rota(a, c, None)[0] for a, c in (("itens_pendentes", None), ("itens_salvar", {}), ("convidar_teste", {}))] == [404] * 3)
     fila = lambda: [x["numero_controle"] for x in rota("itens_pendentes")[1]]

@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.join(RAIZ, "gerador"))
 for v in ("RADAR_URL", "RADAR_ADMIN", "FORCAR", "ENVIAR_MESMO_FALHO", "RETOMADA_H", "MAX_PAGINAS", "LIMITE_COLETA_MIN"): os.environ.pop(v, None)
 os.environ["PNCP_PAUSA"] = "0"
 import gerar as g
+import listas_exemplo
 
 SERVIDOR = "https://servidor.teste/radar"
 esperas = []; g.time.sleep = esperas.append
@@ -53,12 +54,13 @@ def cenario(antes=None, ramos=("epi",), saude=None, **k):
 
 
 def monta_site(saida):
-    """site/build.py de verdade, numa cópia, com o epi.json do cenário e os outros ramos do repositório."""
+    """site/build.py de verdade, numa cópia, com o epi.json do cenário e listas inventadas nos outros ramos."""
     with tempfile.TemporaryDirectory() as d:
         for p in ("site", "gerador", "saida", ".github"): shutil.copytree(os.path.join(RAIZ, p), os.path.join(d, p))
+        shutil.rmtree(os.path.join(d, "saida")); listas_exemplo.criar(os.path.join(d, "saida"))
         for f in os.listdir(saida): shutil.copy(os.path.join(saida, f), os.path.join(d, "saida", f))
         for c in (["site/build.py"], [".github/scripts/verificar_site.py", "docs"]):
-            r = subprocess.run([sys.executable, *c], cwd=d, capture_output=True, text=True); assert r.returncode == 0, r.stdout + r.stderr
+            r = subprocess.run([sys.executable, *c], cwd=d, capture_output=True, text=True, env={**os.environ, "RADAR_EXEMPLO": "1"}); assert r.returncode == 0, r.stdout + r.stderr
         return os.path.exists(os.path.join(d, "docs", "epi", "index.html"))
 
 

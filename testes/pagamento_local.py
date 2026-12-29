@@ -7,7 +7,7 @@ Depois do Mercado Pago roda o plano anual no PIX (testes/asaas_local.py); --so-a
 """
 import datetime as dt, glob, hashlib, hmac, http.server, itertools, json, os, shutil, socket, subprocess, sys, tempfile, threading, time, urllib.error, urllib.request
 
-import asaas_local
+import asaas_local, listas_exemplo
 
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI)
 ADMIN, TOKEN, SEGREDO = "a" * 40, "token-simulador", "segredo-webhook"
@@ -196,7 +196,7 @@ def main():
         sha = hashlib.sha256(ADMIN.encode()).hexdigest()
         sql(f"insert into radar.config (chave, valor) values ('admin_sha','\"{sha}\"'),('mock_token','\"{TOKEN}\"'),('segredo_teste','\"{SEGREDO}\"')")
         for ramo in ("mobiliario", "limpeza"):
-            d = json.load(open(os.path.join(RAIZ, "saida", f"{ramo}.json"), encoding="utf-8")); f = os.path.join(tmp, "rel.sql")
+            real = os.path.join(RAIZ, "saida", f"{ramo}.json"); d = json.load(open(real, encoding="utf-8")) if os.path.exists(real) else listas_exemplo.lista(ramo); f = os.path.join(tmp, "rel.sql")
             open(f, "w", encoding="utf-8").write(f"insert into radar.relatorios (ramo, linhas, conferencia) values ('{ramo}', $q${json.dumps(d['linhas'], ensure_ascii=False)}$q$, '{{}}');")
             subprocess.run(["psql", DB, "-Xq", "-v", "ON_ERROR_STOP=1", "-f", f], check=True)
         brevo = http.server.ThreadingHTTPServer(("127.0.0.1", PB), Brevo); threading.Thread(target=brevo.serve_forever, daemon=True).start()

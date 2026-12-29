@@ -14,6 +14,9 @@ jobs:
         with: {ref: "${{ github.ref_name }}"}  # rodada que esperou na fila pega as listas que a anterior acabou de gravar, em vez de refazer tudo
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
+      - name: Buscar no servidor as listas que estão valendo (não ficam no repositório, que é público)
+        env: {RADAR_URL: "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar", RADAR_ADMIN: "${{ secrets.RADAR_ADMIN }}"}
+        run: python gerador/listas.py
       - name: Gerar relatórios (PNCP, conferidos no registro oficial)
         env: {RAMOS: "${{ inputs.ramos }}", RADAR_URL: "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar", RADAR_ADMIN: "${{ secrets.RADAR_ADMIN }}", MAX_PAGINAS: "${{ vars.MAX_PAGINAS || '15' }}", LIMITE_COLETA_MIN: "${{ vars.LIMITE_COLETA_MIN || '320' }}", RETOMADA_H: "${{ inputs.retomada || github.event_name == 'workflow_dispatch' && '4' || '18' }}"}  # cron atrasado não refaz o que saiu de manhã
         run: python gerador/gerar.py $RAMOS

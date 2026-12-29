@@ -1,4 +1,7 @@
-saida/urls.json
+# as listas são o que o assinante paga e o repositório é público: só os dois resumos sem edital entram
+saida/*
+!saida/saude.json
+!saida/operacao.json
 __pycache__/
 .claude/launch.json
 .claude/settings.json

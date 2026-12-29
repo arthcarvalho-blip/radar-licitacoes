@@ -630,7 +630,16 @@ vai();
         API=API, PRECO=PRECO, ANUAL_CURTO=ANUAL_CURTO)
 
 
+def conferir_listas():
+    """Sem as listas o site sairia vazio, e com as de teste sairia falso: nos dois casos para antes de apagar docs/."""
+    faltam = [r for r in CAT if not os.path.exists(os.path.join(RAIZ, "saida", f"{r}.json"))]
+    if faltam: sys.exit(f"Sem a lista de: {', '.join(faltam)}. Elas não ficam no repositório. Para publicar mudança do site: workflow radar-diario com retomada=24. No PC: python radar.py listas")
+    if not os.environ.get("RADAR_EXEMPLO") and any(json.load(open(os.path.join(RAIZ, "saida", f"{r}.json"), encoding="utf-8"))["conferencia"].get("exemplo") for r in CAT):
+        sys.exit("As listas em saida/ são de teste (testes/listas_exemplo.py). Apague-as e baixe as de verdade, ou use RADAR_EXEMPLO=1 só para testar.")
+
+
 def main():
+    conferir_listas()
     if os.path.exists(DOCS): shutil.rmtree(DOCS)
     urls, dados, gerado = [], {}, {}
     for ramo in CAT:

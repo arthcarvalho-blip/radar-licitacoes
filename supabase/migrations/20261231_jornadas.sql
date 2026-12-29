@@ -21,7 +21,7 @@ revoke all on radar.jornadas, radar.vendas_origem from public;
 -- Passo mais longe de uma página: 1 abriu, 2 ficou (10 s ou mexeu), 3 viu o preço, 4 abriu a assinatura, 5 começou a preencher, 6 enviou, 7 chegou ao pagamento, 8 pagou.
 create or replace function radar.jornada_passo(pagina text, tempo int, toques int, passos jsonb) returns int language sql immutable set search_path = '' as $$
   select case when passos ? 'pago' then 8 when passos ? 'pagamento' then 7 when passos ? 'envio' then 6 when passos ? 'campo' then 5
-    when pagina like '/assinar%' then 4 when passos ? 'preco' then 3 when tempo >= 10 or toques > 0 then 2 else 1 end $$;
+    when pagina ~ '^/(assinar|pix-30)' then 4 when passos ? 'preco' then 3 when tempo >= 10 or toques > 0 then 2 else 1 end $$;
 
 create or replace function radar.relatorio_jornadas(p_de timestamptz, p_ate timestamptz, p_origem text default null, p_anuncio text default null,
   p_aparelho text default null, p_pagina text default null) returns jsonb language sql stable set search_path = '' as $$
@@ -56,14 +56,14 @@ select jsonb_build_object(
   'resumo', (select jsonb_build_object('visitas', count(*), 'paginas', coalesce(sum(paginas), 0), 'tempo', percentile_disc(0.5) within group (order by tempo), 'fundo', percentile_disc(0.5) within group (order by fundo),
       'sairam_logo', count(*) filter (where passo = 1), 'nao_carregou', count(*) filter (where not carregou and entrada not like '/painel/%' and entrada not like '/obrigado%'), 'voltaram', count(*) filter (where voltou), 'cliques', coalesce(sum(cliques), 0)) from v)
     || jsonb_build_object('robos', (select count(*) from v0 where robo), 'vendas', (select count(*) from vendas), 'valor', (select coalesce(sum(valor_centavos), 0) from vendas),
-      'vendas_total', (select count(*) from radar.pedidos where ambiente = 'real' and status_pagamento = 'approved' and tipo in ('assinatura', 'anual_pix') and criado >= p_de and criado < p_ate)),
+      'vendas_total', (select count(*) from radar.pedidos where ambiente = 'real' and status_pagamento = 'approved' and tipo in ('assinatura', 'anual_pix', 'mes_pix') and criado >= p_de and criado < p_ate)),
   -- sinais e alertas do funil combinado em 29/12: cada um é uma visita, não um clique
-  'sinais', (select jsonb_build_object('entraram', count(distinct visita) filter (where pagina not like '/assinar%' and pagina not like '/painel/%'), 'lista', count(distinct visita) filter (where passos ? 'lista'), 'edital', count(distinct visita) filter (where cl.edital), 'assinar', count(distinct visita) filter (where cl.assinar),
-      'chegou', count(distinct visita) filter (where pagina like '/assinar%'), 'mensal', count(distinct visita) filter (where passos ? 'mensal'), 'anual', count(distinct visita) filter (where passos ? 'anual'),
+  'sinais', (select jsonb_build_object('entraram', count(distinct visita) filter (where pagina !~ '^/(assinar|pix-30)' and pagina not like '/painel/%'), 'lista', count(distinct visita) filter (where passos ? 'lista'), 'edital', count(distinct visita) filter (where cl.edital), 'assinar', count(distinct visita) filter (where cl.assinar),
+      'chegou', count(distinct visita) filter (where pagina ~ '^/(assinar|pix-30)'), 'mensal', count(distinct visita) filter (where passos ? 'mensal'), 'anual', count(distinct visita) filter (where passos ? 'anual'), 'mes', count(distinct visita) filter (where passos ? 'mes'),
       'iniciou', count(distinct visita) filter (where passos ? 'pagamento'), 'r25', count(distinct visita) filter (where n = 1 and fundo >= 25), 'r50', count(distinct visita) filter (where n = 1 and fundo >= 50), 'r75', count(distinct visita) filter (where n = 1 and fundo >= 75))
-    from pv cross join lateral (select coalesce(bool_or(c->>'d' ~ '^/(alimentos|limpeza|epi|escritorio|construcao|informatica|uniformes|mobiliario)/' or c->>'d' = 'estado' or c->>'d' like '%gov.br'), false) edital, coalesce(bool_or(c->>'d' like '/assinar%'), false) assinar from jsonb_array_elements(pv.cliques) c) cl),
+    from pv cross join lateral (select coalesce(bool_or(c->>'d' ~ '^/(alimentos|limpeza|epi|escritorio|construcao|informatica|uniformes|mobiliario)/' or c->>'d' = 'estado' or c->>'d' like '%gov.br'), false) edital, coalesce(bool_or(c->>'d' ~ '^/(assinar|pix-30)'), false) assinar from jsonb_array_elements(pv.cliques) c) cl),
   'pagamentos', (select coalesce(jsonb_agg(x order by x.quando desc), '[]') from (
-      select o.quando, o.origem, o.campanha, o.anuncio, o.aparelho, split_part(o.ref, ':', 1) tipo, coalesce(p.status_pagamento, a.status, 'iniciado') situacao, p.valor_centavos valor,
+      select o.quando, o.origem, o.campanha, o.anuncio, o.aparelho, case when o.ref like 'pix:%' then coalesce(p.tipo, 'pix') else 'mp' end tipo, coalesce(p.status_pagamento, a.status, 'iniciado') situacao, p.valor_centavos valor,
         case when p.status_pagamento = 'approved' then (select round(extract(epoch from min(s.criado) - p.atualizado) / 60)::int from radar.sessoes s where s.conta_id = coalesce(p.conta_id, a.conta_id) and s.criado >= p.criado) end entrou_min,
         p.status_pagamento = 'approved' and now() - p.criado > interval '1 hour' da_para_julgar
       from radar.vendas_origem o left join radar.assinaturas a on o.ref = 'mp:' || a.preapproval_id

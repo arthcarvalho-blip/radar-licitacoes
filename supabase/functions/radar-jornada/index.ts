@@ -14,7 +14,7 @@ const txt = (x: unknown, n: number) => typeof x === "string" && x.trim() ? x.rep
 const num = (x: unknown, max: number) => Math.max(0, Math.min(max, Math.round(Number(x) || 0)));
 const lista = (x: unknown, n: number): any[] => Array.isArray(x) ? x.slice(0, n) : [];
 const ID = /^[a-z0-9]{16,40}$/;
-const PASSOS = new Set(["lista", "preco", "campo", "envio", "pagamento", "pago", "recusado", "voltou", "copiou", "mensal", "anual"]);
+const PASSOS = new Set(["lista", "preco", "campo", "envio", "pagamento", "pago", "recusado", "voltou", "copiou", "mensal", "anual", "mes"]);
 const TESTE = new Set(["teste", "verificacao"]);
 
 function aparelho(ua: string) {

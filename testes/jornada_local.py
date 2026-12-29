@@ -49,7 +49,7 @@ def testes():
     ok("relatório: visitas sem robôs, venda e valor certos", s == 200 and r["visitas"] == int(sql("select count(distinct visita) from radar.jornadas where not robo")) and r["robos"] == 3 and r["vendas"] == 1 and r["valor"] == 5990 and r["vendas_total"] == 1)
     ok("funil nunca cresce de um passo para o outro", all(a["n"] >= b["n"] for a, b in zip(d["passos"], d["passos"][1:])) and d["passos"][7]["n"] == 1)
     ok("venda aparece no anúncio certo", [x["vendas"] for x in d["anuncios"] if x["anuncio"] == "video"] == [1] and sum(x["vendas"] for x in d["anuncios"]) == 1)
-    pg = {x["tipo"]: x for x in d["pagamentos"]}; ok("pagamentos iniciados: situação e entrada no painel", pg["mp"]["situacao"] == "approved" and pg["mp"]["entrou_min"] is not None and pg["pix"]["situacao"] == "pending")
+    pg = {x["tipo"]: x for x in d["pagamentos"]}; ok("pagamentos iniciados: situação e entrada no painel", pg["mp"]["situacao"] == "approved" and pg["mp"]["entrou_min"] is not None and pg["anual_pix"]["situacao"] == "pending")
     ok("sinais contam clique em estado ou edital", d["sinais"]["edital"] >= 1 and d["sinais"]["iniciou"] == 1)
     d2 = json.loads(http(q="?acao=relatorio&anuncio=nada", cab={"x-radar-chave": CHAVE})[1]); ok("filtro sem ninguém responde vazio, sem erro", d2["ok"] and d2["resumo"]["visitas"] == 0 and d2["foco"]["secoes"] == [])
     ok("excesso do mesmo endereço é barrado", 429 in [visita(500 + i)[0] for i in range(200)])

@@ -2,13 +2,13 @@
 // NUNCA lê o valor de campo de formulário: só o nome do campo. Texto de clique é o do botão ou link. Se falhar, a página segue igual.
 (function(){
   if(!window.__rjManda) return;
-  var J,E,marcos,ult,saiu,mudou,urgente,rolou,D=document,W=window;
+  var J,E,marcos,ult,saiu,mudou,urgente,rolou,D=document,W=window,MES=/pix-30/.test(location.pathname),PX=MES?'PIX de 30 dias':'PIX anual';
   var fala=function(e){var w=D.createTreeWalker(e,4),r=[],x; while((x=w.nextNode())&&r.length<30) if(!/^(SCRIPT|STYLE|TEXTAREA)$/.test(x.parentNode.tagName)) r.push(x.nodeValue); return r.join(' ').replace(/\s+([.,:;!?])/g,'$1')}; // texto como está escrito, sem as maiúsculas do estilo
   var limpa=function(t){return(t||'').replace(/\s+/g,' ').trim().slice(0,60)}, vis=function(e){return !!e&&!e.hidden&&e.getClientRects().length>0}, um=function(s){return D.querySelector(s)};
   function comeca(){J=W.__rj; if(!J) return setTimeout(comeca,200);
     E={t:0,f:0,i:0,s:[],c:[],x:[],y:'',k:1}; ult=Date.now(); saiu=0; rolou=0; mudou=1; marcos=null}
   function acha(){ // partes da página, na ordem: títulos, faixas com nome, formulários e rodapé
-    var nomes=[['#fa','Formulário do plano mensal'],['#fp','Formulário do PIX anual'],['#px-pagar','Tela do QR Code do PIX']], r=[];
+    var nomes=[['#fa','Formulário do plano mensal'],['#fp','Formulário do '+PX],['#px-pagar','Tela do QR Code do PIX']], r=[];
     D.querySelectorAll('main h1,main h2,main section[aria-label],footer.site-footer,#fa,#fp,#px-pagar').forEach(function(e){
       var n=nomes.filter(function(x){return e.matches(x[0])})[0], t=n?n[1]:e.tagName==='FOOTER'?'Rodapé':limpa(e.getAttribute('aria-label')||fala(e));
       if(t) r.push([e,t])});
@@ -36,8 +36,8 @@
     else{o.o=limpa(fala(a)||a.alt)||'(área vazia)'; o.m=1}
     if(E.y) o.s=E.y; E.c.push(o)}catch(e){}}
   function campo(ev){try{var a=ev.target; if(!E||!a.form||!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||/^(hidden|submit)$/.test(a.type)) return;
-    var l=a.id&&um('label[for="'+a.id+'"]'), n=l?l.firstChild&&l.firstChild.textContent:a.name; E.g=(a.form.id==='fa'?'Mensal: ':a.form.id==='fp'?'PIX anual: ':'')+limpa(n);
-    if(/^f[ap]$/.test(a.form.id)){passo('campo',0); passo(a.form.id==='fa'?'mensal':'anual',0)} mudou=1; mexeu()}catch(e){}}
+    var l=a.id&&um('label[for="'+a.id+'"]'), n=l?l.firstChild&&l.firstChild.textContent:a.name; E.g=(a.form.id==='fa'?'Mensal: ':a.form.id==='fp'?PX+': ':'')+limpa(n);
+    if(/^f[ap]$/.test(a.form.id)){passo('campo',0); passo(a.form.id==='fa'?'mensal':MES?'mes':'anual',0)} mudou=1; mexeu()}catch(e){}}
   function escolhe(ev){try{var a=ev.target; if(!E||a.tagName!=='SELECT'||(a.form&&/^f[ap]$/.test(a.form.id))||E.c.length>=40) return; // lista de opções (ex.: estado): a opção é texto nosso
     var x=a.options[a.selectedIndex], o={t:E.t,o:'Escolheu: '+limpa(x&&x.text).slice(0,40),d:/uf|estado/i.test(a.id+a.name)?'estado':'lista'}; if(E.y) o.s=E.y; E.c.push(o); mudou=1}catch(e){}}
   comeca();
@@ -49,7 +49,7 @@
   try{new PerformanceObserver(function(l){var x=l.getEntries().pop(); if(E&&x) E.lcp=Math.round(x.startTime)}).observe({type:'largest-contentful-paint',buffered:true})}catch(e){}
   try{if(W.IntersectionObserver) D.querySelectorAll('#planos,#comprar-sec,#comprar,#fa,#fp,#lista,#ramos').forEach(function(e){new IntersectionObserver(function(l,ob){if(E&&l.some(function(x){return x.isIntersecting})){passo(/^(lista|ramos)$/.test(e.id)?'lista':'preco',0); ob.disconnect()}},{rootMargin:'0px 0px -25% 0px'}).observe(e)})}catch(e){}
   // checkout: os mesmos avisos que o pixel usa, com ou sem o aceite do pixel
-  var velho=W.radarEvento; W.radarEvento=function(n,d,id){try{if(E){if(n==='InitiateCheckout'){passo('envio'); passo(d&&d.content_name==='anual'?'anual':'mensal')} if(n==='Purchase') passo('pago'); manda()}}catch(e){} return velho&&velho.apply(this,arguments)};
+  var velho=W.radarEvento; W.radarEvento=function(n,d,id){try{if(E){if(n==='InitiateCheckout'){passo('envio'); passo(d&&/^(anual|mes)$/.test(d.content_name)?d.content_name:'mensal')} if(n==='Purchase') passo('pago'); manda()}}catch(e){} return velho&&velho.apply(this,arguments)};
   // número da assinatura ou do pedido, para ligar a venda ao anúncio. Só lê a resposta; o pedido da página segue sem mudança.
   var busca=W.fetch; if(busca) W.fetch=function(u){var r=busca.apply(this,arguments); try{var a=String(u&&u.url||u); if(/acao=(assinar|criar_pix)\b/.test(a)) r.then(function(x){return x.clone().json()}).then(function(x){
       if(!x||!x.ok||!E) return; if(x.pedido_id&&x.token) J.d='pix:'+x.pedido_id+':'+x.token; else{var m=x.preapproval_id||(/preapproval_id=([\w-]+)/.exec(x.link||'')||[])[1]; if(m) J.d='mp:'+m} passo('pagamento'); mudou=1; manda()}).catch(function(){})}catch(e){} return r};

@@ -869,20 +869,7 @@ main.casca .ck-fine{color:#5b6880}
 
 <section id="lista"><div class="wrap">
  <div class="lista-head reveal"><div style="display:grid;gap:10px"><span class="eyebrow">De graça</span><h2>Editais abertos</h2><p class="lead">Primeiro os que têm mais prazo para montar a proposta. Os de prazo curto vêm depois. Os demais estão na planilha completa.</p></div></div>
- <div class="lista"><div class="lista-tit" data-bloco="curto"><h3>Prazo curto</h3><p>Dispensas, que costumam ter prazo menor, e editais que fecham nos próximos dias.</p></div><article class="edital" data-ate="2026-12-29T14:01" data-curto>
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>29/12/2026 14:01</time></span></span>
-    <span class="seal" data-fim="2026-12-29">encerra em 29/12</span>
-  </div>
-  <h3>Município de Socorro do Piauí</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Socorro do Piauí/PI</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>R$ 62.138,34</b></span></span>
-  </div>
-  <p class="objeto">fornecimento de equipamentos de informática para atender as demandas do Município de Socorro do Piauí-PI</p>
-  <div class="edital-foot"><span class="edital-num">Nº 89/2026 no PNCP</span><a class="link-pncp" href="https://pncp.gov.br/app/editais/06553671000166/2026/89" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><script>(function(s){
+ <div class="lista"><p class="lista-vazia">Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><script>(function(s){
   const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
   const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia'), curto=lista.querySelector('[data-bloco=curto]');
   const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0;if(curto)curto.hidden=!lista.querySelector('.edital[data-curto]')};

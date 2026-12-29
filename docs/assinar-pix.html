@@ -1002,6 +1002,7 @@ main.casca .px .cta.sec{color:var(--navy);background:#fff;box-shadow:0 0 0 1.5px
 /* no celular o formulário vem antes da lista do que está incluído: o botão fica perto do topo */
 @media(max-width:860px){.ck[data-plano] .ck-card{display:flex;flex-direction:column}.ck[data-plano] .ck-inc{order:2;margin:18px 0 0;padding-bottom:0;border-bottom:0}.ck[data-plano] .ck-card .ck-dia{padding-bottom:14px;border-bottom:1px solid #e8ecf3}}
 #px-troca,#pix{margin-bottom:18px}
+#pix .ck-fine{margin-top:12px}
 </style>
 <section id=px-form class="ck px"><div class="ck-card ck-ouro" id=anual><div class=ck-top><span>Anual</span><span class=ck-sel>Melhor valor por mês</span></div>
 <div class=ck-pr><small>R$</small>49<sup>,75</sup><span>/mês</span></div><p class=ck-tot>R$ 597 à vista no PIX — 12 meses</p><p class=ck-dia>Você economiza R$ 121,80 em relação ao mensal. Equivale a R$ 1,64 por dia.</p>
@@ -1050,7 +1051,7 @@ $('fp').onsubmit=async ev=>{ev.preventDefault(); const f=$('fp'), b=f.querySelec
   const erro=(t,painel)=>{m.textContent=t; if(painel){const a=document.createElement('a'); a.href='https://licitacoesnoradar.com.br/painel/'; a.textContent=' Abrir a Área do assinante'; m.append(a)} m.hidden=false; b.disabled=false; b.textContent='Gerar PIX anual'};
   if(doc.length!==11&&doc.length!==14)return erro('Digite um CPF com 11 números ou um CNPJ com 14 números.');
   b.disabled=true; b.textContent='Gerando o PIX…'; try{radarEvento('InitiateCheckout',{value:597,currency:'BRL',content_name:'anual'})}catch(e){}
-  const r=await fetch(API+'?acao=criar_pix',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nome:f.nome.value.trim(),cpfCnpj:doc,email:f.email.value.trim()})}).then(r=>r.json()).catch(()=>({mensagem:'Falha de conexão. Tente de novo.'}));
+  const r=await fetch(API+'?acao=criar_pix',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nome:f.nome.value.trim(),cpfCnpj:doc,email:f.email.value.trim(),plano:'anual'})}).then(r=>r.json()).catch(()=>({mensagem:'Falha de conexão. Tente de novo.'}));
   if(!r.ok)return erro(r.mensagem||'Não foi possível gerar o PIX agora. Tente de novo.',r.painel);
   b.disabled=false; b.textContent='Gerar PIX anual'; const guardou=grava(r);
   if($('px-pagar'))return mostra(r);

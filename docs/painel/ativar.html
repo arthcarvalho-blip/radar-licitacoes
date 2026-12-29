@@ -1002,13 +1002,14 @@ main.casca .px .cta.sec{color:var(--navy);background:#fff;box-shadow:0 0 0 1.5px
 /* no celular o formulário vem antes da lista do que está incluído: o botão fica perto do topo */
 @media(max-width:860px){.ck[data-plano] .ck-card{display:flex;flex-direction:column}.ck[data-plano] .ck-inc{order:2;margin:18px 0 0;padding-bottom:0;border-bottom:0}.ck[data-plano] .ck-card .ck-dia{padding-bottom:14px;border-bottom:1px solid #e8ecf3}}
 #px-troca,#pix{margin-bottom:18px}
+#pix .ck-fine{margin-top:12px}
 </style><section class="ck px"><div class=ck-card><div id=st data-estado=espera role=status aria-live=polite>
 <span class=sinal aria-hidden=true><svg viewBox="0 0 24 24"><path class=s-esp d="M12 3a9 9 0 1 0 9 9"/><path class=s-ok d="M5 12.5l4.5 4.5L19 7.5"/><path class=s-nao d="M12 7v6M12 17v.01"/></svg></span><h1 id=tt>Confirmando seu pagamento…</h1>
 <p id=tx>Pode levar alguns minutos. Assim que o pagamento for aprovado, você recebe o e-mail e a Área do assinante libera. Pode fechar esta página.</p>
 <p id=av class=mu hidden></p>
 <p id=ok hidden><a class=cta href="./">Abrir a Área do assinante</a></p>
 <p id=nao hidden><a class=cta id=outro href="https://licitacoesnoradar.com.br/assinar.html">Tentar com outro cartão</a></p>
-<div id=pix hidden><p class=ck-troca>Se preferir não usar cartão, o anual é no PIX: <b>R$ 49,75/mês</b>, R$ 597 à vista, 12 meses. <span id=pix-antes hidden>Antes, clique em "Cancelar renovação" na Área do assinante, para o cartão não ser cobrado depois.</span><br><a data-troca=anual href="https://licitacoesnoradar.com.br/assinar-pix.html">Pagar o anual no PIX</a></p></div></div>
+<div id=pix hidden><p class=ck-troca><b>Sem cartão: 30 dias no PIX por R$ 59,90.</b> Pagamento único, sem renovação, com o mesmo acesso. <span id=pix-antes hidden>Antes, clique em "Cancelar renovação" na Área do assinante, para o cartão não ser cobrado depois.</span><br><a id=pix-mes data-troca-mes href="https://licitacoesnoradar.com.br/pix-30-dias.html">Pagar 30 dias no PIX</a></p><p class=ck-fine>Se preferir 12 meses, o anual no PIX sai por R$ 49,75/mês: R$ 597 à vista. <a data-troca=anual href="https://licitacoesnoradar.com.br/assinar-pix.html">Ver o anual no PIX</a></p></div></div>
 <form id=fl class=f hidden><label>Seu e-mail<input id=le type=email required autocomplete=email></label>
 <button class=cta>Enviar link de acesso</button><p id=lm class=mu></p></form>
 <p class=ck-fine>Dúvidas? <a href="mailto:contato@editaisnoradar.com.br">contato@editaisnoradar.com.br</a> — resposta em até 1 dia útil.</p></div></section>
@@ -1019,7 +1020,7 @@ let ses=guardado('radar_sessao');
 const aviso=t=>{$('av').textContent=t||''; $('av').hidden=!t};
 const estado=v=>{$('st').dataset.estado=v};
 function aprovado(){try{radarEvento('Purchase',{value:59.90,currency:'BRL',content_name:'mensal'},'mp-'+pre)}catch(e){} estado('ok'); $('tt').textContent='Pagamento aprovado — acesso liberado'; $('tx').textContent='Sua Área do assinante já está aberta com todos os ramos e estados.'; $('ok').hidden=false}
-function recusado(aberta){estado('nao'); $('tt').textContent='Pagamento não aprovado'; $('nao').hidden=false; $('pix').hidden=false; $('pix-antes').hidden=!aberta;
+function recusado(aberta){estado('nao'); $('tt').textContent='Pagamento não aprovado'; $('nao').hidden=false; $('pix').hidden=false; $('pix-antes').hidden=!aberta; if(aberta)$('pix-mes').href+='?aberta=1';
   // com a assinatura ainda aberta no Mercado Pago, o servidor não deixa criar outra: primeiro cancela a renovação no painel
   if(aberta){$('outro').href='./'; $('outro').textContent='Abrir a Área do assinante'}
   $('tx').innerHTML='O Mercado Pago não aprovou a cobrança neste cartão. '+(aberta?'Para tentar com outro cartão, abra a Área do assinante, clique em "Cancelar renovação" e assine de novo.':'Tente de novo com outro cartão.')+' Se precisar de ajuda, escreva para <a href="mailto:contato@editaisnoradar.com.br">contato@editaisnoradar.com.br</a>.'}

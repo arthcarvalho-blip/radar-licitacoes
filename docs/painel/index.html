@@ -488,13 +488,13 @@ async function marcar(id,m,motivo){const antes=M[id];
 
 /* conta */
 function mostraConta(c){C=c; const r=c.renovacao, ok=!c.teste&&r&&['authorized','pending','paused'].includes(r.status), kv=(a,b)=>'<div class="kv"><span>'+a+'</span><b>'+b+'</b></div>';
-  const an=(c.pagamentos||[]).some(p=>p.tipo==='anual_pix'&&p.estado==='pago'&&new Date(p.validade)>new Date()); // anual no PIX: pagamento único
-  const st=!r?(an?'Plano anual no PIX, não renova sozinho':'Sem renovação ativa'):{authorized:'Automática, todo mês no cartão',pending:'Aguardando confirmação do cartão',paused:'Pausada'}[r.status]||r.status;
+  const vale=t=>(c.pagamentos||[]).some(p=>p.tipo===t&&p.estado==='pago'&&new Date(p.validade)>new Date()), an=vale('anual_pix'), me=vale('mes_pix'); // no PIX, anual ou 30 dias: pagamento único
+  const st=!r?(an?'Plano anual no PIX, não renova sozinho':me?'30 dias no PIX, não renova sozinho':'Sem renovação ativa'):{authorized:'Automática, todo mês no cartão',pending:'Aguardando confirmação do cartão',paused:'Pausada'}[r.status]||r.status;
   $('cinfo').innerHTML=(c.email?kv('E-mail',esc(c.email)):'')+(c.teste?kv('Teste','Liberado até '+dia(c.teste.ate)):kv('Acesso',c.ativo?'Liberado até '+dia(c.validade):'Sem acesso no momento')+kv('Renovação',esc(st)))
     +(ok&&r.status==='authorized'&&r.proximo_pagamento?kv('Próxima cobrança',dia(r.proximo_pagamento)+' · '+brl(c.preco_centavos/100)):'');
   const rot=p=>p.estado==='reembolsado'?'reembolsado':{approved:'aprovado',rejected:'recusado',in_mediation:'em disputa',pending:'em análise'}[p.status_pagamento]||p.status_pagamento;
   $('pags').innerHTML=c.teste?'<p class="mu" style="margin-bottom:14px">Nada é cobrado no teste. Para continuar depois dele, assine por R$ 59,90/mês no cartão ou R$ 49,75/mês no anual (R$ 597 no PIX, 12 meses).</p><a class="bt pri" href="https://licitacoesnoradar.com.br/assinar.html">Ver planos</a>'
-    :(c.pagamentos||[]).length?c.pagamentos.map(p=>'<div class="kv"><span>'+dia(p.criado)+' · '+brl(p.valor_centavos/100)+(p.tipo==='anual_pix'?' · anual no PIX':'')+'<br>'+esc(rot(p))+'</span>'+(p.pode_reembolsar?'<button type="button" class="bt min" data-p="'+esc(p.payment_id)+'">Pedir reembolso</button>':'')+'</div>').join('')+(an?'<p class="mu peq">Reembolso do plano anual: em até 7 dias do pagamento, por <a href="mailto:contato@editaisnoradar.com.br">contato@editaisnoradar.com.br</a>.</p>':''):'<p class="mu">Nenhum pagamento por aqui.</p>';
+    :(c.pagamentos||[]).length?c.pagamentos.map(p=>'<div class="kv"><span>'+dia(p.criado)+' · '+brl(p.valor_centavos/100)+({anual_pix:' · anual no PIX',mes_pix:' · 30 dias no PIX'}[p.tipo]||'')+'<br>'+esc(rot(p))+'</span>'+(p.pode_reembolsar?'<button type="button" class="bt min" data-p="'+esc(p.payment_id)+'">Pedir reembolso</button>':'')+'</div>').join('')+(an||me?'<p class="mu peq">Reembolso do PIX: em até 7 dias do pagamento, por <a href="mailto:contato@editaisnoradar.com.br">contato@editaisnoradar.com.br</a>.</p>':''):'<p class="mu">Nenhum pagamento por aqui.</p>';
   $('ptit').textContent=c.teste?'Planos':'Pagamentos'; $('canc').hidden=!ok}
 async function carrega(dest){
   if(!ses){mostra('entrar');return}

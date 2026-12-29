@@ -997,9 +997,10 @@ main.casca .px .cta.sec{color:var(--navy);background:#fff;box-shadow:0 0 0 1.5px
 /* no celular o formulário vem antes da lista do que está incluído: o botão fica perto do topo */
 @media(max-width:860px){.ck[data-plano] .ck-card{display:flex;flex-direction:column}.ck[data-plano] .ck-inc{order:2;margin:18px 0 0;padding-bottom:0;border-bottom:0}.ck[data-plano] .ck-card .ck-dia{padding-bottom:14px;border-bottom:1px solid #e8ecf3}}
 #px-troca,#pix{margin-bottom:18px}
+#pix .ck-fine{margin-top:12px}
 </style>
 <div id=erro class=av hidden>Digite um e-mail válido para continuar. <b>Nada foi cobrado.</b></div>
-<section class=ck data-plano=mensal><div id=volta class=av role=status hidden>Voltou sem concluir o pagamento? É só tentar de novo com o mesmo e-mail. Se preferir não usar cartão, o anual é no PIX.</div>
+<section class=ck data-plano=mensal><div id=volta class=av role=status hidden>Voltou sem concluir o pagamento? É só tentar de novo com o mesmo e-mail. Prefere não usar cartão? <a data-troca-mes href="https://licitacoesnoradar.com.br/pix-30-dias.html">Pague 30 dias no PIX por R$ 59,90</a>, sem renovação.</div>
 <div class="ck-l ck-res">
 <span class=ck-tag><i></i>Atualizado em 29/12/2026</span>
 <h1 class=ck-h>Os editais abertos de 8 setores, separados por estado, <em>num painel só</em></h1>
@@ -1071,7 +1072,7 @@ const qs=new URLSearchParams(location.search); plano(qs.get('plano')==='anual'?'
 const ex=[...document.querySelectorAll('[data-ramo]')], meu=ex.find(x=>x.dataset.ramo&&x.dataset.ramo===qs.get('ramo')); if(meu)ex.forEach(x=>{x.hidden=x!==meu});
 // Quem volta do Mercado Pago pelo botão do navegador reencontra o botão funcionando (a página pode voltar da memória, congelada em "Abrindo").
 const foi=v=>{try{if(v)sessionStorage.setItem('radar_mp',v);else{const x=sessionStorage.getItem('radar_mp');sessionStorage.removeItem('radar_mp');return x}}catch(e){}};
-addEventListener('pageshow',()=>{const b=$('fa').querySelector('button'); b.disabled=false; if(/^Abrindo/.test(b.textContent))b.textContent='Assinar agora'; if(foi())$('volta').hidden=false});
+addEventListener('pageshow',()=>{const b=$('fa').querySelector('button'); b.disabled=false; if(/^Abrindo/.test(b.textContent))b.textContent='Assinar agora'; if(foi()){$('volta').hidden=false; requestAnimationFrame(()=>scrollTo(0,0))}});
 </script><script>
 (function(){const API='https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar-asaas', $=i=>document.getElementById(i), K='radar_pix'; let P=null, fim=0;
 const le=()=>{try{return JSON.parse(sessionStorage.getItem(K)||'null')}catch(e){return null}}, grava=v=>{try{v?sessionStorage.setItem(K,JSON.stringify(v)):sessionStorage.removeItem(K);return true}catch(e){return false}};
@@ -1095,7 +1096,7 @@ $('fp').onsubmit=async ev=>{ev.preventDefault(); const f=$('fp'), b=f.querySelec
   const erro=(t,painel)=>{m.textContent=t; if(painel){const a=document.createElement('a'); a.href='https://licitacoesnoradar.com.br/painel/'; a.textContent=' Abrir a Área do assinante'; m.append(a)} m.hidden=false; b.disabled=false; b.textContent='Gerar PIX anual'};
   if(doc.length!==11&&doc.length!==14)return erro('Digite um CPF com 11 números ou um CNPJ com 14 números.');
   b.disabled=true; b.textContent='Gerando o PIX…'; try{radarEvento('InitiateCheckout',{value:597,currency:'BRL',content_name:'anual'})}catch(e){}
-  const r=await fetch(API+'?acao=criar_pix',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nome:f.nome.value.trim(),cpfCnpj:doc,email:f.email.value.trim()})}).then(r=>r.json()).catch(()=>({mensagem:'Falha de conexão. Tente de novo.'}));
+  const r=await fetch(API+'?acao=criar_pix',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nome:f.nome.value.trim(),cpfCnpj:doc,email:f.email.value.trim(),plano:'anual'})}).then(r=>r.json()).catch(()=>({mensagem:'Falha de conexão. Tente de novo.'}));
   if(!r.ok)return erro(r.mensagem||'Não foi possível gerar o PIX agora. Tente de novo.',r.painel);
   b.disabled=false; b.textContent='Gerar PIX anual'; const guardou=grava(r);
   if($('px-pagar'))return mostra(r);

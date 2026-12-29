@@ -20,7 +20,7 @@
     var f=Math.min(100,Math.round((y+a)/alt*100)); if(f>E.f){E.f=f; mudou=1}
     vistas.forEach(function(n){if(!E.s.some(function(x){return x[0]===n})&&E.s.length<40){E.s.push([n,0]); mudou=1}});
     var ord=marcos.map(function(m){return m[1]}); E.s.sort(function(p,q){return ord.indexOf(p[0])-ord.indexOf(q[0])});
-    if(atual&&atual!==E.y){E.y=atual; mudou=1} return atual}
+    atual=atual||vistas[0]||'Alto da página'; if(atual!==E.y){E.y=atual; mudou=1} return atual}
   function passo(p,ja){if(E.x.indexOf(p)<0){E.x.push(p); mudou=1; if(ja!==0) urgente=1}}
   function telas(){ // estados que a própria página mostra
     if(vis(um('#px-pagar'))) passo('pagamento'); if(vis(um('#px-ok'))) passo('pago'); if(vis(um('#volta'))) passo('voltou');

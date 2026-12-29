@@ -27,6 +27,8 @@ jobs:
           git config user.name radar-robo; git config user.email radar-robo@users.noreply.github.com
           git add -A docs saida; git commit -qm "radar: atualização $(date -u +%F)" || exit 0
           # docs/ e saida/ são regerados a cada rodada: em conflito vale a versão desta rodada (-X theirs no rebase = commit local); 3 tentativas
-          for i in 1 2 3; do git pull --rebase -q -X theirs && git push && exit 0; git rebase --abort 2>/dev/null; sleep 10; done; exit 1
+          # -X theirs não decide "página apagada aqui x alterada lá" (parou a publicação de 29/12): também aí vale esta rodada
+          resolver() { git status --porcelain | sed -n 's/^UD //p' | xargs -r git rm -q --; git status --porcelain | sed -n 's/^DU //p' | xargs -r git add --; GIT_EDITOR=true git rebase --continue; }
+          for i in 1 2 3; do { git pull --rebase -q -X theirs || resolver; } && git push && exit 0; git rebase --abort 2>/dev/null; sleep 10; done; exit 1
       - name: Avisar buscadores (IndexNow)
         run: python site/indexnow.py || echo "::warning title=IndexNow falhou::os buscadores não foram avisados nesta rodada; o site está publicado"

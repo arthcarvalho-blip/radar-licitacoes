@@ -2,9 +2,12 @@
 const SOLTAS = new Set("de da do das dos em com para e a o ao tipo in natura".split(" "));
 // Palavra que, vindo ANTES do produto, muda o que se compra: "vinagre de maçã" não é maçã, "biscoito de leite" não é leite.
 const OUTRO_PRODUTO = new Set(("achocolatado amido azeite bala barra bebida biscoito bolacha bolinho bolo caldo cereal cesta cha chocolate bombom mariola composto concentrado creme doce essencia extrato farelo farinha fecula flocao flocos fuba gelatina geleia " +
-  "goma hamburguer iogurte leite macarrao maionese margarina massa milharina mingau mistura molho nectar oleo pao picole pipoca pirulito polpa polvilho preparado pudim queijo refresco refrigerante rosca rosquinha salgadinho sorvete suco tempero torrada vinagre xarope").split(" "));
+  "goma hamburguer iogurte leite macarrao maionese margarina massa milharina mingau mistura molho nectar oleo pao pascoa picole pipoca pirulito polpa polvilho preparado pudim queijo refresco refrigerante rosca rosquinha salgadinho sorvete suco tempero torrada vinagre xarope").split(" "));
 // E a palavra que, vindo logo DEPOIS, também muda: "leite de coco", "batata palha".
-const VIRA_OUTRO: Record<string, string[]> = { leite: ["coco", "condensado", "soja", "amendoa", "aveia"], ovo: ["pascoa", "chocolate"], batata: ["palha", "chip", "frita"], milho: ["pipoca"], coco: ["ralado"], cafe: ["manha"], pao: ["queijo"] };
+const VIRA_OUTRO: Record<string, string[]> = { leite: ["coco", "condensado", "soja", "amendoa", "aveia"], ovo: ["pascoa", "chocolate"], batata: ["palha", "chip", "frita"], milho: ["pipoca"], coco: ["ralado"], cafe: ["manha"], pao: ["queijo"], uva: ["passa"], ameixa: ["seca", "preta"] };
+// Também são adjetivo ou complemento ("batata doce", "pão de sal", "couve manteiga", "carne chã"): só valem abrindo a descrição.
+const SO_ABRINDO = new Set("doce polpa salgado sal manteiga cha sonho".split(" "));
+const EMBALAGEM = new Set("pacote pct caixa cx lote unico saco kit po".split(" "));
 const INICIO = 7; // o produto precisa aparecer entre as primeiras palavras; o resto da descrição é ingrediente, embalagem e exigência
 
 export const GRUPOS: Record<string, { nome: string; produtos: string[] }> = {
@@ -13,7 +16,7 @@ export const GRUPOS: Record<string, { nome: string; produtos: string[] }> = {
   carnes: { nome: "Carnes e frios", produtos: "acém,alcatra,apresuntado,bacon,bisteca,carne,costela,coxa,coxão,fígado,filé,frango,linguiça,lombo,mortadela,músculo,paleta,patinho,peito,peixe,pernil,presunto,salame,salsicha,sobrecoxa,tilápia,toucinho".split(",") },
   padaria: { nome: "Padaria", produtos: "bolo,broa,pão,pão de queijo,rosca,rosquinha,salgado,sonho,torta".split(",") },
   laticinios: { nome: "Leite e derivados", produtos: "bebida láctea,creme de leite,iogurte,leite,leite condensado,leite em pó,manteiga,muçarela,mussarela,queijo,requeijão,ricota".split(",") },
-  mercearia: { nome: "Mercearia", produtos: ("achocolatado,açúcar,adoçante,amendoim,amido,arroz,atum,aveia,azeite,azeitona,batata palha,bicarbonato,biscoito,bolacha,cacau,café,canela,canjica,canjiquinha,chá,coco ralado,colorau,ervilha,extrato de tomate,farinha,feijão,fermento,fubá,gelatina,ketchup,leite de coco,leite de soja," +
+  mercearia: { nome: "Mercearia", produtos: ("achocolatado,açúcar,adoçante,amendoim,amido,arroz,atum,aveia,azeite,azeitona,batata palha,bicarbonato,biscoito,bolacha,cacau,açafrão,café,caldo,canela,cesta básica,colorífico,coloral,cravo,louro,canjica,canjiquinha,chá,coco ralado,colorau,ervilha,extrato de tomate,farinha,feijão,fermento,fubá,gelatina,ketchup,leite de coco,leite de soja," +
     "lentilha,macarrão,maionese,margarina,milho,milho de pipoca,molho de tomate,mostarda,óleo,orégano,pimenta,polvilho,proteína de soja,sal,sardinha,tapioca,tempero,trigo,vinagre").split(",") },
   doces: { nome: "Doces e sobremesas", produtos: "bala,bombom,chocolate,doce,goiabada,paçoca,picolé,pirulito,sorvete".split(",") },
   bebidas: { nome: "Bebidas e polpas", produtos: "água mineral,néctar,polpa,refresco,refrigerante,suco".split(",") },
@@ -37,6 +40,7 @@ export function vende(texto: string | string[], produtos: Produto[]): string | n
     let i = t.indexOf(c[0]);
     if (i < 0 && c.length === 1 && c[0].length > 5 && t[0]?.startsWith(c[0]) && !t[0].endsWith("ada")) i = 0; // "MELANCIADE TAMANHO": o órgão cola o nome no texto
     if (i < 0 || i >= INICIO || (c.length > 1 && !c.every((x) => t.includes(x)))) continue;
+    if (SO_ABRINDO.has(c[0]) && t.slice(0, i).some((x) => !EMBALAGEM.has(x))) continue;
     if (t.slice(0, i).some((x) => OUTRO_PRODUTO.has(x) && !c.includes(x))) continue;
     if (t.slice(i + 1, i + 3).some((x) => VIRA_OUTRO[c[0]]?.includes(x) && !c.includes(x))) continue;
     return p.nome;

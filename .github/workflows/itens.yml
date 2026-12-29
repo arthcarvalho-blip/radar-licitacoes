@@ -28,4 +28,5 @@ jobs:
         env:
           RADAR_URL: "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar"
           RADAR_ADMIN: "${{ secrets.RADAR_ADMIN }}"
-        run: curl -fsS --retry 2 -X POST -H "x-radar-admin: $RADAR_ADMIN" -H "Content-Type: application/json" -d '{}' "$RADAR_URL?acao=avisos_rodar"
+        run: |
+          curl -fsS --retry 2 -X POST -H "x-radar-admin: $RADAR_ADMIN" -H "Content-Type: application/json" -d '{}' "$RADAR_URL?acao=avisos_rodar"

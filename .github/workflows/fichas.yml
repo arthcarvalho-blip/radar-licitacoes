@@ -1,0 +1,27 @@
+name: fichas
+
+# Ficha do edital por IA: lê os arquivos do PNCP dos editais com itens coletados e grava em radar.fichas. Só lê o que é novo ou mudou.
+# Teto de gasto por rodada em GASTO_MAX_USD. Sem ANTHROPIC_API_KEY, termina sem fazer nada. Mesmo grupo dos resultados: o PNCP recusa pedidos simultâneos.
+on:
+  workflow_run: {workflows: [itens], types: [completed]}
+  workflow_dispatch:
+concurrency: {group: resultados, cancel-in-progress: false}
+permissions: {contents: read, actions: read}
+jobs:
+  ler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: sudo apt-get install -y -q poppler-utils >/dev/null && pip install --quiet --disable-pip-version-check "anthropic>=2.25,<3"
+      - name: Ler editais
+        env:
+          RADAR_URL: "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar"
+          RADAR_ADMIN: "${{ secrets.RADAR_ADMIN }}"
+          ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}"
+          GITHUB_TOKEN: "${{ github.token }}"
+          MAX_CHAMADAS: "400"
+          GASTO_MAX_USD: "0.50"
+        run: python gerador/fichas.py

@@ -23,3 +23,9 @@ jobs:
           GITHUB_TOKEN: "${{ github.token }}"
           MAX_CHAMADAS: "400"
         run: python gerador/itens.py
+      - name: Aviso diário do que é novo (só conta, até avisos_ligados=true e RADAR_EMAIL_AVISOS na função)
+        if: always()
+        env:
+          RADAR_URL: "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar"
+          RADAR_ADMIN: "${{ secrets.RADAR_ADMIN }}"
+        run: curl -fsS --retry 2 -X POST -H "x-radar-admin: $RADAR_ADMIN" -H "Content-Type: application/json" -d '{}' "$RADAR_URL?acao=avisos_rodar"

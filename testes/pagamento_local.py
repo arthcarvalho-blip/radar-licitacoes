@@ -204,6 +204,8 @@ def main():
         trocas = [("https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar-mpmock", MOCK), ("https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar", API),
                   ("https://api.mercadopago.com", MOCK), ("https://api.brevo.com/v3/smtp/email", f"http://127.0.0.1:{PB}/")]
         for nome, p, base in (("radar", PF, ""), ("radar-mpmock", PM, ""), ("radar-asaas", PX, "producao"), ("radar-asaas", PS, "sandbox/v3"), ("radar-asaas", PV, "producao/v3")):
+            for m in glob.glob(os.path.join(RAIZ, "supabase", "functions", nome, "*.ts")):  # módulos ao lado do index
+                if not m.endswith("index.ts"): shutil.copy(m, tmp)
             t = open(os.path.join(RAIZ, "supabase", "functions", nome, "index.ts"), encoding="utf-8").read()
             for a, b in trocas: t = t.replace(a, b)
             assert ".supabase.co" not in t and "mercadopago.com" not in t and "brevo.com" not in t, "endereço de produção sobrou na cópia de teste"

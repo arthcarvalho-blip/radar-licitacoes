@@ -1,8 +1,9 @@
 // Radar de Licitações — venda e entrega sem atendimento humano.
-// Rotas (?acao=): previa, comprar, entrega, baixar, corrigir, reembolso, webhook | admin: salvar, painel, pausar, reconciliar, resultados_pendentes, resultados_salvar, resultados_consulta, itens_pendentes, itens_salvar, convidar_teste
-// Assinatura com renovação automática (MP preapproval): assinar, ativar, entrar (link no e-mail), entrar_link, sair, conta, dados, itens, marcar, cancelar, reembolso_assinatura
+// Rotas (?acao=): previa, comprar, entrega, baixar, corrigir, reembolso, webhook | admin: salvar, painel, pausar, reconciliar, resultados_pendentes, resultados_salvar, resultados_consulta, itens_pendentes, itens_salvar, fichas_pendentes, fichas_salvar, avisos_rodar, convidar_teste
+// Assinatura com renovação automática (MP preapproval): assinar, ativar, entrar (link no e-mail), entrar_link, sair, conta, dados, itens, marcar, perfil, ficha, custo, cancelar, reembolso_assinatura | sem sessão: parar_aviso
 // Pagamento: Mercado Pago (Checkout Pro). Confirmação só pela API do MP, nunca por comprovante enviado pelo comprador.
 import postgres from "npm:postgres@3.4.5";
+import { GRUPOS, itensQueVende, norm, preparar, respostaDoDia, sobra } from "./produtos.ts";
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { max: 3, prepare: false });
 const SITE = Deno.env.get("RADAR_SITE") ?? "https://licitacoesnoradar.com.br";
@@ -129,11 +130,11 @@ async function testeAtivo(contaId: number) {
   return t ?? null;
 }
 const SUPORTE = "contato@editaisnoradar.com.br"; // vai no fim de todo e-mail automático e recebe as respostas
-async function avisarPorEmail(para: string, assunto: string, html: string) { // envia só se o Arthur configurar o remetente (Brevo, plano grátis)
-  const chave = Deno.env.get("BREVO_API_KEY"), de = Deno.env.get("RADAR_EMAIL_REMETENTE");
+async function avisarPorEmail(para: string, assunto: string, html: string, op: { de?: string; cab?: Record<string, string> } = {}) { // envia só se o Arthur configurar o remetente (Brevo, plano grátis)
+  const chave = Deno.env.get("BREVO_API_KEY"), de = op.de ?? Deno.env.get("RADAR_EMAIL_REMETENTE");
   if (!chave || !de) return "email_nao_configurado";
   const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": chave, "Content-Type": "application/json" }, signal: AbortSignal.timeout(6000),
-    body: JSON.stringify({ sender: { name: "Licitações no Radar", email: de }, to: [{ email: para }], replyTo: { name: "Licitações no Radar", email: SUPORTE }, subject: assunto,
+    body: JSON.stringify({ sender: { name: "Licitações no Radar", email: de }, to: [{ email: para }], replyTo: { name: "Licitações no Radar", email: SUPORTE }, subject: assunto, ...(op.cab ? { headers: op.cab } : {}),
       htmlContent: `${html}<p>Suporte: <a href="mailto:${SUPORTE}">${SUPORTE}</a> — resposta em até 1 dia útil.</p><p>Site: <a href="${SITE}">${SITE.replace("https://", "")}</a></p>` }) });
   return r.ok ? "enviado" : `falhou_${r.status}`;
 }
@@ -402,16 +403,26 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
     return json({ ok: true, sessao: await novaSessao(l.conta_id) });
   }
 
+  if (acao === "parar_aviso" && req.method === "POST") { // link do e-mail, sem precisar entrar; a resposta é igual para token inexistente
+    const t = url.searchParams.get("t") ?? "";
+    if (/^[0-9a-f]{64}$/.test(t)) await sql`update radar.perfis set aviso=false, atualizado_em=now() where aviso_token=${t}`;
+    return json({ ok: true, mensagem: "Pronto. Você não recebe mais o aviso diário." });
+  }
   if (acao === "sair") { const t = req.headers.get("x-radar-sessao") ?? ""; await sql`delete from radar.sessoes where token_hash=${await sha(t)}`; return json({ ok: true }); }
 
-  if (acao === "conta" || acao === "dados" || acao === "itens" || acao === "marcar" || acao === "reembolso_assinatura" || acao === "cancelar") {
+  if (acao === "conta" || acao === "dados" || acao === "itens" || DO_PAINEL.includes(acao) || acao === "reembolso_assinatura" || acao === "cancelar") {
     const c = await contaDaSessao(req);
     if (!c) return recusa("sem_sessao", "Entre com seu e-mail.", 401);
     const validade = await validadeAtiva(c.id);
     const teste = validade ? null : await testeAtivo(c.id);
-    if (acao === "itens" || acao === "marcar") {
+    if (acao === "itens" || DO_PAINEL.includes(acao)) {
       if (!validade && !teste) return recusa("sem_acesso", "Seu acesso não está ativo. Assine para ver os editais.", 402);
-      return acao === "itens" ? await itensDoEdital(url.searchParams.get("id") ?? "", teste?.ramos ?? null) : await marcar(c.id, await req.json().catch(() => ({})));
+      const corpo = async () => await req.json().catch(() => ({}));
+      if (acao === "itens") return await itensDoEdital(url.searchParams.get("id") ?? "", teste?.ramos ?? null);
+      if (acao === "marcar") return await marcar(c.id, await corpo());
+      if (acao === "perfil") return req.method === "POST" ? await salvarPerfil(c, await corpo()) : json({ ok: true, perfil: await perfilDe(c.id), grupos: Object.values(GRUPOS).map((g) => g.nome), max_ufs: MAX_UFS, tem_email: !!c.email });
+      if (acao === "ficha") return await fichaDoEdital(c.id, url.searchParams.get("id") ?? "", teste?.ramos ?? null);
+      return await salvarCusto(c.id, await corpo(), teste?.ramos ?? null);
     }
     const vivas = await sql`select * from radar.assinaturas where conta_id=${c.id} and status in ('authorized','pending','paused')
       order by (status='authorized') desc, criado desc`; // a que cobra vem primeiro
@@ -427,9 +438,11 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
       const rs = await sql`select distinct on (ramo) ramo, gerado, linhas from radar.relatorios where coalesce(conferencia->>'vendavel','true')<>'false' order by ramo, gerado desc`;
       const itens = new Map((await sql`select numero_controle, selo, n_itens from radar.edital_itens where itens is not null`).map((i: any) => [i.numero_controle, i]));
       const marcas = await sql`select edital_id, marca, motivo from radar.marcas where conta_id=${c.id}`;
+      const perfil = await perfilDe(c.id), meus = rs.filter((r: any) => RAMOS[r.ramo] && (!teste || teste.ramos.includes(r.ramo)));
       return json({ ok: true, validade: validade ?? teste!.fim, teste: teste ? { ate: teste.fim, ramos: teste.ramos, ufs: teste.ufs } : null,
         marcas: Object.fromEntries(marcas.map((m: any) => [m.edital_id, { marca: m.marca, motivo: m.motivo }])),
-        ramos: rs.filter((r: any) => RAMOS[r.ramo] && (!teste || teste.ramos.includes(r.ramo))).map((r: any) => ({ ramo: r.ramo, nome: RAMOS[r.ramo], gerado: r.gerado,
+        perfil, resposta: perfil ? await respostaDaConta(perfil, meus.flatMap((r: any) => r.linhas)) : null,
+        ramos: meus.map((r: any) => ({ ramo: r.ramo, nome: RAMOS[r.ramo], gerado: r.gerado,
           linhas: r.linhas.map((l: any) => ({ ...l, selo: itens.get(l.id)?.selo ?? null, n_itens: itens.get(l.id)?.n_itens ?? null })) })) });
     }
     const cancelaTodas = async () => { // todas as assinaturas vivas da conta; devolve as que não deu para cancelar
@@ -694,16 +707,19 @@ async function rota(req: Request, url: URL) {
     await sql`insert into radar.relatorios (ramo, gerado, linhas, chamadas, conferencia) values (${ramo}, ${quando}, ${sql.json(linhas)}, ${chamadas ?? 0}, ${sql.json(conferencia ?? {})})
       on conflict (ramo, gerado) do update set linhas=excluded.linhas, chamadas=excluded.chamadas, conferencia=excluded.conferencia`;
     await registrar("relatorio", { ramo, linhas: linhas.length }, amb);
+    try { await sql`insert into radar.editais_vistos (numero_controle) select distinct l->>'id' from jsonb_array_elements(${sql.json(linhas)}) l where l->>'id' is not null on conflict do nothing`; }
+    catch (e) { await registrar("editais_vistos_falhou", { ramo, e: String(e).slice(0, 200) }, amb).catch(() => {}); }
     try { await enfileirarResultados(ramo, linhas); } // a fila é acessório: falha aqui não derruba a entrega nem conta para a pausa das vendas
     catch (e) { console.error("fila_resultados", String(e).slice(0, 200)); await registrar("fila_resultados_falhou", { ramo, e: String(e).slice(0, 200) }, amb).catch(() => {}); }
     return json({ ok: true, ramo, linhas: linhas.length });
   }
   if (acao === "convidar_teste") return await convidarTeste(await req.json().catch(() => ({})), amb);
-  if (acao.startsWith("resultados_") || acao.startsWith("itens_")) {
-    try { const r = await (acao.startsWith("itens_") ? rotaItens : rotaResultados)(req, url, acao); if (r) return r; }
+  if (/^(resultados|itens|fichas|avisos)_/.test(acao)) {
+    const grupo = acao.split("_")[0];
+    try { const r = await ({ itens: rotaItens, fichas: rotaFichas, avisos: rotaAvisos } as any)[grupo]?.(req, url, acao) ?? (grupo === "resultados" ? await rotaResultados(req, url, acao) : null); if (r) return r; }
     catch (e) { // tipo próprio no registro: erro desta coleta não pode somar para a pausa automática das vendas
       const dado = /^22/.test(String((e as any)?.code ?? "")); // valor que não cabe no campo: o coletor marca o edital e segue
-      await registrar(acao.startsWith("itens_") ? "itens_falhou" : "resultados_falhou", { acao, codigo: (e as any)?.code ?? null }, amb).catch(() => {});
+      await registrar(`${grupo}_falhou`, { acao, codigo: (e as any)?.code ?? null }, amb).catch(() => {});
       return recusa(dado ? "linha_invalida" : "falha_interna", "Não gravado.", dado ? 422 : 500);
     }
   }
@@ -802,6 +818,7 @@ const COM_ITENS = [{ ramo: "alimentos", uf: "MG" }]; // onde o painel mostra ite
 const ID_EDITAL = /^\d{14}-1-\d{1,9}\/\d{4}$/;
 const ME_EPP = ["exclusivo", "cota", "subcontratacao", "aberto"], RESERVADO = ["exclusivo", "cota"];
 const STATUS_ITENS = ["coletado", "sem_itens", "erro"];
+const DO_PAINEL = ["marcar", "perfil", "ficha", "custo"];
 const MARCAS = ["vou_disputar", "nao_serve"], MOTIVOS = ["produto", "distancia", "valor", "prazo", "documentos", "outro"], MAX_MARCAS = 5000;
 const TESTE_D = 7, MAX_TESTE_D = 15, MAX_TESTES = 5;
 
@@ -817,7 +834,8 @@ async function rotaItens(req: Request, url: URL, acao: string): Promise<Response
     const limite = Math.min(300, Math.max(1, Math.trunc(Number(url.searchParams.get("limite")) || 150)));
     return json(await sql`select x.id numero_controle, x.ramo from (
         select distinct on (l->>'id') l->>'id' id, r.ramo, l->>'fim_propostas' fim
-        from jsonb_to_recordset(${sql.json(COM_ITENS)}) alvo(ramo text, uf text)
+        from (select ramo, uf from jsonb_to_recordset(${sql.json(COM_ITENS)}) c(ramo text, uf text)
+              union select 'alimentos', unnest(p.ufs) from radar.perfis p where ${comAcesso(sql`p.conta_id`)}) alvo -- mais os estados que algum cliente ativo pediu
         join lateral (select ramo, linhas from radar.relatorios where ramo=alvo.ramo and coalesce(conferencia->>'vendavel','true')<>'false' order by gerado desc limit 1) r on true,
         jsonb_array_elements(r.linhas) l
         where l->>'uf'=alvo.uf and l->>'fim_propostas' > to_char(now() at time zone 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI')) x
@@ -908,3 +926,129 @@ Deno.serve(async (req) => {
     return recusa("erro_interno", "Falha temporária. Nada foi cobrado em dobro; tente de novo em instantes.", 500);
   }
 });
+
+// ---------- Meus produtos, Resposta do dia, ficha do edital, conta da sobra e aviso diário ----------
+const MAX_PRODUTOS = 40, MAX_UFS = 5, NOVO_H = 26; // o relatório sai uma vez por dia
+// Conta que hoje pode ver o painel: pagamento vigente ou teste em andamento (a mesma regra de validadeAtiva e testeAtivo).
+const comAcesso = (conta: any) => sql`(exists (select 1 from radar.testes t where t.conta_id=${conta} and t.fim > now()) or exists (select 1 from radar.pedidos p2 where p2.conta_id=${conta}
+  and ((p2.tipo='assinatura' and p2.estado='ativo') or (p2.tipo='anual_pix' and p2.estado='pago')) and p2.status_pagamento='approved' and p2.validade > now()))`;
+
+async function perfilDe(contaId: number) {
+  const [p] = await sql`select produtos, ufs, porte, aviso from radar.perfis where conta_id=${contaId}`;
+  return p ?? null;
+}
+async function salvarPerfil(c: any, b: any) {
+  const limpo = (x: unknown) => String(x ?? "").replace(/\s+/g, " ").trim(), unicos = (l: string[]) => [...new Map(l.map((x) => [norm(x), x])).values()];
+  const produtos = Array.isArray(b?.produtos) ? unicos(b.produtos.map(limpo).filter((x: string) => norm(x).length > 1)) : [];
+  const ufs = Array.isArray(b?.ufs) ? [...new Set(b.ufs)] as string[] : [], aviso = b?.aviso === true;
+  if (!produtos.length) return recusa("sem_produtos", "Diga pelo menos um produto que você vende.");
+  if (produtos.length > MAX_PRODUTOS || produtos.some((p) => p.length > 60)) return recusa("muitos_produtos", `Use até ${MAX_PRODUTOS} produtos, cada um com até 60 letras.`);
+  if (!ufs.length || ufs.length > MAX_UFS || ufs.some((u) => !UFS.includes(u))) return recusa("ufs_invalidas", `Escolha de 1 a ${MAX_UFS} estados.`);
+  if (b?.porte !== "me_epp" && b?.porte !== "maior") return recusa("porte_invalido", "Diga se a empresa é ME, EPP ou MEI, ou maior.");
+  if (aviso && !c.email) return recusa("sem_email", "Para receber o aviso, a conta precisa de um e-mail.");
+  await sql`insert into radar.perfis (conta_id, produtos, ufs, porte, aviso, aviso_desde, aviso_token) values (${c.id}, ${produtos}, ${ufs}, ${b.porte}, ${aviso}, ${aviso ? new Date() : null}, ${hex(crypto.getRandomValues(new Uint8Array(32)))})
+    on conflict (conta_id) do update set produtos=excluded.produtos, ufs=excluded.ufs, porte=excluded.porte, aviso=excluded.aviso, atualizado_em=now(),
+      aviso_desde=case when excluded.aviso and not perfis.aviso then now() else perfis.aviso_desde end`;
+  return json({ ok: true, perfil: await perfilDe(c.id) });
+}
+
+async function respostaDaConta(perfil: any, linhas: any[]) {
+  const agora = new Date().toLocaleString("sv-SE", { timeZone: "America/Sao_Paulo" }).replace(" ", "T").slice(0, 16);
+  const abertas = linhas.filter((l: any) => perfil.ufs.includes(l.uf) && String(l.fim_propostas) > agora), ids = [...new Set(abertas.map((l: any) => l.id))] as string[];
+  if (!ids.length) return { servem: [], nao: [], abertos: 0 };
+  const itens = new Map((await sql`select numero_controle, itens from radar.edital_itens where itens is not null and numero_controle in ${sql(ids)}`).map((i: any) => [i.numero_controle, i.itens]));
+  const novos = new Set((await sql`select numero_controle from radar.editais_vistos where visto_em > now() - ${NOVO_H + " hours"}::interval and numero_controle in ${sql(ids)}`).map((v: any) => v.numero_controle));
+  const r = respostaDoDia(abertas, itens as any, perfil);
+  return { servem: r.servem.map((s) => ({ ...s, novo: novos.has(s.id) })), nao: r.nao, abertos: ids.length };
+}
+
+const itensParaFicha = async (id: string, ramos: string[] | null) => { // mesmo limite de setor dos itens
+  const [e] = ID_EDITAL.test(id) ? await sql`select ramo, itens from radar.edital_itens where numero_controle=${id} and itens is not null` : [];
+  return !e || (ramos && !ramos.includes(e.ramo)) ? null : e.itens as any[];
+};
+async function fichaDoEdital(contaId: number, id: string, ramos: string[] | null) {
+  const itens = await itensParaFicha(id, ramos);
+  if (!itens) return recusa("itens_indisponiveis", "Ainda não temos os itens deste edital. Veja no PNCP.", 404);
+  const perfil = await perfilDe(contaId), meus = perfil ? itensQueVende(itens, preparar(perfil.produtos), perfil.porte).meus : [];
+  const custos = new Map((await sql`select item, custo::float8 custo from radar.custos where conta_id=${contaId} and edital_id=${id}`).map((c: any) => [c.item, c.custo]));
+  const [f] = (await cfg("fichas_liberadas")) === true ? await sql`select estado, ficha, lida_em from radar.fichas where numero_controle=${id}` : [];
+  const contas = itens.filter((i) => custos.has(i.n)).map((i) => ({ n: i.n, custo: custos.get(i.n), ...sobra(i, custos.get(i.n)!) }));
+  return json({ ok: true, id, meus, custos: contas, ficha: { estado: f?.ficha ? "pronta" : f?.estado ?? "em_preparo", lida_em: f?.lida_em ?? null, ...(f?.ficha ?? {}) } });
+}
+async function salvarCusto(contaId: number, b: any, ramos: string[] | null) {
+  const id = String(b?.id ?? ""), custo = b?.custo ?? null, item = (await itensParaFicha(id, ramos))?.find((i) => i.n === b?.n);
+  if (!item || (custo !== null && !(typeof custo === "number" && custo >= 0.0001 && custo < 1e9))) return recusa("corpo_invalido", "Não foi possível salvar este custo.");
+  if (custo === null) await sql`delete from radar.custos where conta_id=${contaId} and edital_id=${id} and item=${item.n}`;
+  else await sql`insert into radar.custos (conta_id, edital_id, item, custo) values (${contaId}, ${id}, ${item.n}, ${custo})
+    on conflict (conta_id, edital_id, item) do update set custo=excluded.custo, atualizado_em=now()`;
+  return json({ ok: true, n: item.n, custo, ...(custo === null ? {} : sobra(item, custo)) });
+}
+
+// Fichas: gerador/fichas.py lê os arquivos e pede a extração à IA; aqui só entra o que tem página e trecho.
+const ESTADOS_FICHA = ["pronta", "digitalizado", "sem_arquivo", "erro"];
+const CAMPOS_FICHA = ["amostra", "laudo", "validade", "entrega_local", "entrega_prazo", "pagamento_prazo"];
+async function rotaFichas(req: Request, url: URL, acao: string): Promise<Response | null> {
+  if (acao === "fichas_pendentes") { // só editais abertos com itens lidos; nunca lidos primeiro, e o que fecha antes na frente
+    const limite = Math.min(100, Math.max(1, Math.trunc(Number(url.searchParams.get("limite")) || 40)));
+    return json(await sql`select x.id numero_controle, f.hash from (
+        select distinct on (l->>'id') l->>'id' id, l->>'fim_propostas' fim from (select linhas from radar.relatorios where ramo='alimentos' and coalesce(conferencia->>'vendavel','true')<>'false' order by gerado desc limit 1) r,
+        jsonb_array_elements(r.linhas) l where l->>'fim_propostas' > to_char(now() at time zone 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI')) x
+      join radar.edital_itens e on e.numero_controle=x.id and e.itens is not null left join radar.fichas f on f.numero_controle=x.id
+      where f.numero_controle is null or f.proximo_em <= now() order by (f.lida_em is not null), x.fim, x.id limit ${limite}`);
+  }
+  if (acao === "fichas_salvar") {
+    const { numero_controle, estado, hash, ficha, modelo, custo_usd, igual } = await req.json().catch(() => ({}));
+    if (!ID_EDITAL.test(String(numero_controle))) return recusa("corpo_invalido", "numero_controle");
+    if (igual === true) { await sql`update radar.fichas set proximo_em=now() + interval '2 days', atualizado_em=now() where numero_controle=${numero_controle}`; return json({ ok: true, igual: true }); }
+    const achado = (a: any) => a === null || (typeof a === "object" && typeof a.resposta === "string" && typeof a.trecho === "string" && !!a.trecho && typeof a.arquivo === "string" && (a.pagina === null || Number.isInteger(a.pagina)));
+    if (!ESTADOS_FICHA.includes(estado) || (estado === "pronta" && !(ficha && CAMPOS_FICHA.every((c) => c in ficha && achado(ficha[c])) && Array.isArray(ficha.documentos) && ficha.documentos.every((d: any) => d && achado(d)))))
+      return recusa("corpo_invalido", "estado/ficha");
+    const custo = Number(custo_usd) || 0, pronta = estado === "pronta", espera = pronta ? "2 days" : estado === "erro" ? "12 hours" : "3 days";
+    await sql`insert into radar.fichas (numero_controle, hash, estado, ficha, lida_em, modelo, custo_usd, proximo_em)
+      values (${numero_controle}, ${hash ?? null}, ${estado}, ${pronta ? sql.json(ficha) : null}, ${pronta ? new Date() : null}, ${modelo ?? null}, ${custo}, now() + ${espera}::interval)
+      on conflict (numero_controle) do update set estado=excluded.estado, proximo_em=excluded.proximo_em, atualizado_em=now(), custo_usd=fichas.custo_usd + excluded.custo_usd,
+        hash=case when ${estado !== "erro"} then excluded.hash else fichas.hash end, modelo=coalesce(excluded.modelo, fichas.modelo),
+        ficha=case when ${estado !== "erro"} then excluded.ficha else fichas.ficha end, lida_em=case when ${estado !== "erro"} then excluded.lida_em else fichas.lida_em end`;
+    return json({ ok: true, estado });
+  }
+  return null;
+}
+
+// Aviso diário: um e-mail por conta, só com edital novo que serve. Sem edital novo, sem e-mail. Desligado (avisos_ligados=false), só conta.
+const MAX_NO_EMAIL = 10;
+const esc = (t: unknown) => String(t ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+async function rotaAvisos(req: Request, _url: URL, acao: string): Promise<Response | null> {
+  if (acao !== "avisos_rodar" || req.method !== "POST") return null;
+  const de = Deno.env.get("RADAR_EMAIL_AVISOS"), ligado = (await cfg("avisos_ligados")) === true && !!de; // remetente próprio do Radar, nunca o dos e-mails de acesso
+  const rs = await sql`select distinct on (ramo) ramo, linhas from radar.relatorios where coalesce(conferencia->>'vendavel','true')<>'false' and gerado > now() - ${FRESCOR_H + " hours"}::interval order by ramo, gerado desc`;
+  const contas = await sql`select p.*, c.email, (select ramos from radar.testes t where t.conta_id=p.conta_id and t.fim > now()) ramos_teste from radar.perfis p join radar.contas c on c.id=p.conta_id where p.aviso and c.email is not null and ${comAcesso(sql`p.conta_id`)}
+    and not exists (select 1 from radar.avisos a where a.conta_id=p.conta_id and a.enviado_em > now() - interval '20 hours')`; // no máximo um e-mail por dia
+  const saldo = { ligado, contas: contas.length, com_novidade: 0, enviados: 0, falhas: 0 };
+  for (const p of contas) {
+    const paga = await validadeAtiva(p.conta_id), linhas = rs.filter((r: any) => RAMOS[r.ramo] && (paga || p.ramos_teste?.includes(r.ramo))).flatMap((r: any) => r.linhas);
+    const { servem } = await respostaDaConta(p, linhas);
+    if (!servem.length) continue;
+    const ids = servem.map((s: any) => s.id);
+    const novos = new Set((await sql`select v.numero_controle from radar.editais_vistos v where v.numero_controle in ${sql(ids)} and v.visto_em > ${p.aviso_desde}
+      and not exists (select 1 from radar.avisos a where a.conta_id=${p.conta_id} and a.edital_id=v.numero_controle)
+      and not exists (select 1 from radar.marcas m where m.conta_id=${p.conta_id} and m.edital_id=v.numero_controle)`).map((v: any) => v.numero_controle));
+    const porId = new Map(linhas.map((l: any) => [l.id, l])), lista = servem.filter((s: any) => novos.has(s.id)).sort((a: any, b: any) => porId.get(a.id).fim_propostas < porId.get(b.id).fim_propostas ? -1 : 1);
+    if (!lista.length) continue;
+    saldo.com_novidade++;
+    if (!ligado) continue;
+    const gravados = (await sql`insert into radar.avisos ${sql(lista.map((s: any) => ({ conta_id: p.conta_id, edital_id: s.id })))} on conflict do nothing returning edital_id`).map((x: any) => x.edital_id);
+    if (!gravados.length) continue; // outra rodada pegou primeiro
+    const uma = lista.length === 1, linha = (s: any) => { const l: any = porId.get(s.id), [d, h] = String(l.fim_propostas).split("T"), dia = d.split("-").reverse().join("/");
+      const porque = s.base === "itens" ? `${s.itens.length} de ${s.total_itens} ${s.total_itens === 1 ? "item" : "itens"} do que você vende: ${s.produtos.join(", ")}` : `o objeto cita ${s.produtos.join(", ")}; confira os itens`;
+      return `<li style="margin-bottom:14px"><b>${esc(l.municipio)}/${esc(l.uf)}</b>, ${esc(l.orgao)}<br>Por que serve: ${esc(porque)}<br>Propostas até ${dia} às ${h.slice(0, 5)} (horário de Brasília)<br><a href="${esc(l.link)}">Ver no PNCP</a></li>`; };
+    const parar = `${SITE}/painel/?parar=${p.aviso_token}`;
+    const envio = await avisarPorEmail(p.email, uma ? "1 edital novo para o que você vende" : `${lista.length} editais novos para o que você vende`,
+      `<p>Olá! ${uma ? "Apareceu 1 edital novo que combina" : `Apareceram ${lista.length} editais novos que combinam`} com os seus produtos.</p><ul>${lista.slice(0, MAX_NO_EMAIL).map(linha).join("")}</ul>
+       ${lista.length > MAX_NO_EMAIL ? `<p>E mais ${lista.length - MAX_NO_EMAIL} no painel.</p>` : ""}<p><a href="${SITE}/painel/">Abrir a Área do assinante</a></p><p style="font-size:12px">Você recebe este aviso porque ligou "Aviso diário" em Meus produtos. <a href="${parar}">Parar o aviso</a>.</p>`,
+      { de, cab: { "List-Unsubscribe": `<${SELF}?acao=parar_aviso&t=${p.aviso_token}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } }).catch(() => "erro");
+    if (envio === "enviado") saldo.enviados++;
+    else { saldo.falhas++; await sql`delete from radar.avisos where conta_id=${p.conta_id} and edital_id in ${sql(gravados)}`; } // tenta de novo amanhã
+  }
+  await registrar("avisos", saldo);
+  return json({ ok: true, ...saldo });
+}

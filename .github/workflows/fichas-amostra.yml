@@ -1,0 +1,21 @@
+name: fichas-amostra
+# temporário: texto dos editais para conferir a ficha; não juntar na main
+on: {push: {branches: [claude/fichas-amostra]}}
+concurrency: {group: resultados, cancel-in-progress: false}
+permissions: {contents: read, actions: read}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: sudo apt-get install -y -q poppler-utils >/dev/null; pdftotext -v 2>&1 | head -1
+      - name: chave
+        env: {K: "${{ secrets.ANTHROPIC_API_KEY }}"}
+        run: '[ -n "$K" ] && echo "chave da IA: existe" || echo "chave da IA: ausente"'
+      - name: textos
+        env: {GITHUB_TOKEN: "${{ github.token }}", LIMITE: "150", MAX_CHAMADAS: "900"}
+        run: python gerador/fichas.py --textos /tmp/t.json.gz
+      - run: ls -l /tmp/t.json.gz && base64 -w 60000 /tmp/t.json.gz | sed 's/^/@@/'

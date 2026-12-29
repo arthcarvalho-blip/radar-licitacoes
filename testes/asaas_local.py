@@ -134,6 +134,20 @@ def testes(t, api, api_sandbox, api_valor, api_radar):
     _, q = criar("mpix@x.com", plano="mes"); pagar(q); Asaas.cobrancas[q["payment_id"]]["value"] = 5; aviso("PAYMENT_RECEIVED", q["payment_id"]); caso("J. valor diferente no mes avulso nao libera", pedido(q, "estado") == "pendente")
     st, z = criar("outro@x.com", plano="xyz"); caso("J. plano desconhecido vira anual, nunca um preco menor", z["valor_centavos"] == 59700)
 
+    # K. entrada na mesma tela depois do PIX pago
+    entrar = lambda r, **x: http_(f"{api}?acao=entrar_pix", {"pedido_id": r["pedido_id"], "token": r["token"], "entrada": r.get("entrada"), **x})
+    _, k = criar("nova@k.com", plano="mes"); st0, _ = entrar(k); caso("K. antes de pagar o codigo nao abre nada e continua valendo", st0 == 403 and len(k["entrada"]) == 64)
+    pagar(k); aviso("PAYMENT_RECEIVED", k["payment_id"]); ruim = [entrar(k, entrada="0" * 64)[0], entrar(k, entrada=None)[0], entrar(k, token=bia["token"])[0]]
+    rs = []; ts = [threading.Thread(target=lambda: rs.append(entrar(k))) for _ in range(5)]; [x.start() for x in ts]; [x.join() for x in ts]; ok = [b for s, b in rs if s == 200]
+    caso("K. sem o codigo certo: 403; com ele, 5 pedidos juntos abrem uma sessao so", ruim == [403] * 3 and len(ok) == 1 and http_(f"{api_radar}?acao=dados", None, {"x-radar-sessao": ok[0]["sessao"]})[0] == 200 and entrar(k)[0] == 403, [ruim, sorted(s for s, _ in rs)])
+    caso("K. o codigo nao fica no banco e o e-mail com o link continua saindo", sql(f"select count(*) from radar.eventos where corpo::text ~ '{k['entrada']}'") == "0" and len(meus("nova@k.com")) == 1)
+    link = re.search(r"[?]k=([0-9a-f]{64})", t.corpos["nova@k.com"])[1]; http_(f"{api_radar}?acao=entrar_link", {"k": link}); caso("K. o dono do e-mail entra pelo link e a sessao da tela cai", http_(f"{api_radar}?acao=dados", None, {"x-radar-sessao": ok[0]["sessao"]})[0] == 401)
+    sql("insert into radar.contas (email) values ('jatem@k.com')"); _, k2 = criar("jatem@k.com"); pagar(k2); aviso("PAYMENT_RECEIVED", k2["payment_id"]); caso("K. e-mail que ja tem conta nao recebe codigo nem entra pela tela", "entrada" not in k2 and entrar(k2, entrada="a" * 64)[0] == 403 and len(meus("jatem@k.com")) == 1)
+    _, k3 = criar("meio@k.com"); sql("insert into radar.contas (email) values ('meio@k.com')"); sql("insert into radar.assinaturas (conta_id, ref) select id, 'k3' from radar.contas where email='meio@k.com'"); pagar(k3); aviso("PAYMENT_RECEIVED", k3["payment_id"])
+    caso("K. conta aberta por outro caminho depois de gerar o PIX: so pelo e-mail", pedido(k3, "estado") == "pago" and entrar(k3)[0] == 403)
+    _, k4 = criar("tarde@k.com"); pagar(k4); aviso("PAYMENT_RECEIVED", k4["payment_id"]); sql(f"update radar.eventos set recebido=now()-interval '61 minutes' where id='entrada-pix:{k4['pedido_id']}'"); caso("K. codigo com mais de 1 hora nao vale", entrar(k4)[0] == 403)
+    _, k5 = criar("volta@k.com"); pagar(k5); aviso("PAYMENT_RECEIVED", k5["payment_id"]); pagar(k5, "REFUNDED"); aviso("PAYMENT_REFUNDED", k5["payment_id"]); caso("K. pagamento reembolsado nao abre", entrar(k5)[0] == 403)
+
     # webhook perdido, estorno e contestação, e o trilho do Mercado Pago intacto
     _, r = criar("perdido@x.com"); pagar(r); sql(f"update radar.pedidos set criado=now()-interval '20 minutes' where id={r['pedido_id']}"); _, x = http_(f"{api}?acao=reconciliar", {}, adm)
     caso("E. webhook perdido: reconciliar libera e manda 1 e-mail", x["liberados"] == 1 and pedido(r, "estado") == "pago" and len(meus("perdido@x.com")) == 1, x)

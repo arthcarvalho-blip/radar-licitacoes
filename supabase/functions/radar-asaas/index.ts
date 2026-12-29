@@ -1,5 +1,5 @@
 // Radar de Licitações — PIX pelo Asaas, pagamento único: plano anual (365 dias) e mês avulso (30 dias, plano="mes", oferta de quem teve o cartão recusado). Trilho paralelo ao Mercado Pago (função radar).
-// Rotas (?acao=): criar_pix, webhook, status | admin: reconciliar, consultar, cancelar_teste, simular_pagamento (só sandbox)
+// Rotas (?acao=): criar_pix, webhook, status, entrar_pix | admin: reconciliar, consultar, cancelar_teste, simular_pagamento (só sandbox)
 // Pedido de teste ou de conferência nasce com ambiente='teste': fica fora de receita e de vendas, mas vale para o acesso como qualquer outro.
 // Libera só com o pagamento relido na API do Asaas. O acesso em si é conferido na função radar (validadeAtiva).
 // Com ASAAS_BASE_URL de sandbox ou ASAAS_VALOR_TESTE_CENTAVOS preenchido, criar_pix exige a chave de admin: ninguém de fora compra um ano com dinheiro de mentira ou por R$ 5.
@@ -11,7 +11,7 @@ const BASE = (Deno.env.get("ASAAS_BASE_URL") ?? "").trim().replace(/\/+$/, "").r
 const CHAVE = (Deno.env.get("ASAAS_API_KEY") ?? "").trim(), TOKEN = (Deno.env.get("ASAAS_WEBHOOK_TOKEN") ?? "").trim();
 const SANDBOX = /sandbox/i.test(BASE), AMB = SANDBOX ? "teste" : "real";
 const AGENTE = (Deno.env.get("ASAAS_USER_AGENT") ?? "").trim() || "LicitacoesNoRadar/1.0", VALOR_TESTE = (Deno.env.get("ASAAS_VALOR_TESTE_CENTAVOS") ?? "").trim();
-const MIN_CENTAVOS = 500, MAX_CRIAR_IP_H = 20, LINK_MIN = 30;
+const MIN_CENTAVOS = 500, MAX_CRIAR_IP_H = 20, LINK_MIN = 30, ENTRADA_MIN = 60, SESSAO_D = 30;
 type Plano = { tipo: string; preco: number; dias: number; renovaAntesD: number; descricao: string; nome: string };
 const ANO: Plano = { tipo: "anual_pix", preco: 59700, dias: 365, renovaAntesD: 30, descricao: "Licitações no Radar — plano anual (12 meses)", nome: "plano anual" };
 const MES: Plano = { tipo: "mes_pix", preco: 5990, dias: 30, renovaAntesD: 5, descricao: "Licitações no Radar — 30 dias de acesso, sem renovação", nome: "acesso de 30 dias" };
@@ -183,7 +183,13 @@ async function criarPix(req: Request, admin: boolean) {
     const qr = await asaas("GET", `/payments/${encodeURIComponent(pg.id)}/pixQrCode`);
     if (!qr.encodedImage || !qr.payload) throw new Error("qr_vazio");
     await registrar(`checkout_${plano.tipo}`, { pid: pg.id, pedido: String(ped.id) }, amb);
-    return json({ ok: true, pedido_id: String(ped.id), token: ped.token, payment_id: pg.id, valor_centavos: valor, qr_image: qr.encodedImage, copy_paste: qr.payload, expiracao: `${vence} 23:59:59` }); // o Asaas aceita o QR por 1 ano; para o cliente vale o vencimento, o mesmo prazo de status(). Pago depois disso, o webhook libera do mesmo jeito
+    // Código de entrada: só para e-mail que ainda não tem conta. Fica no navegador que gerou o PIX; o banco guarda o hash. Quem já tem conta entra só pelo link no e-mail.
+    let entrada: string | undefined;
+    if (!conta) {
+      entrada = hex(crypto.getRandomValues(new Uint8Array(32)));
+      await sql`insert into radar.eventos (id, tipo, corpo, processado) values (${`entrada-pix:${ped.id}`}, 'entrada_pix', ${sql.json({ hash: await sha(entrada) })}, true)`;
+    }
+    return json({ ok: true, pedido_id: String(ped.id), token: ped.token, ...(entrada ? { entrada } : {}), payment_id: pg.id, valor_centavos: valor, qr_image: qr.encodedImage, copy_paste: qr.payload, expiracao: `${vence} 23:59:59` }); // o Asaas aceita o QR por 1 ano; para o cliente vale o vencimento, o mesmo prazo de status(). Pago depois disso, o webhook libera do mesmo jeito
   } catch (e) { // rota pública: não conta como 'erro', para ninguém de fora conseguir pausar as vendas
     await sql`update radar.pedidos set estado='falhou', atualizado=now() where id=${ped.id} and estado='pendente'`;
     await registrar("asaas_criar_falhou", { pedido: String(ped.id), e: String(e).slice(0, 200) });
@@ -247,6 +253,31 @@ async function status(url: URL) {
   return json({ estado, conta_pronta: estado === "pago" && !!p.conta_id });
 }
 
+// Depois de pago, o navegador que gerou o PIX entra sem esperar o e-mail. Quem digita o e-mail de outra pessoa não pode entrar na conta dela:
+// só vale com o código guardado nesse navegador, uma vez, em até ENTRADA_MIN minutos, em conta que nasceu deste pagamento e nunca teve login.
+// O primeiro login pelo link do e-mail derruba esta sessão (email_verificado, na função radar).
+async function entrarPix(req: Request) {
+  const b = await req.json().catch(() => ({})), id = String(b?.pedido_id ?? ""), token = String(b?.token ?? ""), entrada = String(b?.entrada ?? "");
+  const nao = () => recusa("entrada_indisponivel", "Use o link de acesso que enviamos para o seu e-mail.", 403); // a mesma resposta em todos os casos
+  if (!/^\d{1,15}$/.test(id) || !/^[0-9a-f-]{36}$/.test(token) || !/^[0-9a-f]{64}$/.test(entrada)) return nao();
+  const hash = await sha(entrada), sessao = hex(crypto.getRandomValues(new Uint8Array(32))), sessaoHash = await sha(sessao);
+  const feita = await sql.begin(async (tx: any) => {
+    const [p] = await tx`select p.id, p.conta_id, p.ambiente from radar.pedidos p join radar.contas c on c.id=p.conta_id
+      where p.id=${id} and p.token::text=${token} and p.gateway='asaas' and p.estado='pago' and p.status_pagamento='approved' and p.validade > now()
+        and c.criado >= p.criado and not c.email_verificado
+        and not exists (select 1 from radar.pedidos o where o.conta_id=c.id and o.id<>p.id) and not exists (select 1 from radar.assinaturas a where a.conta_id=c.id)`;
+    if (!p) return false;
+    const [cod] = await tx`delete from radar.eventos where id=${`entrada-pix:${p.id}`} and corpo->>'hash'=${hash} and recebido > now() - ${ENTRADA_MIN + " minutes"}::interval returning id`; // apagar é o uso único
+    if (!cod) return false;
+    const [c] = await tx`update radar.contas set ultimo_login=now() where id=${p.conta_id} and ultimo_login is null returning id`;
+    if (!c) return false;
+    await tx`insert into radar.sessoes (token_hash, conta_id, expira) values (${sessaoHash}, ${c.id}, now() + ${SESSAO_D + " days"}::interval)`;
+    await tx`insert into radar.registro (tipo, detalhe, ambiente) values ('sessao_volta_pix', ${tx.json({ pedido: String(p.id) })}, ${p.ambiente})`;
+    return true;
+  });
+  return feita ? json({ ok: true, sessao }) : nao();
+}
+
 // Webhook perdido: relê os pendentes e os pagos cujo e-mail não saiu, dos mais novos para os mais antigos.
 async function reconciliar() {
   const inicio = Date.now(); let conferidos = 0, liberados = 0, erros = 0, ultimo_erro = "";
@@ -291,6 +322,7 @@ async function rota(req: Request, url: URL) {
   if (acao === "criar_pix" && req.method === "POST") return await criarPix(req, admin);
   if (acao === "webhook" && req.method === "POST") return await webhook(req);
   if (acao === "status") return await status(url);
+  if (acao === "entrar_pix" && req.method === "POST") return await entrarPix(req);
   if (admin && (!BASE || !CHAVE)) return recusa("nao_configurado", "Faltam ASAAS_BASE_URL e ASAAS_API_KEY.", 503);
   if (acao === "reconciliar" && admin) return await reconciliar();
   if (acao === "consultar" && admin) return await consultar(url.searchParams.get("pedido_id") ?? "");

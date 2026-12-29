@@ -1,0 +1,9 @@
+name: chave-conferencia
+on: {push: {branches: [claude/chave-conferencia]}}
+permissions: {contents: read}
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - env: {K: "${{ secrets.ANTHROPIC_API_KEY }}"}
+        run: '[ -n "$K" ] && echo "chave da IA: existe" || echo "chave da IA: ausente"'

@@ -112,7 +112,7 @@ Causas da demo anterior corrigidas: perda de trabalho (a feira só gravava no fi
 O repositório é público, e `saida/<ramo>.json` traz a lista inteira que o assinante paga. Por isso as listas ficam só no banco (`radar.relatorios`); no repositório entram só `saida/saude.json` e `saida/operacao.json`, que têm contagens. O `.gitignore` e o workflow `testes` seguram isso.
 
 - `radar-diario`: baixa as listas valendo (`gerador/listas.py`, rota de administrador `relatorio`), coleta, envia ao banco e monta o site. Se o servidor não responder, a rodada para e o site fica como estava.
-- Publicar mudança em `site/`: push no `main` e rodar o `radar-diario` com `retomada=24`, fora de 6h10 às 12h. Ele remonta `docs/` sem coletar de novo o ramo gerado há menos de 24 h.
+- Publicar mudança em `site/`: push no `main` (só `site/`, sem `docs/`) e rodar o workflow `publicar-site`. Ele remonta `docs/` com as listas do servidor, sem coletar nada.
 - `site/build.py` sem as listas para antes de apagar `docs/`. No PC, `python radar.py listas` baixa todas para `saida/`. Os testes usam listas inventadas (`testes/listas_exemplo.py`).
 
 ### Coleta completa ou marcada (26/12/2026)

@@ -1,0 +1,28 @@
+name: publicar-site
+
+# Remonta docs/ com o site/ do main e as listas que estão valendo no servidor. Não coleta nada e não fala com o PNCP, então não interrompe itens nem resultados.
+# Uso: depois de um push em site/, rodar à mão. Fica na fila do radar-diario: nunca os dois ao mesmo tempo.
+on:
+  workflow_dispatch:
+concurrency: {group: "radar-diario-${{ github.ref_name }}", cancel-in-progress: false}
+permissions: {contents: write}
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ github.ref_name }}"}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Buscar as listas no servidor
+        env: {RADAR_URL: "https://sxezivabvpxklaiwkxgy.supabase.co/functions/v1/radar", RADAR_ADMIN: "${{ secrets.RADAR_ADMIN }}"}
+        run: python gerador/listas.py
+      - name: Montar e conferir o site
+        run: pip install --quiet --disable-pip-version-check certifi && python site/build.py && python .github/scripts/verificar_site.py docs
+      - name: Publicar
+        run: |
+          git config user.name radar-robo; git config user.email radar-robo@users.noreply.github.com
+          git add -A docs; git commit -qm "site: publicação $(date -u +%F)" || { echo "nada mudou"; exit 0; }
+          git show --stat --format=%s | tail -1
+          git push || { git pull --rebase -q && git push; }  # conflito em docs/ para aqui; é só rodar de novo

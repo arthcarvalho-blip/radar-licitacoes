@@ -480,7 +480,9 @@ const plano=(v,rola)=>{const de=$(ck.dataset.plano==='anual'?'pe':'em').value; c
   const para=$(v==='anual'?'pe':'em'); if(de&&!para.value)para.value=de; if(rola)$('planos').scrollIntoView({block:'start'})};
 document.querySelectorAll('input[name=plano]').forEach(r=>{r.onchange=()=>plano(r.value)});
 document.querySelectorAll('a[data-troca]').forEach(a=>{a.onclick=ev=>{ev.preventDefault(); plano(a.dataset.troca,true); document.querySelector('input[name=plano]:checked').focus({preventScroll:true})}});
-plano(new URLSearchParams(location.search).get('plano')==='anual'?'anual':'mensal');
+const qs=new URLSearchParams(location.search); plano(qs.get('plano')==='anual'?'anual':'mensal');
+// Quem vem da página de um setor vê editais daquele setor.
+const ex=[...document.querySelectorAll('[data-ramo]')], meu=ex.find(x=>x.dataset.ramo&&x.dataset.ramo===qs.get('ramo')); if(meu)ex.forEach(x=>{x.hidden=x!==meu});
 // Quem volta do Mercado Pago pelo botão do navegador reencontra o botão funcionando (a página pode voltar da memória, congelada em "Abrindo").
 const foi=v=>{try{if(v)sessionStorage.setItem('radar_mp',v);else{const x=sessionStorage.getItem('radar_mp');sessionStorage.removeItem('radar_mp');return x}}catch(e){}};
 addEventListener('pageshow',()=>{const b=$('fa').querySelector('button'); b.disabled=false; if(/^Abrindo/.test(b.textContent))b.textContent='Assinar agora'; if(foi())$('volta').hidden=false});
@@ -561,17 +563,29 @@ if($('px-pagar')){
 </script>""".replace("__ANO__", str(ANUAL_CENT // 100)).replace("__API_PIX__", API_PIX).replace("__BASE__", BASE)
 
 
+SO_ALGUNS = re.compile(r"agricultura familiar|agricultor|empreendedor(es)? familiar|credenciamento|chamada publica|chamamento|leilao|dispensa")
+# Palavras que o objeto precisa ter para servir de exemplo do setor: a lista inteira é mais ampla do que um exemplo deve ser.
+EXEMPLO = {"limpeza": r"(material|materiais|produtos?)( \w+){0,3} (limpeza|higiene)", "epi": r"protecao individual|\bepis?\b", "escritorio": r"expediente|escritorio|papelaria",
+           "alimentos": r"generos? alimenticio|alimentos|merenda|hortifruti|cestas? basica", "construcao": r"materia(l|is) de construcao", "informatica": r"informatica|computador|notebook",
+           "uniformes": r"uniforme|fardamento|vestuario", "mobiliario": r"(aquisicao|fornecimento|compra|registro de precos?)( \w+){0,8} (mobiliario|moveis)"}
+
+
 def paginas_assinatura(dados, refs):
     """Checkout (assinar.html), volta do Mercado Pago (painel/ativar.html) e dashboard do assinante (painel/index.html)."""
     todas = sorted(unicos(dados), key=lambda l: l["fim_propostas"] or "9")
     depois = (dt.date.fromisoformat(HOJE_ISO) + dt.timedelta(days=1)).isoformat()  # com folga de um dia, para não vencer com a página no ar
-    amostra = [l for l in todas if l["fim_propostas"][:10] > depois][:3] or todas[:3]
+    # Editais mostrados no checkout: só compra comum, com valor e prazo. Credenciamento e agricultura familiar ficam de fora, porque empresa comum não pode atender.
+    serve = lambda l: l["fim_propostas"][:10] > depois and 5e3 <= (l["valor_estimado"] or 0) <= 1e9 and not SO_ALGUNS.search(norm_nome(l["objeto"] or ""))
+    por_ramo = {r: [l for l in sorted(v, key=lambda l: l["fim_propostas"] or "9") if serve(l) and re.search(EXEMPLO.get(r, ""), norm_nome(l["objeto"])[:150])][:3] for r, v in dados.items()}
+    por_ramo = {r: v for r, v in por_ramo.items() if v}
+    amostra = list({l["id"]: l for v in por_ramo.values() for l in v[:1]}.values())[:3] or todas[:3]  # quem chega sem setor vê um de cada setor
+    exemplos = "".join(f'<div data-ramo="{r}"{" hidden" if r else ""}>{tabela(v, 3)}</div>' for r, v in [("", amostra), *por_ramo.items()])
     n_ufs = len({l["uf"] for l in todas})
     pagina(f"Assinar — Licitações no Radar — {PRECO}", "Todos os ramos e estados, atualizados todo dia, num painel com filtros e Excel. Renovação automática no cartão, cancele quando quiser.", FORM_CSS + CHECKOUT_CSS + f"""
 <div id=erro class=av hidden>Digite um e-mail válido para continuar. <b>Nada foi cobrado.</b></div>
 <section class=ck data-plano=mensal><div id=volta class=av role=status hidden>Voltou sem concluir o pagamento? É só tentar de novo com o mesmo e-mail. Se preferir não usar cartão, o anual é no PIX.</div>
 <div class="ck-l ck-res">
-<span class=ck-tag><i></i>{atualizado(refs)}</span>
+<span class=ck-tag><i></i>{atualizado(refs).split(" às ")[0]}</span>
 <h1 class=ck-h>Os editais abertos de {len(dados)} setores, separados por estado, <em>num painel só</em></h1>
 <p class=ck-p>Todos os dias lemos os editais que estão recebendo propostas no PNCP, conferimos cada um no registro oficial e entregamos no seu painel, com filtros e Excel.</p>
 <div class=ck-st><div><b>{format(len(todas), ',').replace(',', '.')}</b>{abertos("Editais abertos", refs)}</div><div><b>{sum(1 for l in todas if prazo(l['fim_propostas'], HOJE_ISO))}</b><span>encerram em até 7 dias</span></div><div><b>{n_ufs}</b><span>estados com editais</span></div></div>
@@ -595,7 +609,7 @@ def paginas_assinatura(dados, refs):
 {TROCA_ANUAL}</div>
 {cartao_pix(len(dados))}</div>
 <div class=ck-ct><p>{CONTA_ANO}</p><p><b>Qual escolher?</b> {QUAL_PLANO}</p><p>{COMO_PAGA} {PIX_PORQUE}</p><p class=ck-anc>{ancora(refs, todas)}</p></div></section>
-<h2>Editais que já estão no painel</h2>{tabela(amostra, 3)}<p class=mu>+ {max(len(todas) - len(amostra), 0)} editais na Área do assinante.</p>
+<h2>Editais que já estão no painel</h2>{exemplos}<p class=mu>+ {max(len(todas) - len(amostra), 0)} editais na Área do assinante.</p>
 <h2>Perguntas frequentes</h2>
 <details><summary>Qual a diferença entre mensal e anual?</summary><p>{DIFERENCA}</p></details>
 <details><summary>Como recebo o acesso?</summary><p>No mensal, você cadastra o cartão no Mercado Pago e volta para o nosso site. No anual, você paga o PIX pelo QR Code ou copia-e-cola. Nos dois, o acesso é liberado assim que o pagamento for aprovado e enviamos um link de acesso para o seu e-mail.</p></details>

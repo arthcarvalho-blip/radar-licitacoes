@@ -683,7 +683,7 @@ Entra só o que tem órgão, UF, objeto, link e prazo de propostas ainda aberto 
 <h2>O que usamos e para quê</h2>
 <ul><li><b>Conta e acesso:</b> seu e-mail, para criar a conta, enviar o link de entrada e avisar sobre a assinatura. Não há senha.</li>
 <li><b>Assinatura e pagamentos:</b> números, valores, datas e situação da assinatura e dos pagamentos, para liberar o painel, cancelar e reembolsar.</li>
-<li><b>Uso do painel:</b> os editais que você marca como "Vou disputar" ou "Não serve", com o motivo, e, em teste grátis por convite, o setor e os estados que você informou.</li>
+<li><b>Uso do painel:</b> os produtos, os estados e o tamanho da empresa que você cadastra, os custos que você digita nos itens, os editais que você marca como "Vou disputar" ou "Não serve", com o motivo, e, em teste grátis por convite, o setor e os estados que você informou.</li>
 <li><b>PIX anual:</b> nome e CPF ou CNPJ, enviados ao Asaas para emitir a cobrança. Eles não ficam no cadastro da sua conta no nosso banco.</li>
 <li><b>Cartão:</b> os dados são digitados no Mercado Pago. Nós não recebemos o número do cartão.</li>
 <li><b>Segurança:</b> um código gerado a partir do endereço de internet (IP) e do e-mail, para limitar tentativas repetidas. O IP não é gravado. Na página de assinatura, o Mercado Pago identifica o aparelho para prevenir fraude.</li>

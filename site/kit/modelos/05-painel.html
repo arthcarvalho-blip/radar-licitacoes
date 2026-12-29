@@ -257,7 +257,7 @@ body:has(.abas:not([hidden])) .site-footer{padding-bottom:110px}
 <fieldset class="pn"><legend>O que você vende</legend><p class="mu" id="np"></p><div class="add"><label class="bus"><span class="vh">Produto</span><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="ip" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Banana, leite, carne moída"></label><button type="button" class="bt" id="ipb">Adicionar</button></div><div class="chs" id="cp"></div><h3>Grupos prontos</h3><p class="mu peq">Um toque cobre todos os produtos do grupo.</p><div class="chs" id="cg"></div></fieldset>
 <fieldset class="pn"><legend>Onde você atende</legend><p class="mu" id="nu"></p><div class="ufs" id="cu"></div></fieldset>
 <fieldset class="pn"><legend>Tamanho da empresa</legend><div class="rds"><label><input type="radio" name="porte" value="me_epp"><span><b>ME, EPP ou MEI</b>Disputa também os itens reservados para pequenas empresas.</span></label><label><input type="radio" name="porte" value="maior"><span><b>Empresa maior</b>Itens só para ME e EPP saem da sua resposta.</span></label></div></fieldset>
-<fieldset class="pn"><legend>Aviso diário por e-mail</legend><label class="chv"><input type="checkbox" role="switch" id="iav"><i></i><span id="tav"></span></label></fieldset></div>
+<fieldset class="pn" id="pav" hidden><legend>Aviso diário por e-mail</legend><label class="chv"><input type="checkbox" role="switch" id="iav"><i></i><span id="tav"></span></label></fieldset></div>
 <aside class="pn prox rsm"><p class="eye">Sua busca</p><div id="rsm"></div><button class="bt pri" id="bsal">Salvar e ver o que serve</button><p id="mprod" role="alert"></p></aside></form></section>
 
 <section id="s-conta" hidden><div class="cb esc"><div><p class="eye">Área do assinante</p><h1>Minha conta</h1></div></div><div class="dois" style="align-items:start"><div class="pn"><h2 style="margin-bottom:8px">Acesso</h2><div id="cinfo"></div><div class="av"><button type="button" class="bt" id="canc" hidden>Cancelar renovação</button><button type="button" class="bt" id="sair">Sair</button></div><p id="cm" role="status" style="margin-top:12px"></p></div>
@@ -327,7 +327,8 @@ function sobe(id,n,fmt){const e=$(id), de=+e.dataset.n||0; e.dataset.n=n; if(de=
   let t0=null; const k=e._k=(e._k||0)+1; requestAnimationFrame(function p(t){if(e._k!==k)return; if(t0===null)t0=t; const x=Math.max(0,Math.min(1,(t-t0)/700)); e.textContent=fmt(Math.round(de+(n-de)*(1-Math.pow(1-x,3)))); if(x<1)requestAnimationFrame(p)})}
 
 /* resposta do dia: o que serve, o motivo, o que é novo e o que ficou de fora */
-let temPerfil=false;
+let temPerfil=false, REC={fichas:false,avisos:false}; // o servidor liga cada recurso; sem o campo, fica desligado
+const recursos=d=>{const r=d.recursos||{}; REC={fichas:r.fichas===true,avisos:r.avisos===true}};
 const junta=(a,n=3)=>a.length>n?a.slice(0,n).join(', ')+' e mais '+(a.length-n):a.length>1?a.slice(0,-1).join(', ')+' e '+a.at(-1):a[0]||'';
 function porque(l){const s=SV.get(l.id); if(!s)return ''; const n=s.itens.length;
   return '<p class="pq">'+ic(s.base==='itens'?'check':'search')+'<span>'+(s.base==='itens'?'<b>Serve:</b> '+(s.total_itens===1?'o item é':mil(n)+' de '+mil(s.total_itens)+' itens '+(n===1?'é':'são'))+' do que você vende ('+esc(s.produtos.slice(0,4).join(', ')+(s.produtos.length>4?' e mais '+(s.produtos.length-4):''))+').'+(s.sem_valor?' '+mil(s.sem_valor)+' sem referência de preço.':'')+(s.reservados?' Mais '+mil(s.reservados)+' só para ME e EPP.':'')
@@ -395,16 +396,16 @@ async function abre(id){const l=porId.get(id); if(!l)return; if($('fch').hidden)
 const cb=(t,n=150)=>{t=String(t||'').trim(); return t.length<=n+20?esc(t):'<details><summary>'+esc(t.slice(0,n).replace(/\s+\S*$/,''))+'… <u>ver tudo</u></summary>'+esc(t)+'</details>'};
 function ficha(l){const m=marca(l), i=esc(l.id), e=$('fch'), y=e.dataset.id===l.id&&e.querySelector('.co')?e.querySelector('.co').scrollTop:0, f=l._f; e.dataset.id=l.id;
   const tem=l.n_itens!=null&&!(l._it&&!l._it.length), docs=f&&f.ficha.documentos||[];
-  const abas=f?'<div class="tbs" role="tablist" aria-label="Partes do edital">'+[['itens','Itens',l.n_itens],['regras','Regras',0],['docs','Documentos',docs.length]].map(([k,n,q])=>'<button type="button" role="tab" id="tb-'+k+'" aria-controls="cx" aria-selected="'+(l._tab===k)+'" data-tb="'+k+'">'+n+(q?' <b>'+q+'</b>':'')+'</button>').join('')+'</div>':tem?'<h3>Itens'+(l.n_itens?' ('+l.n_itens+')':'')+'</h3>':'<h3>Itens</h3>';
+  const abas=f&&REC.fichas?'<div class="tbs" role="tablist" aria-label="Partes do edital">'+[['itens','Itens',l.n_itens],['regras','Regras',0],['docs','Documentos',docs.length]].map(([k,n,q])=>'<button type="button" role="tab" id="tb-'+k+'" aria-controls="cx" aria-selected="'+(l._tab===k)+'" data-tb="'+k+'">'+n+(q?' <b>'+q+'</b>':'')+'</button>').join('')+'</div>':tem?'<h3>Itens'+(l.n_itens?' ('+l.n_itens+')':'')+'</h3>':'<h3>Itens</h3>';
   e.innerHTML='<header><span class="mu peq">Edital '+i+'</span><button type="button" class="bt fx" data-fecha aria-label="Fechar">✕</button></header><div class="co"><div class="bd"><span>'+ic(l.ramos[0])+esc(l.ramos.map(r=>NR[r]).join(' + '))+'</span>'+selo(l)+'</div><h2>'+esc(l._o)+'</h2><p class="mu">'+esc(l.municipio)+'/'+esc(l.uf)+'</p>'+porque(l)
   +'<div class="fa"><div class="d"><p><span>Envie a proposta até</span><b>'+quando(l.fim_propostas)+'</b></p>'+pz(l.fim_propostas)+'</div><div><span>Valor estimado</span><b>'+(l.valor_estimado?brl(l.valor_estimado):'não informado')+'</b></div><div><span>Modalidade</span><b>'+esc(l.modalidade||'não informada')+'</b></div></div>'
   +'<div class="lks">'+(l.link_sistema_origem?'<a class="bt" target="_blank" rel="noopener nofollow" href="'+url(l.link_sistema_origem)+'">Enviar proposta '+ic('link')+'</a>':'')+'<a class="bt" target="_blank" rel="noopener nofollow" href="'+url(l.link)+'">Ver edital no PNCP '+ic('link')+'</a></div>'
-  +'<h3>O que o órgão quer comprar</h3><div class="obj">'+cb(l.objeto,220)+'</div>'+abas+'<div id="cx"'+(f?' role="tabpanel" aria-labelledby="tb-'+l._tab+'"':'')+'>'+(!tem?'<p class="no">A relação de itens está no edital oficial, no botão “Ver edital no PNCP”.</p>':!l._it?'<p class="no" role="status">Buscando os itens…</p>':'')+'</div></div>'
+  +'<h3>O que o órgão quer comprar</h3><div class="obj">'+cb(l.objeto,220)+'</div>'+abas+'<div id="cx"'+(f&&REC.fichas?' role="tabpanel" aria-labelledby="tb-'+l._tab+'"':'')+'>'+(!tem?'<p class="no">A relação de itens está no edital oficial, no botão “Ver edital no PNCP”.</p>':!l._it?'<p class="no" role="status">Buscando os itens…</p>':'')+'</div></div>'
   +'<footer><button type="button" class="bt '+(m==='vou_disputar'?'on':'pri')+'" data-m="'+(m==='vou_disputar'?'':'vou_disputar')+'" data-i="'+i+'">'+ic(m==='vou_disputar'?'check':'star')+'Vou disputar</button><button type="button" class="bt" data-m="'+(m==='nao_serve'?'':'nao_serve')+'" data-i="'+i+'">'+(m==='nao_serve'?'Voltar para a lista':'Não serve')+'</button></footer>';
   if(tem&&l._it)painel(l); e.querySelector('.co').scrollTop=y}
 function aba(k){const l=porId.get($('fch').dataset.id), c=$('fch').querySelector('.co'), t=c.querySelector('.tbs'); l._tab=k; c.querySelectorAll('.tbs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tb===k)); $('cx').setAttribute('aria-labelledby','tb-'+k); painel(l);
   c.scrollTop=Math.min(c.scrollTop,t.offsetTop-c.offsetTop)}
-function painel(l){const c=$('cx'); if(l._f&&l._tab==='regras')return c.innerHTML=regras(l._f.ficha); if(l._f&&l._tab==='docs')return c.innerHTML=documentos(l._f.ficha);
+function painel(l){const c=$('cx'); if(!REC.fichas)l._tab='itens'; if(l._f&&l._tab==='regras')return c.innerHTML=regras(l._f.ficha); if(l._f&&l._tab==='docs')return c.innerHTML=documentos(l._f.ficha);
   c.innerHTML=(l._f?'<div id="cs"></div>':'')+(l._it.length>8?'<label class="bus bi"><span class="mu peq">Procurar nos itens</span>'+ic('search')+'<input id="fi" type="search" autocomplete="off" placeholder="Ex.: arroz, banana, leite" value="'+esc(l._q||'')+'"></label>':'')+'<div id="its"></div>';
   resumo(l); pintaItens(l); if($('fi'))$('fi').oninput=()=>{l._q=$('fi').value; l._v=30; l._vm=12; pintaItens(l)};
   if(l._f)$('its').onchange=ev=>{if(ev.target.dataset.n)salvaCusto(l,+ev.target.dataset.n,ev.target)}; if(l._f)$('its').onkeydown=ev=>{if(ev.key==='Enter'&&ev.target.dataset.n)ev.target.blur()}}
@@ -474,7 +475,7 @@ async function carrega(dest){
     if(r&&['authorized','pending'].includes(r.status)&&espera++<60){mostra('espera');$('s-conta').hidden=false;setTimeout(carrega,10000);return}
     $('im').textContent=d.mensagem||$('im').textContent; mostra('inativo'); if(c.ok)$('s-conta').hidden=false; return}
   if(!d.ok){mostra('entrar'); $('lm').textContent=d.mensagem||'Erro ao carregar. Tente de novo.'; return}
-  porId=new Map(); NR={}; M=d.marcas||{}; temPerfil='perfil' in d; PF=d.perfil||null; RS=d.resposta||null; SV=new Map((RS?RS.servem:[]).map(s=>[s.id,s])); TST=d.teste||null; $('t-prod').hidden=!temPerfil;
+  porId=new Map(); NR={}; M=d.marcas||{}; temPerfil='perfil' in d; recursos(d); PF=d.perfil||null; RS=d.resposta||null; SV=new Map((RS?RS.servem:[]).map(s=>[s.id,s])); TST=d.teste||null; $('t-prod').hidden=!temPerfil;
   for(const r of d.ramos)for(const l of r.linhas||[]){NR[r.ramo]=r.nome.replace(/ \(.*/,''); const x=porId.get(l.id); if(x){if(!x.ramos.includes(r.ramo))x.ramos.push(r.ramo); x.selo=x.selo||l.selo; x.n_itens=x.n_itens??l.n_itens; continue}
     const o=nome(l.orgao,l.municipio); porId.set(l.id,{...l,ramos:[r.ramo],_o:o,_b:norm(l.objeto+' '+o+' '+l.municipio)})}
   L=[...porId.values()].sort((a,b)=>(a.fim_propostas||'9').localeCompare(b.fim_propostas||'9')); temSelo=L.some(l=>l.selo); $('lselo').hidden=!temSelo; $('flt').classList.toggle('s',temSelo);
@@ -513,7 +514,7 @@ $('sair').onclick=async()=>{await chama('sair',{}); ses=''; guarda(); $('abas').
 const NOTA={me_epp:'ME, EPP ou MEI',maior:'Empresa maior'};
 async function produtos(){
   if(!RC)RC=PF?{...PF,produtos:[...PF.produtos],ufs:[...PF.ufs]}:{produtos:[],ufs:TST?[...TST.ufs||[]].slice(0,5):[],porte:'',aviso:false};
-  pintaP(); if(OP)return; const r=await chama('perfil'); if(!r.ok){$('mprod').textContent=r.mensagem||'Não foi possível abrir seus produtos. Tente de novo.'; return} OP=r; if(tela==='produtos')pintaP()}
+  pintaP(); if(OP)return; const r=await chama('perfil'); if(!r.ok){$('mprod').textContent=r.mensagem||'Não foi possível abrir seus produtos. Tente de novo.'; return} OP=r; recursos(r); if(tela==='produtos')pintaP()}
 const tem=n=>RC.produtos.findIndex(p=>norm(p)===norm(n));
 function pintaP(){const mx=OP?OP.max_ufs:5, g=OP?OP.grupos:[];
   $('np').textContent=RC.produtos.length?RC.produtos.length+' de 40 produtos.':'Escreva um produto por vez, como você fala no dia a dia.';
@@ -521,10 +522,10 @@ function pintaP(){const mx=OP?OP.max_ufs:5, g=OP?OP.grupos:[];
   $('cg').innerHTML=g.map(n=>{const o=tem(n)>=0; return '<button type="button" class="ch f" aria-pressed="'+o+'" data-gp="'+esc(n)+'">'+(o?'✓ ':'+ ')+esc(n)+'</button>'}).join('');
   $('nu').textContent=RC.ufs.length?junta(RC.ufs.map(u=>UFS[u]),5)+' ('+RC.ufs.length+' de '+mx+').':'Escolha de 1 a '+mx+' estados.';
   $('cu').innerHTML=Object.keys(UFS).map(u=>'<button type="button" aria-pressed="'+RC.ufs.includes(u)+'" data-uf="'+u+'" aria-label="'+UFS[u]+'" title="'+UFS[u]+'">'+u+'</button>').join('');
-  $$('[name=porte]').forEach(r=>r.checked=r.value===RC.porte); const em=!OP||OP.tem_email; $('iav').disabled=!em; $('iav').checked=em&&RC.aviso;
+  $$('[name=porte]').forEach(r=>r.checked=r.value===RC.porte); const em=!OP||OP.tem_email; $('pav').hidden=!REC.avisos; $('iav').disabled=!em; $('iav').checked=em&&RC.aviso;
   $('tav').innerHTML=em?'<b>'+(RC.aviso?'Ligado':'Desligado')+'</b>Um e-mail por dia, só quando aparecer edital novo que serve para você.':'<b>Desligado</b>Sua conta ainda não tem e-mail. Escreva para <a href="mailto:{{CONTATO}}">{{CONTATO}}</a> para incluir.';
   const ln=(a,b,ok)=>'<div class="kv"><span>'+a+'</span><b'+(ok?'':' class="ft0"')+'>'+esc(b)+'</b></div>';
-  $('rsm').innerHTML=ln('Vende',RC.produtos.length?RC.produtos.slice(0,8).join(', ')+(RC.produtos.length>8?' e mais '+(RC.produtos.length-8):''):'falta dizer',RC.produtos.length)+ln('Atende',RC.ufs.length?RC.ufs.join(', '):'falta escolher',RC.ufs.length)+ln('Empresa',NOTA[RC.porte]||'falta escolher',RC.porte)+ln('Aviso diário',em&&RC.aviso?'ligado':'desligado',1)}
+  $('rsm').innerHTML=ln('Vende',RC.produtos.length?RC.produtos.slice(0,8).join(', ')+(RC.produtos.length>8?' e mais '+(RC.produtos.length-8):''):'falta dizer',RC.produtos.length)+ln('Atende',RC.ufs.length?RC.ufs.join(', '):'falta escolher',RC.ufs.length)+ln('Empresa',NOTA[RC.porte]||'falta escolher',RC.porte)+(REC.avisos?ln('Aviso diário',em&&RC.aviso?'ligado':'desligado',1):'')}
 function poeProduto(){const m=$('mprod'); m.textContent=''; for(const t of $('ip').value.split(/[,;\n]/).map(x=>x.replace(/\s+/g,' ').trim()).filter(x=>x.length>1)){if(tem(t)>=0)continue; if(RC.produtos.length>=40){m.textContent='Você chegou a 40 produtos. Um grupo pronto pode substituir vários.'; break} RC.produtos.push(t)} $('ip').value=''; pintaP(); $('ip').focus()}
 const refoca=(c,k)=>{const n=[...$(c).children].find(k)||$('ip'); n.focus({preventScroll:true})};
 $('ipb').onclick=poeProduto; $('ip').onkeydown=ev=>{if(ev.key==='Enter'||ev.key===','){ev.preventDefault(); poeProduto()}};

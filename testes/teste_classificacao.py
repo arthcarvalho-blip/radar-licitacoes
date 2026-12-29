@@ -58,8 +58,18 @@ for o in ("materiais escolares, destinados à composição de conjuntos escolare
 for o in ("AQUISIÇÃO DE 1.400 CESTAS BÁSICAS", "composição de cestas", "fornecimento de kits alimentação", "Aquisição de Gênero Alimentícios para o ano letivo de 2027", "GÊNEROS DE ALIMENTAÇÃO",
           "Aquisição de gêneros do QR - remanescentes", "Alimentação Escolar 2027 - Bloco 2 CRE Formosa", "FORNECEDORES DA AGRICULTURA FAMILIAR"):
     assert classificar(o, g.CATALOGO["alimentos"]) == "alto", o
-for o in ("aquisição parcelada de materiais de limpeza, higiene pessoal, descartáveis", "UTENSÍLIOS DE COPA E COZINHA", "LOCAÇÃO DE SOFTWARES", "fornecimento de cartões de vale-alimentação"):
+for o in ("aquisição parcelada de materiais de limpeza, higiene pessoal, descartáveis", "UTENSÍLIOS DE COPA E COZINHA", "LOCAÇÃO DE SOFTWARES"):
     assert classificar(o, g.CATALOGO["alimentos"]) == "baixo", o
+# alimentos: objetos reais de 29/12 que citam comida sem comprar comida (vale-alimentação, ração, frete, cozinheira, geladeira), e parecidos que ficam
+for o, sinal in (("fornecimento de vale-alimentação, por meio de cartão eletrônico/magnético com chip, destinado à aquisição de gêneros alimentícios", "excluido"),
+                 ("CARTÃO ALIMENTAÇÃO, QUE POSSIBILITE A AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS (CONCESSÃO DE CESTA BÁSICA)", "excluido"),
+                 ("AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS DO TIPO RAÇÃO PARA EQUÍDEOS", "baixo"), ("SERVIÇOS DE TRANSPORTE, CARGA, DESCARGA E CONSERVAÇÃO DOS GÊNEROS ALIMENTÍCIOS", "excluido"),
+                 ("apoio operacional à alimentação escolar, com dedicação exclusiva de mão de obra (cozinheiras)", "excluido"), ("geladeira industrial para armazenamento e conservação de gêneros alimentícios", "baixo"),
+                 ("AQUISIÇÃO DE EMBALAGENS PARA ACONDICIONAMENTO E DISTRIBUIÇÃO DE ALIMENTOS", "baixo"), ("Aquisição de utensílios de cozinha para a alimentação escolar", "excluido"),
+                 ("cestas básicas destinadas à concessão do benefício eventual de auxílio-alimentação", "alto"), ("fornecimento, transporte e distribuição de gêneros alimentícios", "alto"),
+                 ("GÊNEROS ALIMENTÍCIOS, UTENSÍLIOS DE COPA E COZINHA E EPI", "alto"), ("agricultura familiar, priorizando-se os assentamentos da reforma agrária", "alto"),
+                 ("PÃES E HORTIFRUTI, MEDIANTE TICKETS DO PROGRAMA VALE-FEIRA", "alto"), ("serviços de alimentação escolar, com fornecimento de gêneros alimentícios, mão de obra e utensílios", "alto")):
+    assert classificar(o, g.CATALOGO["alimentos"]) == sinal, (o, classificar(o, g.CATALOGO["alimentos"]))
 # mobiliário: objetos reais de 29/12. "Bens móveis" não é mobília, e leiloeiro sai mesmo citando mobiliário
 MOB = g.CATALOGO["mobiliario"]
 for o, sinal in (("AQUISIÇÃO DE MOBILIÁRIO ESCOLAR - MESAS E CADEIRAS", "alto"), ("Registro de preços para eventual aquisição de material permanente", "alto"), ("Contratação de serviço de marcenaria", "alto"),

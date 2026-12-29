@@ -127,7 +127,7 @@ CORRECOES = [
     # títulos de bloco: CAIXA ALTA (já no kit) com Sora
     ("</style>", 'h2,h3,h4{font-family:Sora,"Plus Jakarta Sans",system-ui,sans-serif}' + re.sub(r"/\*.*?\*/\n?", "", PREMIUM + MOVIMENTO_CSS, flags=re.S) + "</style>"),
 ]
-HTML_CRU = {"REEMBOLSO", "GRADE_RAMOS", "GRADE_UFS", "LISTA_EDITAIS", "MENSAGEM", "ABERTOS", "AMOSTRA_HOME", "RADAR", "PONTOS", "FAIXA_UF", "ACENTOS", "SIGLAS", "LIGACOES"}  # já montados aqui, com escape feito
+HTML_CRU = {"REEMBOLSO", "GRADE_RAMOS", "GRADE_UFS", "OPCOES_UF", "LISTA_EDITAIS", "MENSAGEM", "ABERTOS", "AMOSTRA_HOME", "RADAR", "PONTOS", "FAIXA_UF", "ACENTOS", "SIGLAS", "LIGACOES"}  # já montados aqui, com escape feito
 
 
 def pontos(*lugares):
@@ -301,8 +301,8 @@ def curto(v): return next((f"R$ {v / d:.1f} {u}".replace(".", ",") for d, u in (
 
 LISTA_JS = """<script>(function(s){
   const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
-  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia'), curto=lista.querySelector('[data-bloco=curto]');
-  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0;if(curto)curto.hidden=!lista.querySelector('.edital[data-curto]')};
+  const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia'), curto=lista.querySelector('[data-bloco=curto]'), familia=lista.querySelector('[data-bloco=familia]');
+  const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0;if(curto)curto.hidden=!lista.querySelector('.edital[data-curto]');if(familia)familia.hidden=!lista.querySelector('.edital[data-familia]')};
   tirar();
   const novos=reserva?[...reserva.content.children].filter(x=>!vencido(x)):[];
   while(cartoes().length<__N__&&novos.length)lista.insertBefore(novos.shift(),reserva);
@@ -311,7 +311,14 @@ LISTA_JS = """<script>(function(s){
 
 
 BLOCOS = (("tempo", "Dá tempo", "Editais com mais prazo para montar a proposta."),
-          ("curto", "Prazo curto", "Dispensas, que costumam ter prazo menor, e editais que fecham nos próximos dias."))
+          ("curto", "Prazo curto", "Dispensas, que costumam ter prazo menor, e editais que fecham nos próximos dias."),
+          ("familia", "Agricultura familiar e credenciamento", "Muitos são só para produtor rural ou cooperativa. Confira no edital se a sua empresa pode participar."))
+FAMILIA = re.compile(r"agricult\w*\s+(?:\w+\s+)?famil|empreendedor\w*\s+(?:\w+\s+)?famil|agricultura de interesse social|\bppais\b|programa de aquisi\w+ de alimentos|chamada p[uú]blica|chamamento p[uú]blico", re.I)
+
+
+def so_familia(l, ramo):
+    """Compra que a empresa comum, em geral, não pode atender: agricultura familiar e, em alimentos, credenciamento e chamada pública. Vai para o fim da lista grátis (29/12)."""
+    return bool(FAMILIA.search(l["objeto"])) or ramo == "alimentos" and (l["modalidade"] or "").startswith(("Credenciamento", "Chamada"))
 
 
 def prazo_curto(l):
@@ -326,29 +333,32 @@ def numero(l):
     return f"{int(m[1])}/{m[2]}" if m else l["id"]
 
 
-def cartoes(linhas, n=10):
+def cartoes(linhas, ramo, n=10):
     """Cartões do kit (cartao-edital.html); o próprio modelo desfoca os últimos. Edital com prazo vencido não aparece: sai na montagem e,
     como a página fica horas no ar, também no navegador (LISTA_JS), que põe no lugar os da reserva: tantos quantos vencem até o meio-dia de amanhã.
-    Dois blocos: "Dá tempo" primeiro e até 5 cartões de "Prazo curto" no fim. Só o prazo curto vence com a página no ar, então a reserva é dele."""
+    Dois blocos: "Dá tempo" primeiro e até 5 cartões de "Prazo curto" no fim. Só o prazo curto vence com a página no ar, então a reserva é dele.
+    Agricultura familiar e credenciamento só entram se faltar edital aberto a qualquer empresa, em um terceiro bloco."""
     m = open(os.path.join(KIT, "cartao-edital.html"), encoding="utf-8").read()
     m = m[m.index("<article"):]
     vivos = [l for l in linhas if not l["fim_propostas"] or l["fim_propostas"] > AGORA_BRT]
     limite = (dt.date.fromisoformat(HOJE_ISO) + dt.timedelta(days=1)).isoformat() + "T12:00"
+    familia = [l for l in vivos if so_familia(l, ramo)]; vivos = [l for l in vivos if not so_familia(l, ramo)]
     curtos = [l for l in vivos if prazo_curto(l)]
     folga = [l for l in vivos if not prazo_curto(l)][:n - min(len(curtos), n // 2)]
     reserva = min(sum(1 for l in curtos if l["fim_propostas"] and l["fim_propostas"] <= limite), 120)
     out, n_curtos = [], n - len(folga)
-    for l in folga + curtos[:n_curtos + reserva]:
+    curtos, familia = curtos[:n_curtos + reserva], familia[:max(0, n_curtos - len(curtos))]
+    for l in folga + curtos + familia:
         v = {"PRAZO": fmt_data(l["fim_propostas"]), "SELO": prazo(l["fim_propostas"], HOJE_ISO), "ORGAO": nome_proprio(l["orgao"], l["municipio"]),
              "MUNICIPIO_UF": f"{l['municipio'] or ''}/{l['uf']}".lstrip("/"), "VALOR": brl(l["valor_estimado"]), "OBJETO": l["objeto"][:220], "LINK_PNCP": l["link"], "NUMERO": numero(l)}
-        c = m.replace('<article class="edital"', f'<article class="edital" data-ate="{e(l["fim_propostas"][:16])}"{" data-curto" if prazo_curto(l) else ""}', 1)
+        c = m.replace('<article class="edital"', f'<article class="edital" data-ate="{e(l["fim_propostas"][:16])}"{" data-familia" if so_familia(l, ramo) else " data-curto" if prazo_curto(l) else ""}', 1)
         for k, x in v.items(): c = c.replace("{{" + k + "}}", e(x))
         out.append(c.replace('<span class="seal"></span>', "").replace('<span class="seal">', f'<span class="seal" data-fim="{e(l["fim_propostas"][:10])}">'))
     def bloco(i, cs):
         chave, tit, sub = BLOCOS[i]
         return f'<div class="lista-tit" data-bloco="{chave}"><h3>{tit}</h3><p>{sub}</p></div>' + "".join(cs) if cs else ""
-    return (bloco(0, out[:len(folga)]) + bloco(1, out[len(folga):n]) + f'<p class="lista-vazia"{" hidden" if out else ""}>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p>'
-            + (f"<template>{''.join(out[n:])}</template>" if out[n:] else "") + LISTA_JS.replace("__N__", str(n)))
+    return (bloco(0, out[:len(folga)]) + bloco(1, out[len(folga):min(n, len(folga) + len(curtos))]) + bloco(2, out[len(folga) + len(curtos):]) + f'<p class="lista-vazia"{" hidden" if out else ""}>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p>'
+            + (f"<template>{''.join(out[n:])}</template>" if out[n:] and not familia else "") + LISTA_JS.replace("__N__", str(n)))
 
 
 def amostra_home(dados, gerado):
@@ -382,12 +392,21 @@ def item_uf(ramo, uf, n):
     return f'<li><a class="card-ramo card-uf" href="{BASE}/{ramo}/{uf.lower()}.html"><span class="uf">{uf}</span><strong>{e(UFN[uf])}</strong><span class="qtd"><b>{n}</b> editais</span></a></li>'
 
 
+CURTO = {"limpeza": "limpeza", "epi": "EPI", "escritorio": "material de escritório", "alimentos": "alimentos", "construcao": "construção", "informatica": "informática", "uniformes": "uniformes", "mobiliario": "mobiliário"}  # nome do setor nos botões
+
+
+def opcoes_uf(ramo, atual, validas, total):
+    """Lista suspensa de estados, logo acima dos editais. O valor é o endereço da página."""
+    return "".join(f'<option value="{BASE}/{ramo}/{arq}"{" selected" if uf == atual else ""}>{e(rot)} ({n:,})</option>'.replace(",", ".")
+                   for uf, arq, rot, n in [("BR", "", "Todo o Brasil", total)] + [(u, f"{u.lower()}.html", UFN[u], len(v)) for u, v in sorted(validas.items(), key=lambda x: UFN[x[0]])])
+
+
 def pagina_ramo(modelo, caminho, ramo, uf, linhas, titulo, sub, refs, titulo_pag, desc, **extra):
     return kit(modelo, caminho, TITULO_PAGINA=titulo_pag, DESCRICAO=desc, TITULO=titulo, SUBTITULO=sub, refs=refs,
                DATA=dia_br(data_ref(refs)), ATUALIZADO=atualizado(refs), ABERTOS=abertos("Editais abertos", refs),
-               LINK_COMPRA=f"{BASE}/assinar.html?ramo={ramo}&uf={uf}", LISTA_EDITAIS=cartoes(linhas), N_EDITAIS=len(linhas),
+               LINK_COMPRA=f"{BASE}/assinar.html?ramo={ramo}&uf={uf}", LISTA_EDITAIS=cartoes(linhas, ramo), NOME_CURTO=CURTO.get(ramo, CAT[ramo]["nome"].lower()), N_EDITAIS=f"{len(linhas):,}".replace(",", "."),
                N_URGENTES=sum(1 for l in linhas if prazo(l["fim_propostas"], HOJE_ISO)), PRECO=PRECO, PRECO_NUM=PRECO_NUM, N_MUN=MUNICIPIOS_PNCP[0], N_MUN_TOTAL=MUNICIPIOS_PNCP[1],
-               VALOR_TOTAL=brl(soma(linhas)), **extra)
+               VALOR_TOTAL=curto(soma(linhas)), **extra)
 
 
 def botao(ramo, uf): return f'<a class=cta href="{BASE}/assinar.html?ramo={ramo}&uf={uf}">Ver todos os editais — {PRECO}</a>'
@@ -718,13 +737,13 @@ def main():
                                 "Editais recebendo propostas em todo o Brasil, atualizados todos os dias.", ref,
                                 f"Licitações abertas de {nome.lower()} em {dia} — {len(linhas)} editais",
                                 f"{len(linhas)} editais de {nome.lower()} recebendo propostas no Brasil. Lista grátis e painel completo.",
-                                GRADE_UFS="".join(item_uf(ramo, uf, len(v)) for uf, v in validas.items())))
+                                OPCOES_UF=opcoes_uf(ramo, "BR", validas, len(linhas)), GRADE_UFS="".join(item_uf(ramo, uf, len(v)) for uf, v in validas.items())))
         for uf, v in validas.items():
             urls.append(pagina_ramo("03-ramo-estado.html", f"{ramo}/{uf.lower()}.html", ramo, uf, v, f"Licitações de {nome} em {UFN[uf]}",
                                     f"Editais recebendo propostas, conferidos com o registro oficial do PNCP em {dia}.", ref,
                                     f"Licitações de {nome.lower()} em {UFN[uf]} abertas em {dia}",
                                     f"{len(v)} editais de {nome.lower()} em {UFN[uf]} recebendo propostas. Prazo, órgão e link oficial.",
-                                    LINK_RAMO=f"{BASE}/{ramo}/"))
+                                    OPCOES_UF=opcoes_uf(ramo, uf, validas, len(linhas)), LINK_RAMO=f"{BASE}/{ramo}/"))
         itens.append(item_ramo(ramo, len(linhas)))
     todas, soma_setores = unicos(dados), sum(map(len, dados.values()))
     urls.insert(0, kit("01-inicial.html", "index.html", TITULO_PAGINA="Licitações no Radar — editais abertos por ramo e estado, atualizados todo dia",

@@ -43,7 +43,7 @@ assert g.montar({}, det("x " * 400 + "uniformes"), g.CATALOGO["uniformes"])["set
 # do edital ao relatório: excluído sai sem virar problema; alto e baixo ficam, marcados
 linhas = [g.montar({}, det(o, n), g.CATALOGO["uniformes"]) for n, o in enumerate(("camisetas", "materiais diversos", "merenda escolar"), 1)]
 mob = [g.montar({}, det(o, n), g.CATALOGO["mobiliario"]) for n, o in enumerate(("cadeiras", "materiais diversos"), 1)]
-assert [r["setor_sinal"] for r in mob] == ["alto", "baixo"] and [r for r in g.CATALOGO if g.CATALOGO[r].get("exige_sinal")] == ["alimentos", "uniformes"]
+assert [r["setor_sinal"] for r in mob] == ["alto", "baixo"] and [r for r in g.CATALOGO if g.CATALOGO[r].get("exige_sinal")] == ["alimentos", "uniformes", "mobiliario"]
 ok, prob = g.conferir(linhas, "2026-12-26T00:00")
 assert [r["setor_sinal"] for r in ok] == ["alto", "baixo"] and prob == []
 assert g.sinais(ok, {"excluidos": 1}) == {"com_sinal": 1, "sem_sinal": 1, "excluidos": 1, "total": 2} and g.sinais(ok, {}) == {}
@@ -60,6 +60,19 @@ for o in ("AQUISIÇÃO DE 1.400 CESTAS BÁSICAS", "composição de cestas", "for
     assert classificar(o, g.CATALOGO["alimentos"]) == "alto", o
 for o in ("aquisição parcelada de materiais de limpeza, higiene pessoal, descartáveis", "UTENSÍLIOS DE COPA E COZINHA", "LOCAÇÃO DE SOFTWARES", "fornecimento de cartões de vale-alimentação"):
     assert classificar(o, g.CATALOGO["alimentos"]) == "baixo", o
+# mobiliário: objetos reais de 29/12. "Bens móveis" não é mobília, e leiloeiro sai mesmo citando mobiliário
+MOB = g.CATALOGO["mobiliario"]
+for o, sinal in (("AQUISIÇÃO DE MOBILIÁRIO ESCOLAR - MESAS E CADEIRAS", "alto"), ("Registro de preços para eventual aquisição de material permanente", "alto"), ("Contratação de serviço de marcenaria", "alto"),
+                 ("FORNECIMENTO E INSTALAÇÃO DE MÓVEIS PLANEJADOS, com mão de obra", "alto"), ("Locação de bens móveis: mesas e cadeiras", "alto"),
+                 ("Credenciamento de leiloeiros oficiais para leilões de bens móveis (mobiliários e veículos inservíveis)", "excluido"), ("ALIENAÇÃO DE BENS MÓVEIS INSERVÍVEIS", "excluido"),
+                 ("CONSULTORIA DE VALORES MOBILIÁRIOS", "excluido"), ("CONSULTAS OFTALMOLÓGICAS COM UNIDADES MÓVEIS DE SAÚDE", "baixo"), ("manutenção de bens móveis e imóveis", "baixo"),
+                 ("internet via satélite móvel", "baixo"), ("aquisição de materiais de limpeza", "baixo")):
+    assert classificar(o, MOB) == sinal, (o, classificar(o, MOB))
+# regra nova alcança a lista já gravada: o "alto" antigo só vale sem conferir de novo quando o objeto foi cortado em 600 letras
+longo = ("x " * 400)[:600]
+velha = {"linhas": [{"objeto": o, "setor_sinal": "alto"} for o in ("mesas", "bens móveis inservíveis", longo, ("leiloeiro " + longo)[:600])], "conferencia": {"aprovados": 4, "excluidos": 1}}
+nova, mudou = g.refiltrar(velha, MOB)
+assert mudou and [l["objeto"] for l in nova["linhas"]] == ["mesas", longo] and nova["conferencia"]["sem_sinal_retirados"] == 2 and not g.refiltrar(nova, MOB)[1]
 with tempfile.TemporaryDirectory() as d:
     g.SAIDA = d; enviados = []; g.enviar, original = (lambda ramo, rows, conf: (enviados.append((ramo, rows, conf)), (True, "ok"))[1]), g.enviar
     velhas = [{**r, "setor_sinal": "baixo"} for r in (g.montar({}, det("serviços de malharia", 7), UNI), linhas[1])] + [linhas[0]]

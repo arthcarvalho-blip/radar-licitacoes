@@ -16,8 +16,10 @@
     "positivos": ["uniforme", "uniformes", "fardamento", "fardamentos", "vestuario", "vestimenta", "camiseta", "camisetas", "camisa", "camisas", "calca", "calcas", "bermuda", "bermudas", "short", "shorts", "agasalho", "agasalhos", "moletom", "blusa", "blusas", "saia", "saias", "meia", "meias", "tenis", "jaleco", "jalecos", "avental", "aventais", "bone", "bones", "quepe", "malharia", "jaqueta", "indumentaria", "costureira"],
     "exige_sinal": true,
     "exclusoes": ["merenda", "alimentos", "generos alimenticios", "cesta basica", "material hospitalar", "material de limpeza", "fralda", "medicamento"]},
-  "mobiliario": {"nome": "Mobiliário", "termos": ["mobiliário"],
-    "busca": ["mobiliário", "móveis"],
-    "positivos": ["mobiliario", "movel", "moveis", "cadeira", "cadeiras", "mesa", "mesas", "armario", "armarios", "estante", "estantes", "prateleira", "prateleiras", "beliche", "beliches", "colchao", "colchoes", "sofa", "poltrona", "gaveteiro", "gaveteiros", "bancada", "biro", "carteira escolar"],
-    "exclusoes": ["trio eletrico", "trios eletricos", "decantador", "pavimentacao", "fio cirurgico"]}
+  "mobiliario": {"nome": "Mobiliário", "termos": ["mobiliário"], "busca": ["mobiliário", "móveis"],
+    "positivos": ["mobiliario", "moveis", "cadeira", "cadeiras", "mesa", "mesas", "armario", "armarios", "estante", "estantes", "prateleira", "prateleiras", "beliche", "beliches", "colchao", "colchoes", "sofa", "poltrona", "gaveteiro", "gaveteiros", "bancada", "biro", "carteira escolar", "mobilia", "marcenaria", "material permanente", "materiais permanentes", "bens permanentes", "equipamento permanente", "equipamentos permanentes", "berco", "cama", "roupeiro", "escrivaninha", "longarina", "colchonete", "conjunto escolar", "conjuntos escolares", "conjunto aluno", "carteiras escolares"],
+    "exige_sinal": true,
+    "exclusoes": ["trio eletrico", "trios eletricos", "decantador", "pavimentacao", "fio cirurgico"],
+    "neutros": ["bens moveis", "bens patrimoniais moveis", "materiais moveis", "ativos moveis", "moveis inserviveis", "moveis e imoveis", "moveis ou imoveis", "moveis, imoveis", "imoveis e moveis", "moveis, veiculos", "moveis e semoventes", "unidades moveis", "servicos moveis", "dispositivos moveis", "aparelhos moveis", "aplicativos moveis", "linhas moveis", "dados moveis", "terminais moveis", "terminais fisicos e moveis", "equipamentos moveis", "estruturas moveis", "redes moveis", "fixas e moveis", "fixos e moveis", "cirurgicos moveis", "mobiliario urbano"],
+    "vetos": ["leiloeiro", "leilao", "leiloes", "alienacao", "desfazimento", "instituicoes financeiras", "telecomunicacoes", "mudanca", "transporte de materiais", "transporte de moveis", "transporte rodoviario", "dedetizacao", "pavimentacao", "execucao de obra", "execucao da obra", "execucao de obras", "execucao das obras", "regime de empreitada", "telefonia", "telefonico", "valores mobiliarios", "chaveiro", "locacao de imovel", "selecao de imovel"]}
 }

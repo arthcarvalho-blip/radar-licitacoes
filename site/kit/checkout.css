@@ -1,0 +1,65 @@
+/* Checkout premium (29/12): assinar.html, assinar-pix.html e painel/ativar.html. Carregado só nessas páginas, depois de premium.css. */
+.btn.header-cta{display:none!important}
+.casca{padding-top:22px!important}
+main.casca .ck{gap:28px 44px;padding:44px;align-items:start}
+.ck-l.ck-res{grid-column:1;padding-top:6px}
+main.casca .ck-res .ck-h{font-size:clamp(1.65rem,3.3vw,2.35rem);line-height:1.12}
+.ck-res .ck-p{font-size:1rem;margin-bottom:22px}
+.ck-res .ck-st{gap:0;border-block:1px solid rgba(255,255,255,.13);margin-bottom:24px}
+.ck-res .ck-st div{background:none;border:0;border-radius:0;padding:14px 12px 14px 0}.ck-res .ck-st div+div{border-left:1px solid rgba(255,255,255,.13);padding-left:14px}
+.ck-res .ck-st b{font-size:1.5rem}.ck-res .ck-st span{display:block;line-height:1.35;margin-top:3px;color:#b3c0d8}
+.ck-res .ck-pas{display:grid;gap:12px}.ck-res .ck-pas b{flex:none}
+.ck-lado{min-width:0;display:grid;gap:14px}
+/* escolha do plano: dois botões de rádio de verdade, funciona no teclado */
+.ck-op{border:0;padding:0;margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ck-op legend{padding:0;margin:0 0 10px;font-weight:600;font-size:.95rem;color:#fff}
+.ck-op label{position:relative;display:grid;gap:2px;align-content:start;padding:14px 14px 13px;border-radius:14px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:#d5deee;cursor:pointer;transition:background .2s,border-color .2s}
+.ck-op label:hover{border-color:rgba(246,220,156,.6)}
+.ck-op input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.ck-op b{font:700 .92rem/1.3 inherit;font-weight:700;color:#fff;padding-right:26px}.ck-op strong{font:700 1.18rem/1.25 Sora,Inter,sans-serif;color:#fff;letter-spacing:-.02em}.ck-op small{font-size:.8rem;line-height:1.35;color:#b3c0d8}
+.ck-op label::after{content:"";position:absolute;right:13px;top:14px;width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);box-sizing:border-box}
+.ck-op label:has(:checked){background:rgba(246,220,156,.12);border-color:#e6b450}
+.ck-op label:has(:checked)::after{border:5.5px solid #f0c768;background:#0a1a33}
+.ck-op label:has(:focus-visible){outline:3px solid #ffb020;outline-offset:3px}
+.js .ck[data-plano=mensal] #anual,.js .ck[data-plano=anual] #mensal{display:none}
+html:not(.js) .ck-op{display:none}
+/* cartão do pedido */
+main.casca .ck-card{border-radius:18px;padding:26px 28px}.ck-ouro{box-shadow:0 24px 50px -20px rgba(0,0,0,.5)}
+main.casca .ck-pr{font-size:3rem;margin:14px 0 6px}
+.ck-card .ck-dia{margin-bottom:14px}.ck-card .ck-inc{padding:14px 0;margin-bottom:16px;gap:8px}
+.ck-hoje{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 14px;border-radius:12px;background:#f3f5f9;margin:6px 0 0!important;font-size:.95rem;color:#42506a}.ck-hoje b{font:700 1.1rem/1.2 Sora,Inter,sans-serif;color:#0a1a33;white-space:nowrap}
+.ck-f input{min-height:50px}.ck-f button{min-height:54px}
+main.casca .ck-f button:disabled{opacity:1;color:#4d3a10;background:#efd9a4}
+.ck-troca{margin:16px 0 0!important;padding:14px 16px;border-radius:12px;border:1px solid #ecd9ab;background:#fdf8ea;font-size:.9rem;line-height:1.5;color:#3b3220}
+.ck-troca a{display:inline-block;margin-top:4px;padding:4px 0;font-weight:700;color:#6b4a07;text-underline-offset:3px}
+.ck-card .ck-seg{margin-top:16px;gap:7px}
+#volta{margin:0;grid-column:1/-1;border-color:#ecd9ab;background:#fdf8ea;color:#3b3220}
+/* PIX e retorno do pagamento */
+main.casca .px{grid-template-columns:minmax(0,520px);padding:40px 24px}
+main.casca .px h1{font-size:1.55rem;line-height:1.2;margin:0 0 .5em;color:var(--navy)}
+main.casca .px .cta{width:100%;min-height:54px;text-align:center;font-weight:700;color:var(--cta-tx);border:0;background:linear-gradient(180deg,#f4d07f,#dfab42);box-shadow:0 14px 26px -16px rgba(180,130,30,.9);display:flex;align-items:center;justify-content:center}
+main.casca .px .cta:hover{color:var(--cta-tx);background:linear-gradient(180deg,#f9dc98,#e6b450)}
+main.casca .px .cta.sec{color:var(--navy);background:#fff;box-shadow:0 0 0 1.5px var(--line-2) inset}
+.px .ck-er{color:#b00020}.px .f{max-width:none;margin-top:18px}.px .f input{min-height:50px}
+.sinal{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#f8efd9;color:#805a0c;margin:0 0 18px}
+.sinal svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sinal .s-ok,.sinal .s-nao{display:none}
+[data-estado=espera] .sinal svg{animation:gira 1.6s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
+[data-estado=ok] .sinal{background:#e3f5ec;color:#0a6e50}[data-estado=nao] .sinal{background:#fdeceb;color:#a3241b}
+[data-estado=ok] .s-esp,[data-estado=nao] .s-esp{display:none}[data-estado=ok] .s-ok,[data-estado=nao] .s-nao{display:block}
+@media(prefers-reduced-motion:reduce){[data-estado=espera] .sinal svg{animation:none}}
+@media(max-width:860px){
+ main.casca .ck{padding:24px 16px 20px;gap:22px}main.casca .px{padding:16px}
+ .ck-l.ck-res{display:contents}.ck-res>*{order:3}.ck-res .ck-tag{order:0;justify-self:start}.ck-res .ck-h{order:0;margin:-8px 0 -4px!important}.ck-lado{order:1}#volta{order:0}.ck-ct{order:4}
+ .ck-res .ck-p,.ck-res .ck-st{margin-bottom:0}
+ main.casca .ck-card{padding:22px 18px}.ck-op label{padding:12px}.ck-op strong{font-size:1.05rem}
+ main.casca .casca{padding-top:12px}
+}
+@media(max-width:420px){.ck-res .ck-st{grid-template-columns:repeat(3,minmax(0,1fr))}.ck-res .ck-st b{font-size:1.2rem}.ck-res .ck-st span{font-size:.72rem}}
+/* no celular ninguém lê o QR da própria tela: o copia-e-cola vem antes */
+@media(max-width:600px){#px-qr{display:flex;flex-direction:column}#px-qr>*{order:3}#px-qr .px-mes{order:0}#px-qr .px-v{order:1}#px-qr label{order:1;margin-top:14px}#px-cod{order:1;height:84px}#px-copiar{order:1}#px-exp{order:1;margin:10px 0 4px}#px-qr ol{order:2}}
+.ck-lado .ck-ct,.ck-ct{font-size:.92rem;line-height:1.55}
+@media(min-width:861px){.ck>.ck-res{grid-row:1}.ck>.ck-lado{grid-column:2;grid-row:1/span 2}.ck>.ck-ct{grid-column:1;grid-row:2;align-self:start;border-top:1px solid rgba(255,255,255,.13);padding-top:20px}.ck:has(#volta:not([hidden]))>.ck-res{grid-row:2}.ck:has(#volta:not([hidden]))>.ck-lado{grid-row:2/span 2}.ck:has(#volta:not([hidden]))>.ck-ct{grid-row:3}.ck{grid-template-rows:auto 1fr}.ck:has(#volta:not([hidden])){grid-template-rows:auto auto 1fr}}
+/* no celular o formulário vem antes da lista do que está incluído: o botão fica perto do topo */
+@media(max-width:860px){.ck[data-plano] .ck-card{display:flex;flex-direction:column}.ck[data-plano] .ck-inc{order:2;margin:18px 0 0;padding-bottom:0;border-bottom:0}.ck[data-plano] .ck-card .ck-dia{padding-bottom:14px;border-bottom:1px solid #e8ecf3}}
+#px-troca,#pix{margin-bottom:18px}

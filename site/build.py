@@ -98,6 +98,7 @@ def prazo(fim, hoje_iso):
 
 KIT = os.path.join(os.path.dirname(__file__), "kit")
 PREMIUM = open(os.path.join(KIT, "premium.css"), encoding="utf-8").read()  # visual v5 (27/12): camada única de estilo, vale para todas as páginas
+CHECKOUT_CSS = "<style>" + open(os.path.join(KIT, "checkout.css"), encoding="utf-8").read() + "</style>"  # só nas telas de pagamento
 MOVIMENTO_CSS, MOVIMENTO_JS, RODAPE = (open(os.path.join(KIT, f), encoding="utf-8").read() for f in ("movimento.css", "movimento.js", "rodape.html"))  # movimento e rodapé (28/12)
 CONTATO = "contato@editaisnoradar.com.br"  # caixa de contato do serviço, a mesma dos e-mails de divulgação
 REEMBOLSO = (f'Vale para qualquer plano, mensal ou anual: você tem até 7 dias depois do pagamento para pedir, sem explicar o motivo. No mensal, peça com um clique na Área do assinante. '
@@ -469,10 +470,20 @@ $('fa').onsubmit=async ev=>{ev.preventDefault(); const b=$('fa').querySelector('
   try{radarEvento('InitiateCheckout',{value:__MES__,currency:'BRL',content_name:'mensal'})}catch(e){}
   try{if(emAntes&&emAntes!==em)chave=nova(); emAntes=em; const d=await aparelho(), corpo={email:em,idempotency_key:chave}; if(d)corpo.device_id=d;
     const r=await fetch(API+'?acao=assinar&redir=0',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(corpo)}).then(r=>r.json());
-    if(r.ok&&r.link){try{if(r.n)localStorage.setItem('radar_nonce',r.n)}catch(e){} location.href=r.link; return}
+    if(r.ok&&r.link){try{if(r.n)localStorage.setItem('radar_nonce',r.n)}catch(e){} foi('1'); location.href=r.link; return}
     $('erro').innerHTML=(r.mensagem||'Não foi possível iniciar agora.').replace(/</g,'&lt;')+' <b>Nada foi cobrado agora.</b>'+(r.painel?' <a href="__BASE__/painel/">Abrir a Área do assinante</a>':''); $('erro').hidden=false}
   catch(e){$('fa').submit(); return}
   b.disabled=false; b.textContent='Assinar agora'};
+// Plano aberto: ?plano=anual abre no anual. O e-mail digitado vai junto na troca.
+const ck=document.querySelector('.ck');
+const plano=(v,rola)=>{const de=$(ck.dataset.plano==='anual'?'pe':'em').value; ck.dataset.plano=v; document.querySelector('input[name=plano][value='+v+']').checked=true;
+  const para=$(v==='anual'?'pe':'em'); if(de&&!para.value)para.value=de; if(rola)$('planos').scrollIntoView({block:'start'})};
+document.querySelectorAll('input[name=plano]').forEach(r=>{r.onchange=()=>plano(r.value)});
+document.querySelectorAll('a[data-troca]').forEach(a=>{a.onclick=ev=>{ev.preventDefault(); plano(a.dataset.troca,true); document.querySelector('input[name=plano]:checked').focus({preventScroll:true})}});
+plano(new URLSearchParams(location.search).get('plano')==='anual'?'anual':'mensal');
+// Quem volta do Mercado Pago pelo botão do navegador reencontra o botão funcionando (a página pode voltar da memória, congelada em "Abrindo").
+const foi=v=>{try{if(v)sessionStorage.setItem('radar_mp',v);else{const x=sessionStorage.getItem('radar_mp');sessionStorage.removeItem('radar_mp');return x}}catch(e){}};
+addEventListener('pageshow',()=>{const b=$('fa').querySelector('button'); b.disabled=false; if(/^Abrindo/.test(b.textContent))b.textContent='Assinar agora'; if(foi())$('volta').hidden=false});
 </script>"""
 
 
@@ -482,6 +493,17 @@ PIX_CSS = """<style>.px{grid-template-columns:minmax(0,480px);justify-content:ce
 #px-qr ol{padding-left:1.2em;font-size:.92rem}#px-qr label{font-weight:700;font-size:.9rem}
 #px-cod{width:100%;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:12px;border:1.5px solid #dbe2ee;border-radius:12px;background:#f8fafd;resize:none;word-break:break-all;margin:6px 0 10px}
 #px-copiar{width:100%}</style>"""
+
+
+# Troca entre os dois planos que já existem, sem preço novo: subir (mensal -> anual) e descer (anual -> mensal). O endereço vale sem JavaScript.
+TROCA_ANUAL = (f'<p class=ck-troca>Prefere pagar uma vez só? No anual sai por <b>{ANUAL_MES}/mês</b>: {ANUAL} à vista no PIX, 12 meses. Economia de {ECONOMIA}.<br>'
+               f'<a data-troca=anual href="{BASE}/assinar-pix.html">Mudar para o anual no PIX</a></p>')
+TROCA_MENSAL = (f'<p class=ck-troca>Prefere começar pelo mensal? São <b>{PRECO}</b> no cartão, e você cancela quando quiser. O acesso é o mesmo.<br>'
+                f'<a data-troca=mensal href="{BASE}/assinar.html?plano=mensal">Mudar para o mensal no cartão</a></p>')
+
+# Cartão recusado: a saída é o PIX. Com a assinatura mensal ainda aberta o Mercado Pago pode tentar cobrar de novo, por isso o aviso de cancelar antes.
+PIX_RECUSA = (f'<p class=ck-troca>Se preferir não usar cartão, o anual é no PIX: <b>{ANUAL_MES}/mês</b>, {ANUAL} à vista, 12 meses. <span id=pix-antes hidden>Antes, clique em "Cancelar renovação" na Área do assinante, para o cartão não ser cobrado depois.</span><br>'
+              f'<a data-troca=anual href="{BASE}/assinar-pix.html">Pagar o anual no PIX</a></p>')
 
 
 def cartao_pix(n_ramos):
@@ -494,9 +516,11 @@ def cartao_pix(n_ramos):
 <label for=pd>CPF ou CNPJ <span>(só números)</span></label><input id=pd name=cpfCnpj required inputmode=numeric maxlength=18 autocomplete=off>
 <label for=pe>Seu e-mail <span>(é com ele que você entra)</span></label><input id=pe name=email type=email required autocomplete=email placeholder="voce@empresa.com.br">
 <p id=pm class=ck-er role=alert hidden></p>
+<p class=ck-hoje><span>Pagamento único</span><b>{ANUAL},00</b></p>
 <button>Gerar PIX anual</button></form>
 <noscript><p class=ck-fine>Para gerar o PIX, ative o JavaScript do navegador.</p></noscript>
-<p class=ck-fine>Pagamento processado pelo Asaas. Nome e CPF/CNPJ servem só para emitir a cobrança. {PIX_PORQUE}</p></div>"""
+<p class=ck-fine>Pagamento processado pelo Asaas. Nome e CPF/CNPJ servem só para emitir a cobrança. {PIX_PORQUE}</p>
+{TROCA_MENSAL}</div>"""
 
 
 # PIX anual: o formulário cria a cobrança e guarda a resposta (sem CPF) nesta aba; assinar-pix.html mostra o QR e pergunta o estado a cada 5 s, por até 10 min.
@@ -504,7 +528,7 @@ PIX_JS = r"""<script>
 (function(){const API='__API_PIX__', $=i=>document.getElementById(i), K='radar_pix'; let P=null, fim=0;
 const le=()=>{try{return JSON.parse(sessionStorage.getItem(K)||'null')}catch(e){return null}}, grava=v=>{try{v?sessionStorage.setItem(K,JSON.stringify(v)):sessionStorage.removeItem(K);return true}catch(e){return false}};
 const diz=t=>{$('px-t').textContent=t[0]; $('px-s').textContent=t[1]};
-function mostra(p){P=p; $('px-form').hidden=true; $('px-pagar').hidden=false; $('px-qr').hidden=false; $('px-ok').hidden=true; $('px-novo').hidden=true;
+function mostra(p){P=p; $('px-form').hidden=true; $('px-pagar').hidden=false; $('px-qr').hidden=false; $('px-ok').hidden=true; $('px-novo').hidden=true; $('px-troca').hidden=true;
   diz(['Pague com PIX para liberar o acesso','O acesso chega no e-mail assim que o pagamento for confirmado.']);
   $('px-valor').textContent=(p.valor_centavos/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
   $('px-img').src='data:image/png;base64,'+p.qr_image; $('px-cod').value=p.copy_paste;
@@ -514,9 +538,9 @@ async function olha(){const p=P; if(!p)return;
   const r=await fetch(API+'?acao=status&pedido_id='+encodeURIComponent(p.pedido_id)+'&token='+encodeURIComponent(p.token)).then(r=>r.json()).catch(()=>({}));
   if(P!==p)return;
   if(r.estado==='pago'){try{radarEvento('Purchase',{value:p.valor_centavos/100,currency:'BRL',content_name:'anual'},'pix-'+p.pedido_id)}catch(e){}
-    diz(['Pagamento confirmado','Enviamos o link de acesso para o seu e-mail. Confira também o spam. Se preferir, abra a Área do assinante e peça outro link com o mesmo e-mail.']);
+    $('px-troca').hidden=true; diz(['Pagamento confirmado','Enviamos o link de acesso para o seu e-mail. Confira também o spam. Se preferir, abra a Área do assinante e peça outro link com o mesmo e-mail.']);
     $('px-qr').hidden=true; $('px-ok').hidden=false; grava(null); return}
-  if(r.estado==='expirado'||r.motivo==='pedido_nao_encontrado'){diz(['Este PIX expirou','Gere outro para continuar. Se você já pagou, o acesso chega no seu e-mail.']); $('px-qr').hidden=true; $('px-novo').hidden=false; return}
+  if(r.estado==='expirado'||r.motivo==='pedido_nao_encontrado'){diz(['Este PIX expirou','Gere outro para continuar. Se você já pagou, o acesso chega no seu e-mail.']); $('px-qr').hidden=true; $('px-novo').hidden=false; $('px-troca').hidden=false; return}
   if(Date.now()<fim)setTimeout(olha,5000);
   else{$('px-s').textContent='Ainda não recebemos a confirmação. Se você já pagou, pode fechar esta página: o acesso chega no e-mail assim que o pagamento for confirmado.'; $('px-novo').hidden=false}}
 $('fp').onsubmit=async ev=>{ev.preventDefault(); const f=$('fp'), b=f.querySelector('button'), m=$('pm'), doc=f.cpfCnpj.value.replace(/\D/g,''); m.hidden=true;
@@ -543,27 +567,33 @@ def paginas_assinatura(dados, refs):
     depois = (dt.date.fromisoformat(HOJE_ISO) + dt.timedelta(days=1)).isoformat()  # com folga de um dia, para não vencer com a página no ar
     amostra = [l for l in todas if l["fim_propostas"][:10] > depois][:3] or todas[:3]
     n_ufs = len({l["uf"] for l in todas})
-    pagina(f"Assinar — Licitações no Radar — {PRECO}", "Todos os ramos e estados, atualizados todo dia, num painel com filtros e Excel. Renovação automática no cartão, cancele quando quiser.", FORM_CSS + f"""
+    pagina(f"Assinar — Licitações no Radar — {PRECO}", "Todos os ramos e estados, atualizados todo dia, num painel com filtros e Excel. Renovação automática no cartão, cancele quando quiser.", FORM_CSS + CHECKOUT_CSS + f"""
 <div id=erro class=av hidden>Digite um e-mail válido para continuar. <b>Nada foi cobrado.</b></div>
-<section class=ck><div class=ck-l>
+<section class=ck data-plano=mensal><div id=volta class=av role=status hidden>Voltou sem concluir o pagamento? É só tentar de novo com o mesmo e-mail. Se preferir não usar cartão, o anual é no PIX.</div>
+<div class="ck-l ck-res">
 <span class=ck-tag><i></i>{atualizado(refs)}</span>
 <h1 class=ck-h>Os editais abertos de {len(dados)} setores, separados por estado, <em>num painel só</em></h1>
 <p class=ck-p>Todos os dias lemos os editais que estão recebendo propostas no PNCP, conferimos cada um no registro oficial e entregamos no seu painel, com filtros e Excel.</p>
 <div class=ck-st><div><b>{format(len(todas), ',').replace(',', '.')}</b>{abertos("Editais abertos", refs)}</div><div><b>{sum(1 for l in todas if prazo(l['fim_propostas'], HOJE_ISO))}</b><span>encerram em até 7 dias</span></div><div><b>{n_ufs}</b><span>estados com editais</span></div></div>
 <ol class=ck-pas><li><b>1</b><span>Digite seu e-mail</span></li><li><b>2</b><span>Pague no cartão ou no PIX</span></li><li><b>3</b><span>Entre na Área do assinante assim que o pagamento for aprovado</span></li></ol></div>
-<h2 class=ck-pl id=planos>Planos</h2>
-<div class=ck-card><div class=ck-top><span>Mensal</span><span class=ck-sel>Cancela quando quiser</span></div>
+<div class=ck-lado id=planos>
+<fieldset class=ck-op><legend>Escolha seu plano</legend>
+<label><input type=radio name=plano value=mensal checked><b>Mensal</b><strong>{PRECO}</strong><small>No cartão, cancele quando quiser</small></label>
+<label><input type=radio name=plano value=anual><b>Anual</b><strong>{ANUAL_MES}/mês</strong><small>{ANUAL} à vista no PIX, 12 meses</small></label></fieldset>
+<div class=ck-card id=mensal><div class=ck-top><span>Mensal</span><span class=ck-sel>Cancela quando quiser</span></div>
 <div class=ck-pr><small>R$</small>{PRECO_REAIS}<sup>,{PRECO_CENT}</sup><span>/mês</span></div><p class=ck-tot>No cartão, todo mês</p><p class=ck-dia>Cancela quando quiser. Equivale a {MES_DIA} por dia.</p>
 <ul class=ck-inc><li>Todos os ramos ({len(dados)}) e os 27 estados</li><li>Editais novos todos os dias</li><li>Filtros por ramo, estado e palavra</li><li>Download para Excel</li><li>Link oficial de cada edital</li></ul>
 <form id=fa class=ck-f action="{API}" method=get><input type=hidden name=acao value=assinar>
 <label for=em>Seu e-mail <span>(é com ele que você entra)</span></label>
 <input id=em name=email type=email required autocomplete=email placeholder="voce@empresa.com.br">
+<p class=ck-hoje><span>Você paga hoje</span><b>R$ {PRECO_REAIS},{PRECO_CENT}</b></p>
 <button>Assinar agora <i aria-hidden=true>→</i></button></form>
 <ul class=ck-seg><li><svg viewBox="0 0 24 24" aria-hidden=true><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/></svg>Pagamento seguro pelo Mercado Pago</li>
 <li><svg viewBox="0 0 24 24" aria-hidden=true><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg><a href="{BASE}/regras.html#reembolso">7 dias de garantia</a></li>
 <li><svg viewBox="0 0 24 24" aria-hidden=true><path d="M5 12l5 5L20 7"/></svg>Sem fidelidade e sem multa</li></ul>
-<p class=ck-fine>Cobrança no cartão de crédito, renovada automaticamente todo mês até você cancelar na Área do assinante.</p></div>
-{cartao_pix(len(dados))}
+<p class=ck-fine>Cobrança no cartão de crédito, renovada automaticamente todo mês até você cancelar na Área do assinante.</p>
+{TROCA_ANUAL}</div>
+{cartao_pix(len(dados))}</div>
 <div class=ck-ct><p>{CONTA_ANO}</p><p><b>Qual escolher?</b> {QUAL_PLANO}</p><p>{COMO_PAGA} {PIX_PORQUE}</p><p class=ck-anc>{ancora(refs, todas)}</p></div></section>
 <h2>Editais que já estão no painel</h2>{tabela(amostra, 3)}<p class=mu>+ {max(len(todas) - len(amostra), 0)} editais na Área do assinante.</p>
 <h2>Perguntas frequentes</h2>
@@ -577,39 +607,44 @@ def paginas_assinatura(dados, refs):
 <details><summary>Já sou assinante</summary><p><a href="{BASE}/painel/">Entre na Área do assinante</a> com seu e-mail.</p></details>
 """ + ASSINAR_JS.replace("__MES__", PRECO_NUM).replace("__API__", API).replace("__BASE__", BASE) + PIX_JS, "assinar.html", refs)
 
-    pagina(f"Plano anual no PIX — Licitações no Radar — {ANUAL_MES}/mês", f"{ANUAL_MES} por mês: pagamento único de {ANUAL} no PIX, com acesso por 12 meses a todos os ramos e estados.", FORM_CSS + PIX_CSS + f"""
+    pagina(f"Plano anual no PIX — Licitações no Radar — {ANUAL_MES}/mês", f"{ANUAL_MES} por mês: pagamento único de {ANUAL} no PIX, com acesso por 12 meses a todos os ramos e estados.", FORM_CSS + PIX_CSS + CHECKOUT_CSS + f"""
 <section id=px-form class="ck px">{cartao_pix(len(dados))}</section>
 <section id=px-pagar class="ck px" hidden><div class=ck-card><div role=status aria-live=polite><h1 id=px-t>Pague com PIX para liberar o acesso</h1><p id=px-s>O acesso chega no e-mail assim que o pagamento for confirmado.</p></div>
 <div id=px-qr><p class=px-mes><b>{ANUAL_MES} por mês</b> — pagamento único de {ANUAL} no PIX (12 meses). Economia de {ECONOMIA} em relação ao mensal.</p>
 <p class=px-v><span>Plano anual, 12 meses</span><b id=px-valor></b></p>
 <img id=px-img alt="QR Code do PIX" width=240 height=240>
-<ol><li>Abra o aplicativo do seu banco e escolha pagar com PIX.</li><li>Leia o QR Code ou cole o código abaixo.</li><li>Confira o valor e confirme.</li></ol>
+<ol><li>Abra o aplicativo do seu banco e escolha pagar com PIX.</li><li>Leia o QR Code ou cole o código desta página.</li><li>Confira o valor e confirme.</li></ol>
 <label for=px-cod>PIX copia-e-cola</label><textarea id=px-cod readonly rows=6></textarea>
 <button class=cta id=px-copiar type=button>Copiar código PIX</button><p class=mu id=px-exp></p></div>
 <p id=px-ok hidden><a class=cta href="{BASE}/painel/">Abrir a Área do assinante</a></p>
 <p><button class="cta sec" id=px-novo type=button hidden>Gerar outro PIX</button></p>
+<div id=px-troca hidden>{TROCA_MENSAL}</div>
 <p class=ck-fine>Dúvidas? <a href="mailto:{CONTATO}">{CONTATO}</a> — resposta em até 1 dia útil.</p></div></section>
 """ + PIX_JS, "assinar-pix.html")
 
-    pagina("Ativar assinatura — Licitações no Radar", "Confirmando sua assinatura.", FORM_CSS + r"""<div id=st class=box role=status aria-live=polite><h1 id=tt>Confirmando seu pagamento…</h1>
+    pagina("Ativar assinatura — Licitações no Radar", "Confirmando sua assinatura.", FORM_CSS + PIX_CSS + CHECKOUT_CSS + r"""<section class="ck px"><div class=ck-card><div id=st data-estado=espera role=status aria-live=polite>
+<span class=sinal aria-hidden=true><svg viewBox="0 0 24 24"><path class=s-esp d="M12 3a9 9 0 1 0 9 9"/><path class=s-ok d="M5 12.5l4.5 4.5L19 7.5"/><path class=s-nao d="M12 7v6M12 17v.01"/></svg></span><h1 id=tt>Confirmando seu pagamento…</h1>
 <p id=tx>Pode levar alguns minutos. Assim que o pagamento for aprovado, você recebe o e-mail e a Área do assinante libera. Pode fechar esta página.</p>
 <p id=av class=mu hidden></p>
 <p id=ok hidden><a class=cta href="./">Abrir a Área do assinante</a></p>
-<p id=nao hidden><a class=cta id=outro href="__BASE__/assinar.html">Tentar com outro cartão</a></p></div>
+<p id=nao hidden><a class=cta id=outro href="__BASE__/assinar.html">Tentar com outro cartão</a></p>
+<div id=pix hidden>__PIX_RECUSA__</div></div>
 <form id=fl class=f hidden><label>Seu e-mail<input id=le type=email required autocomplete=email></label>
 <button class=cta>Enviar link de acesso</button><p id=lm class=mu></p></form>
+<p class=ck-fine>Dúvidas? <a href="mailto:__CONTATO__">__CONTATO__</a> — resposta em até 1 dia útil.</p></div></section>
 <script>
 const API='__API__', $=i=>document.getElementById(i), pre=new URLSearchParams(location.search).get('preapproval_id')||''; let tent=0;
 const guardado=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
 let ses=guardado('radar_sessao');
 const aviso=t=>{$('av').textContent=t||''; $('av').hidden=!t};
-function aprovado(){try{radarEvento('Purchase',{value:__MES__,currency:'BRL',content_name:'mensal'},'mp-'+pre)}catch(e){} $('tt').textContent='Pagamento aprovado — acesso liberado'; $('tx').textContent='Sua Área do assinante já está aberta com todos os ramos e estados.'; $('ok').hidden=false}
-function recusado(aberta){$('tt').textContent='Pagamento não aprovado'; $('nao').hidden=false;
+const estado=v=>{$('st').dataset.estado=v};
+function aprovado(){try{radarEvento('Purchase',{value:__MES__,currency:'BRL',content_name:'mensal'},'mp-'+pre)}catch(e){} estado('ok'); $('tt').textContent='Pagamento aprovado — acesso liberado'; $('tx').textContent='Sua Área do assinante já está aberta com todos os ramos e estados.'; $('ok').hidden=false}
+function recusado(aberta){estado('nao'); $('tt').textContent='Pagamento não aprovado'; $('nao').hidden=false; $('pix').hidden=false; $('pix-antes').hidden=!aberta;
   // com a assinatura ainda aberta no Mercado Pago, o servidor não deixa criar outra: primeiro cancela a renovação no painel
-  if(aberta){$('outro').href='./'; $('outro').textContent='Abrir o painel'}
+  if(aberta){$('outro').href='./'; $('outro').textContent='Abrir a Área do assinante'}
   $('tx').innerHTML='O Mercado Pago não aprovou a cobrança neste cartão. '+(aberta?'Para tentar com outro cartão, abra a Área do assinante, clique em "Cancelar renovação" e assine de novo.':'Tente de novo com outro cartão.')+' Se precisar de ajuda, escreva para <a href="mailto:__CONTATO__">__CONTATO__</a>.'}
 async function vai(){
-  if(!pre){$('tt').textContent='Não recebemos o número da assinatura'; $('tx').textContent='Se você já assinou, peça um link de acesso abaixo.'; $('fl').hidden=false; return}
+  if(!pre){estado('nao'); $('tt').textContent='Não recebemos o número da assinatura'; $('tx').textContent='Se você já assinou, peça um link de acesso abaixo.'; $('fl').hidden=false; return}
   const r=await fetch(API+'?acao=ativar',{method:'POST',headers:{'content-type':'application/json','x-radar-sessao':ses},body:JSON.stringify({preapproval_id:pre,n:guardado('radar_nonce')})}).then(r=>r.json()).catch(()=>({rede:1}));
   if(r.ok&&r.sessao){ses=r.sessao; try{localStorage.setItem('radar_sessao',ses)}catch(e){}}
   aviso(r.rede?'Falha de conexão, tentando de novo…':r.ja_ativado?r.mensagem:'');
@@ -619,12 +654,12 @@ async function vai(){
   // só repete a consulta quando ela não dispara outro e-mail: antes da autorização, com sessão reconhecida (campo pagamento) ou em falha
   const repete=r.aguardando||r.rede||r.motivo==='erro_interno'||(r.ok&&r.pagamento==='processando'&&!r.ja_ativado);
   if(repete){if(tent++<45) setTimeout(vai,4000); return}
-  if(!r.ok){$('tt').textContent='Não foi possível conferir a assinatura'; $('tx').textContent=r.mensagem||'Entre pela Área do assinante com seu e-mail.'; $('fl').hidden=false}}
+  if(!r.ok){estado('nao'); $('tt').textContent='Não foi possível conferir a assinatura'; $('tx').textContent=r.mensagem||'Entre pela Área do assinante com seu e-mail.'; $('fl').hidden=false}}
 $('fl').onsubmit=async ev=>{ev.preventDefault(); $('lm').textContent='Enviando…';
   const r=await fetch(API+'?acao=entrar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:$('le').value})}).then(r=>r.json()).catch(()=>({mensagem:'Falha de conexão. Tente de novo.'}));
   $('lm').textContent=r.mensagem||''};
 vai();
-</script>""".replace("__MES__", PRECO_NUM).replace("__API__", API).replace("__BASE__", BASE).replace("__CONTATO__", CONTATO), "painel/ativar.html")
+</script>""".replace("__MES__", PRECO_NUM).replace("__API__", API).replace("__BASE__", BASE).replace("__CONTATO__", CONTATO).replace("__PIX_RECUSA__", PIX_RECUSA), "painel/ativar.html")
 
     kit("05-painel.html", "painel/index.html", ACENTOS=json.dumps(ACENTOS, ensure_ascii=False), SIGLAS=json.dumps(sorted(SIGLAS)), LIGACOES=json.dumps(sorted(LIGACOES)), TITULO_PAGINA="Área do assinante — Licitações no Radar", DESCRICAO="Entre com seu e-mail para ver todas as licitações abertas.",
         API=API, PRECO=PRECO, ANUAL_CURTO=ANUAL_CURTO)

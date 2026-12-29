@@ -420,7 +420,7 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
       const corpo = async () => await req.json().catch(() => ({}));
       if (acao === "itens") return await itensDoEdital(url.searchParams.get("id") ?? "", teste?.ramos ?? null);
       if (acao === "marcar") return await marcar(c.id, await corpo());
-      if (acao === "perfil") return req.method === "POST" ? await salvarPerfil(c, await corpo()) : json({ ok: true, perfil: await perfilDe(c.id), grupos: Object.values(GRUPOS).map((g) => g.nome), max_ufs: MAX_UFS, tem_email: !!c.email });
+      if (acao === "perfil") return req.method === "POST" ? await salvarPerfil(c, await corpo()) : json({ ok: true, perfil: await perfilDe(c.id), grupos: Object.values(GRUPOS).map((g) => g.nome), max_ufs: MAX_UFS, tem_email: !!c.email, recursos: await recursos() });
       if (acao === "ficha") return await fichaDoEdital(c.id, url.searchParams.get("id") ?? "", teste?.ramos ?? null);
       return await salvarCusto(c.id, await corpo(), teste?.ramos ?? null);
     }
@@ -441,7 +441,7 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
       const perfil = await perfilDe(c.id), meus = rs.filter((r: any) => RAMOS[r.ramo] && (!teste || teste.ramos.includes(r.ramo)));
       return json({ ok: true, validade: validade ?? teste!.fim, teste: teste ? { ate: teste.fim, ramos: teste.ramos, ufs: teste.ufs } : null,
         marcas: Object.fromEntries(marcas.map((m: any) => [m.edital_id, { marca: m.marca, motivo: m.motivo }])),
-        perfil, resposta: perfil ? await respostaDaConta(perfil, meus.flatMap((r: any) => r.linhas)) : null,
+        recursos: await recursos(), perfil, resposta: perfil ? await respostaDaConta(perfil, meus.flatMap((r: any) => r.linhas)) : null,
         ramos: meus.map((r: any) => ({ ramo: r.ramo, nome: RAMOS[r.ramo], gerado: r.gerado,
           linhas: r.linhas.map((l: any) => ({ ...l, selo: itens.get(l.id)?.selo ?? null, n_itens: itens.get(l.id)?.n_itens ?? null })) })) });
     }
@@ -933,6 +933,9 @@ const MAX_PRODUTOS = 40, MAX_UFS = 5, NOVO_H = 26; // o relatório sai uma vez p
 const comAcesso = (conta: any) => sql`(exists (select 1 from radar.testes t where t.conta_id=${conta} and t.fim > now()) or exists (select 1 from radar.pedidos p2 where p2.conta_id=${conta}
   and ((p2.tipo='assinatura' and p2.estado='ativo') or (p2.tipo='anual_pix' and p2.estado='pago')) and p2.status_pagamento='approved' and p2.validade > now()))`;
 
+// O que o painel já pode mostrar: a tela esconde o que está desligado.
+const avisosLigados = async () => (await cfg("avisos_ligados")) === true && !!Deno.env.get("RADAR_EMAIL_AVISOS");
+const recursos = async () => ({ fichas: (await cfg("fichas_liberadas")) === true, avisos: await avisosLigados() });
 async function perfilDe(contaId: number) {
   const [p] = await sql`select produtos, ufs, porte, aviso from radar.perfis where conta_id=${contaId}`;
   return p ?? null;
@@ -1019,7 +1022,7 @@ const MAX_NO_EMAIL = 10;
 const esc = (t: unknown) => String(t ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 async function rotaAvisos(req: Request, _url: URL, acao: string): Promise<Response | null> {
   if (acao !== "avisos_rodar" || req.method !== "POST") return null;
-  const de = Deno.env.get("RADAR_EMAIL_AVISOS"), ligado = (await cfg("avisos_ligados")) === true && !!de; // remetente próprio do Radar, nunca o dos e-mails de acesso
+  const de = Deno.env.get("RADAR_EMAIL_AVISOS"), ligado = await avisosLigados(); // remetente próprio do Radar, nunca o dos e-mails de acesso
   const rs = await sql`select distinct on (ramo) ramo, linhas from radar.relatorios where coalesce(conferencia->>'vendavel','true')<>'false' and gerado > now() - ${FRESCOR_H + " hours"}::interval order by ramo, gerado desc`;
   const contas = await sql`select p.*, c.email, (select ramos from radar.testes t where t.conta_id=p.conta_id and t.fim > now()) ramos_teste from radar.perfis p join radar.contas c on c.id=p.conta_id where p.aviso and c.email is not null and ${comAcesso(sql`p.conta_id`)}
     and not exists (select 1 from radar.avisos a where a.conta_id=p.conta_id and a.enviado_em > now() - interval '20 hours')`; // no máximo um e-mail por dia

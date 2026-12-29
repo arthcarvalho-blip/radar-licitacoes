@@ -49,7 +49,7 @@ def testes():
 
     # Meus produtos
     caso("sem sessão: 401 em todas as rotas novas", [rota(a, b, None)[0] for a, b in (("perfil", None), ("perfil", {}), (f"ficha&id={ID(1)}", None), ("custo", {}))] == [401] * 4)
-    st, d = rota("perfil", None, s); caso("perfil vazio: devolve os atalhos de grupo", st == 200 and d["perfil"] is None and "Hortifruti" in d["grupos"] and rota("dados", None, s)[1]["resposta"] is None)
+    st, d = rota("perfil", None, s); caso("perfil vazio: devolve os atalhos de grupo, com ficha e aviso desligados", d["recursos"] == {"fichas": False, "avisos": False} == rota("dados", None, s)[1]["recursos"] and st == 200 and d["perfil"] is None and "Hortifruti" in d["grupos"] and rota("dados", None, s)[1]["resposta"] is None)
     ok = {"produtos": ["Banana", " banana ", "tomate"], "ufs": ["MG", "SP"], "porte": "me_epp"}
     caso("perfil inválido recusado", [rota("perfil", {**ok, **x}, s)[1]["motivo"] for x in ({"produtos": []}, {"produtos": ["x" * 61]}, {"produtos": [f"p{i}" for i in range(41)]}, {"ufs": []}, {"ufs": ["XX"]}, {"ufs": ["MG", "SP", "RJ", "ES", "BA", "PR"]}, {"porte": "outro"}, {"aviso": True})]
          == ["sem_produtos", "muitos_produtos", "muitos_produtos", "ufs_invalidas", "ufs_invalidas", "ufs_invalidas", "porte_invalido", "sem_email"])

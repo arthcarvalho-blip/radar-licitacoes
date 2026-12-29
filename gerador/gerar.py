@@ -3,7 +3,7 @@ Cada linha é conferida com o registro oficial da compra (API de consulta do PNC
 Uso: python gerador/gerar.py [ramo ...]  -> saida/<ramo>.json  (+ envia ao servidor se RADAR_URL e RADAR_ADMIN existirem)
 """
 import concurrent.futures, datetime as dt, json, os, re, sys, threading, time, urllib.error, urllib.parse, urllib.request
-from classificacao import classificar
+from classificacao import classificar, vetado
 
 CATALOGO = json.load(open(os.path.join(os.path.dirname(__file__), "catalogo.json"), encoding="utf-8"))
 UA = {"User-Agent": "radar-licitacoes/1.0 (dados abertos PNCP)", "Accept": "application/json"}
@@ -190,8 +190,11 @@ def retirados(conf):
 
 def refiltrar(antes, cfg):
     """Lista já gravada de setor com `exige_sinal`: aplica o filtro atual sem coletar de novo. Devolve (lista, mudou)."""
-    if not (antes and cfg.get("exige_sinal")) or all(l.get("setor_sinal") == "alto" for l in antes["linhas"]): return antes, False
-    linhas = [{**l, "setor_sinal": "alto"} for l in antes["linhas"] if l.get("setor_sinal") == "alto" or classificar(l["objeto"], cfg) == "alto"]
+    if not (antes and cfg.get("exige_sinal")): return antes, False
+    # objeto cortado em 600 letras: o "alto" veio do texto inteiro e vale, a não ser que haja veto
+    fica = lambda l: classificar(l["objeto"], cfg) == "alto" or (l.get("setor_sinal") == "alto" and len(l["objeto"]) >= 600 and not vetado(l["objeto"], cfg))
+    linhas = [{**l, "setor_sinal": "alto"} for l in antes["linhas"] if fica(l)]
+    if linhas == antes["linhas"]: return antes, False
     ca = antes["conferencia"]
     return {**antes, "linhas": linhas, "conferencia": {**ca, "aprovados": len(linhas), "excluidos": ca.get("excluidos", 0),
             "sem_sinal_retirados": ca.get("sem_sinal_retirados", 0) + len(antes["linhas"]) - len(linhas)}}, True

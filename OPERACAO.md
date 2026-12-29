@@ -55,6 +55,8 @@ Respostas do caminho C:
 
 R$ 597,00, pagamento único, 365 dias a partir da confirmação, sem renovação. Trilho paralelo ao Mercado Pago: função `radar-asaas`, pedidos em `radar.pedidos` com `gateway='asaas'` e `tipo='anual_pix'` (migrações `supabase/migrations/20261227_asaas*.sql`). O acesso é conferido na função `radar`, como na assinatura.
 
+**30 dias no PIX (29/12/2026, OK do Arthur):** R$ 59,90, pagamento único, 30 dias, sem renovação, `tipo='mes_pix'`. Mesma função, com `plano: "mes"` em `criar_pix`. Página `pix-30-dias.html`, fora do sitemap: só tem link na tela de cartão recusado e no aviso de quem volta do Mercado Pago sem concluir. Quem já tem acesso recebe 409. Reembolso como no anual: estorno no painel do Asaas.
+
 **Segredos no Supabase** (Edge Functions > Secrets; digitados por quem é dono da conta, nunca no repositório nem em conversa):
 
 | Nome | Valor |

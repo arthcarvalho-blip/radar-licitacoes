@@ -169,7 +169,8 @@ def kit(modelo, caminho, extra="", main=None, indexar=None, refs=None, **v):
     if refs:
         s = re.sub(r"<body[^>]*>", lambda m: m[0] + faixa(refs), s, count=1)
         extra = DATA_JS + f"<script>radarData({json.dumps(refs, ensure_ascii=False)})</script>" + extra
-    s = s.replace("</body>", f"<script>{MOVIMENTO_JS}</script>" + RASTRO + MP_APARELHO + extra + "</body>")
+    if caminho == "index.html": s = s.replace("</head>", META_DOMINIO + "</head>", 1)
+    s = s.replace("</body>", f"<script>{MOVIMENTO_JS}</script>" + RASTRO + (PIXEL if tem_pixel(caminho) else "") + MP_APARELHO + extra + "</body>")
     p = os.path.join(DOCS, caminho); os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, "w", encoding="utf-8").write(s); return url
 
@@ -189,6 +190,12 @@ RASTRO = ("<script>(function(){try{if(localStorage.getItem('radar_eu'))return;va
 # Identificador do aparelho para o antifraude do Mercado Pago: cria window.MP_DEVICE_SESSION_ID. Async: não atrasa a página e, se falhar, nada para.
 MP_APARELHO = '<script src="https://www.mercadopago.com/v2/security.js" view="checkout" async></script>'
 FECHADAS = ("painel/", "obrigado", "indisponivel")
+# Meta (29/12): verificação do domínio na página inicial e pixel só para quem veio de anúncio e aceitou. Fora: painel e pedido (têm link de acesso no endereço) e fornecedores (projeto Elo).
+META_DOMINIO = '<meta name="facebook-domain-verification" content="b9zysjjya7s7yn25zncbbvqyygbi7o">'
+PIXEL = ("<style>#medicao{position:fixed;left:12px;right:12px;bottom:12px;z-index:90;max-width:560px;margin:0 auto;background:#fff;color:#141a26;border:1px solid #dbe2ee;border-radius:14px;padding:14px 16px;box-shadow:0 12px 32px -8px rgba(11,23,51,.35);font:15px/1.45 Inter,system-ui,sans-serif}"
+    "#medicao p{margin:0 0 10px;color:inherit}#medicao a{color:#1f5eff}#medicao div{display:flex;gap:10px}#medicao button{flex:1;min-height:44px;font:700 15px Inter,system-ui,sans-serif;border:1.5px solid #1f5eff;border-radius:999px;background:#fff;color:#1f5eff;cursor:pointer}</style>"
+    "<script>" + open(os.path.join(KIT, "pixel.js"), encoding="utf-8").read() + "</script>")
+def tem_pixel(caminho): return caminho == "painel/ativar.html" or not caminho.startswith(FECHADAS + ("fornecedores",))
 
 
 def pagina(titulo, desc, corpo, caminho, refs=None):
@@ -459,6 +466,7 @@ const API='__API__', $=i=>document.getElementById(i); if(new URLSearchParams(loc
 const nova=()=>{try{return crypto.randomUUID()}catch(e){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)}}; let chave=nova(), emAntes='';
 const aparelho=async()=>{for(let t=0;t<15&&!window.MP_DEVICE_SESSION_ID;t++)await new Promise(f=>setTimeout(f,100)); return String(window.MP_DEVICE_SESSION_ID||'').slice(0,255)};
 $('fa').onsubmit=async ev=>{ev.preventDefault(); const b=$('fa').querySelector('button'), em=$('fa').email.value.trim(); b.disabled=true; b.textContent='Abrindo o Mercado Pago…';
+  try{radarEvento('InitiateCheckout',{value:__MES__,currency:'BRL',content_name:'mensal'})}catch(e){}
   try{if(emAntes&&emAntes!==em)chave=nova(); emAntes=em; const d=await aparelho(), corpo={email:em,idempotency_key:chave}; if(d)corpo.device_id=d;
     const r=await fetch(API+'?acao=assinar&redir=0',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(corpo)}).then(r=>r.json());
     if(r.ok&&r.link){try{if(r.n)localStorage.setItem('radar_nonce',r.n)}catch(e){} location.href=r.link; return}
@@ -505,7 +513,8 @@ function mostra(p){P=p; $('px-form').hidden=true; $('px-pagar').hidden=false; $(
 async function olha(){const p=P; if(!p)return;
   const r=await fetch(API+'?acao=status&pedido_id='+encodeURIComponent(p.pedido_id)+'&token='+encodeURIComponent(p.token)).then(r=>r.json()).catch(()=>({}));
   if(P!==p)return;
-  if(r.estado==='pago'){diz(['Pagamento confirmado','Enviamos o link de acesso para o seu e-mail. Confira também o spam. Se preferir, abra a Área do assinante e peça outro link com o mesmo e-mail.']);
+  if(r.estado==='pago'){try{radarEvento('Purchase',{value:p.valor_centavos/100,currency:'BRL',content_name:'anual'},'pix-'+p.pedido_id)}catch(e){}
+    diz(['Pagamento confirmado','Enviamos o link de acesso para o seu e-mail. Confira também o spam. Se preferir, abra a Área do assinante e peça outro link com o mesmo e-mail.']);
     $('px-qr').hidden=true; $('px-ok').hidden=false; grava(null); return}
   if(r.estado==='expirado'||r.motivo==='pedido_nao_encontrado'){diz(['Este PIX expirou','Gere outro para continuar. Se você já pagou, o acesso chega no seu e-mail.']); $('px-qr').hidden=true; $('px-novo').hidden=false; return}
   if(Date.now()<fim)setTimeout(olha,5000);
@@ -513,7 +522,7 @@ async function olha(){const p=P; if(!p)return;
 $('fp').onsubmit=async ev=>{ev.preventDefault(); const f=$('fp'), b=f.querySelector('button'), m=$('pm'), doc=f.cpfCnpj.value.replace(/\D/g,''); m.hidden=true;
   const erro=(t,painel)=>{m.textContent=t; if(painel){const a=document.createElement('a'); a.href='__BASE__/painel/'; a.textContent=' Abrir a Área do assinante'; m.append(a)} m.hidden=false; b.disabled=false; b.textContent='Gerar PIX anual'};
   if(doc.length!==11&&doc.length!==14)return erro('Digite um CPF com 11 números ou um CNPJ com 14 números.');
-  b.disabled=true; b.textContent='Gerando o PIX…';
+  b.disabled=true; b.textContent='Gerando o PIX…'; try{radarEvento('InitiateCheckout',{value:__ANO__,currency:'BRL',content_name:'anual'})}catch(e){}
   const r=await fetch(API+'?acao=criar_pix',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nome:f.nome.value.trim(),cpfCnpj:doc,email:f.email.value.trim()})}).then(r=>r.json()).catch(()=>({mensagem:'Falha de conexão. Tente de novo.'}));
   if(!r.ok)return erro(r.mensagem||'Não foi possível gerar o PIX agora. Tente de novo.',r.painel);
   b.disabled=false; b.textContent='Gerar PIX anual'; const guardou=grava(r);
@@ -525,7 +534,7 @@ if($('px-pagar')){
   $('px-novo').onclick=()=>{P=null; grava(null); $('px-pagar').hidden=true; $('px-form').hidden=false};
   const g=le(); if(g&&g.pedido_id&&g.copy_paste)mostra(g)}
 })();
-</script>""".replace("__API_PIX__", API_PIX).replace("__BASE__", BASE)
+</script>""".replace("__ANO__", str(ANUAL_CENT // 100)).replace("__API_PIX__", API_PIX).replace("__BASE__", BASE)
 
 
 def paginas_assinatura(dados, refs):
@@ -566,7 +575,7 @@ def paginas_assinatura(dados, refs):
 <details><summary>Quais formas de pagamento?</summary><p>No plano mensal, cartão de crédito, pelo Mercado Pago. No plano anual, PIX, pelo Asaas. Não trabalhamos com boleto.</p></details>
 <details><summary>Como falo com vocês?</summary><p>Suporte: <a href="mailto:{CONTATO}">{CONTATO}</a> — resposta em até 1 dia útil.</p></details>
 <details><summary>Já sou assinante</summary><p><a href="{BASE}/painel/">Entre na Área do assinante</a> com seu e-mail.</p></details>
-""" + ASSINAR_JS.replace("__API__", API).replace("__BASE__", BASE) + PIX_JS, "assinar.html", refs)
+""" + ASSINAR_JS.replace("__MES__", PRECO_NUM).replace("__API__", API).replace("__BASE__", BASE) + PIX_JS, "assinar.html", refs)
 
     pagina(f"Plano anual no PIX — Licitações no Radar — {ANUAL_MES}/mês", f"{ANUAL_MES} por mês: pagamento único de {ANUAL} no PIX, com acesso por 12 meses a todos os ramos e estados.", FORM_CSS + PIX_CSS + f"""
 <section id=px-form class="ck px">{cartao_pix(len(dados))}</section>
@@ -594,7 +603,7 @@ const API='__API__', $=i=>document.getElementById(i), pre=new URLSearchParams(lo
 const guardado=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
 let ses=guardado('radar_sessao');
 const aviso=t=>{$('av').textContent=t||''; $('av').hidden=!t};
-function aprovado(){$('tt').textContent='Pagamento aprovado — acesso liberado'; $('tx').textContent='Sua Área do assinante já está aberta com todos os ramos e estados.'; $('ok').hidden=false}
+function aprovado(){try{radarEvento('Purchase',{value:__MES__,currency:'BRL',content_name:'mensal'},'mp-'+pre)}catch(e){} $('tt').textContent='Pagamento aprovado — acesso liberado'; $('tx').textContent='Sua Área do assinante já está aberta com todos os ramos e estados.'; $('ok').hidden=false}
 function recusado(aberta){$('tt').textContent='Pagamento não aprovado'; $('nao').hidden=false;
   // com a assinatura ainda aberta no Mercado Pago, o servidor não deixa criar outra: primeiro cancela a renovação no painel
   if(aberta){$('outro').href='./'; $('outro').textContent='Abrir o painel'}
@@ -615,7 +624,7 @@ $('fl').onsubmit=async ev=>{ev.preventDefault(); $('lm').textContent='Enviando�
   const r=await fetch(API+'?acao=entrar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:$('le').value})}).then(r=>r.json()).catch(()=>({mensagem:'Falha de conexão. Tente de novo.'}));
   $('lm').textContent=r.mensagem||''};
 vai();
-</script>""".replace("__API__", API).replace("__BASE__", BASE).replace("__CONTATO__", CONTATO), "painel/ativar.html")
+</script>""".replace("__MES__", PRECO_NUM).replace("__API__", API).replace("__BASE__", BASE).replace("__CONTATO__", CONTATO), "painel/ativar.html")
 
     kit("05-painel.html", "painel/index.html", ACENTOS=json.dumps(ACENTOS, ensure_ascii=False), SIGLAS=json.dumps(sorted(SIGLAS)), LIGACOES=json.dumps(sorted(LIGACOES)), TITULO_PAGINA="Área do assinante — Licitações no Radar", DESCRICAO="Entre com seu e-mail para ver todas as licitações abertas.",
         API=API, PRECO=PRECO, ANUAL_CURTO=ANUAL_CURTO)
@@ -687,16 +696,18 @@ Entra só o que tem órgão, UF, objeto, link e prazo de propostas ainda aberto 
 <li><b>PIX anual:</b> nome e CPF ou CNPJ, enviados ao Asaas para emitir a cobrança. Eles não ficam no cadastro da sua conta no nosso banco.</li>
 <li><b>Cartão:</b> os dados são digitados no Mercado Pago. Nós não recebemos o número do cartão.</li>
 <li><b>Segurança:</b> um código gerado a partir do endereço de internet (IP) e do e-mail, para limitar tentativas repetidas. O IP não é gravado. Na página de assinatura, o Mercado Pago identifica o aparelho para prevenir fraude.</li>
-<li><b>Contagem de visitas:</b> página aberta, origem da visita e um código que muda todo dia, sem gravar o IP. Não usamos pixel de anúncio.</li>
+<li><b>Contagem de visitas:</b> página aberta, origem da visita e um código que muda todo dia, sem gravar o IP.</li>
+<li id="medicao-anuncios"><b>Medição de anúncios:</b> se você chega por um anúncio nosso no Facebook ou no Instagram, perguntamos se podemos usar o pixel da Meta. Só se você aceitar, a Meta recebe dados da visita, como páginas abertas, endereço IP, navegador e se a assinatura foi iniciada ou paga, e pode gravar cookies. Não enviamos o que você digita nos formulários. <span id="estado-medicao"></span> <button type="button" id="mudar-medicao" hidden>Desligar a medição</button></li>
 <li><b>Suporte:</b> as mensagens que você nos envia, para responder.</li>
-<li><b>Contato comercial com empresas:</b> nome, telefone, e-mail e contratos de empresas fornecedoras, a partir do PNCP e de outros dados públicos, para apresentar o serviço. Para não receber mais, responda "sair" ou escreva para o nosso e-mail.</li></ul>
-<h2>Base legal</h2><p>Usamos os dados para cumprir o contrato com o assinante, para cumprir obrigações legais ligadas aos pagamentos e, na segurança, na contagem de visitas e no contato comercial com empresas, por legítimo interesse (Lei 13.709/2018, a LGPD, art. 7º).</p>
-<h2>Com quem compartilhamos</h2><p>Só com quem faz o serviço funcionar: Supabase (banco de dados, em São Paulo), Mercado Pago e Asaas (pagamentos), Brevo (e-mails de acesso), Bird (caixa de suporte e mensagens a empresas), GitHub (hospedagem do site) e Google (letras usadas nas páginas). Alguns podem tratar dados fora do Brasil. Não vendemos dados pessoais.</p>
-<h2>O que fica no seu navegador</h2><p>O navegador guarda a sua sessão da Área do assinante, por até 30 dias, a origem da visita e, enquanto você paga, o código do PIX. Você pode apagar isso saindo da Área do assinante ou limpando os dados do site.</p>
+<li><b>Contato comercial com empresas:</b> nome, telefone, e-mail e contratos de empresas fornecedoras, a partir do PNCP e de outros dados públicos, para apresentar o serviço. Para não receber mais, responda "sair" ou escreva para o nosso e-mail.</li>
+<li><b>Anúncios para empresas:</b> podemos enviar à Meta o e-mail e o telefone de contato de empresas fornecedoras, obtidos no PNCP e em outros dados públicos, para mostrar nossos anúncios no Facebook e no Instagram. Eles vão transformados em código (hash), e a Meta não nos informa quem foi encontrado. Quem responde "sair" ou escreve para o nosso e-mail sai também dessas listas.</li></ul>
+<h2>Base legal</h2><p>Usamos os dados para cumprir o contrato com o assinante, para cumprir obrigações legais ligadas aos pagamentos e, na segurança, na contagem de visitas, no contato comercial e nos anúncios para empresas, por legítimo interesse (Lei 13.709/2018, a LGPD, art. 7º). O pixel da Meta depende do seu consentimento, que você pode retirar quando quiser nesta página.</p>
+<h2>Com quem compartilhamos</h2><p>Só com quem faz o serviço funcionar: Supabase (banco de dados, em São Paulo), Mercado Pago e Asaas (pagamentos), Brevo (e-mails de acesso), Bird (caixa de suporte e mensagens a empresas), GitHub (hospedagem do site), Google (letras usadas nas páginas) e Meta (anúncios e, com o seu aceite, a medição deles). Alguns podem tratar dados fora do Brasil. Não vendemos dados pessoais.</p>
+<h2>O que fica no seu navegador</h2><p>O navegador guarda a sua sessão da Área do assinante, por até 30 dias, a origem da visita, a sua escolha sobre a medição de anúncios e, enquanto você paga, o código do PIX. Você pode apagar isso saindo da Área do assinante ou limpando os dados do site.</p>
 <h2>Por quanto tempo</h2><p>Guardamos os dados da conta enquanto ela existir. Registros de pagamento ficam pelo prazo exigido em lei. O link de entrada vale 30 minutos.</p>
 <h2>Seus direitos</h2><p>Você pode pedir confirmação do uso, acesso, correção, portabilidade, informação sobre compartilhamento, oposição e exclusão dos seus dados pelo e-mail <a href="mailto:{CONTATO}">{CONTATO}</a>. Também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>
 <h2>Cadastro de fornecedores</h2><p>A página "Para fornecedores" é de um serviço separado, de intermediação de pedidos de compra. Os dados preenchidos ali servem só para enviar pedidos do seu ramo e região.</p>
-<p class=mu>Versão de 28/12/2026.</p>""", "privacidade.html"))
+<p class=mu>Versão de 29/12/2026.</p>""", "privacidade.html"))
     urls.append(pagina("Termos de uso — Licitações no Radar", "Condições de uso do site e da Área do assinante do Licitações no Radar.", f"""<h1>Termos de uso</h1>
 <p>Ao assinar ou usar o painel, você concorda com estas condições. O serviço é oferecido por {EMPRESA}.</p>
 <h2>O serviço</h2><p>Reunimos editais que estão recebendo propostas no PNCP, organizados por ramo e estado, com filtros, download para Excel e link oficial. É um serviço independente, sem vínculo com o governo ou com o PNCP.</p>

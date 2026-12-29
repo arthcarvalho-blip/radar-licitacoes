@@ -2,7 +2,7 @@
 Uma página por ramo e por ramo+UF com editais abertos de verdade (prévia grátis útil), sitemap e IndexNow.
 Uso: python site/build.py  -> docs/
 """
-import datetime as dt, html, json, math, os, re, shutil, sys, unicodedata
+import datetime as dt, hashlib, html, json, math, os, re, shutil, sys, unicodedata
 
 RAIZ = os.path.join(os.path.dirname(__file__), "..")
 CAT = json.load(open(os.path.join(RAIZ, "gerador", "catalogo.json"), encoding="utf-8"))
@@ -170,6 +170,7 @@ def kit(modelo, caminho, extra="", main=None, indexar=None, refs=None, **v):
         s = re.sub(r"<body[^>]*>", lambda m: m[0] + faixa(refs), s, count=1)
         extra = DATA_JS + f"<script>radarData({json.dumps(refs, ensure_ascii=False)})</script>" + extra
     if caminho == "index.html": s = s.replace("</head>", META_DOMINIO + "</head>", 1)
+    s = s.replace("</head>", f"<script>{JORNADA_INICIO}</script>" + (JORNADA if tem_jornada(caminho) else "") + "</head>", 1)
     s = s.replace("</body>", f"<script>{MOVIMENTO_JS}</script>" + RASTRO + (PIXEL if tem_pixel(caminho) else "") + MP_APARELHO + extra + "</body>")
     p = os.path.join(DOCS, caminho); os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, "w", encoding="utf-8").write(s); return url
@@ -190,6 +191,16 @@ RASTRO = ("<script>(function(){try{if(localStorage.getItem('radar_eu'))return;va
 # Identificador do aparelho para o antifraude do Mercado Pago: cria window.MP_DEVICE_SESSION_ID. Async: não atrasa a página e, se falhar, nada para.
 MP_APARELHO = '<script src="https://www.mercadopago.com/v2/security.js" view="checkout" async></script>'
 FECHADAS = ("painel/", "obrigado", "indisponivel")
+# Acompanhamento de cada visita (29/12, relatorio.html): a chegada sai do <head>, antes de a página terminar de abrir; o resto (tempo, rolagem, cliques,
+# passo do pagamento) vem num arquivo com defer, que não segura a página. No painel e no pedido só a chegada é contada. Para desligar: tirar as duas linhas em kit().
+API_JORNADA = API + "-jornada"
+JORNADA_INICIO = open(os.path.join(KIT, "jornada-inicio.js"), encoding="utf-8").read().replace("__JORNADA__", API_JORNADA).strip()
+JORNADA_JS = open(os.path.join(KIT, "jornada.js"), encoding="utf-8").read()
+JORNADA = f'<script src="/assets/jornada.js?v={hashlib.sha256(JORNADA_JS.encode()).hexdigest()[:8]}" defer></script>'
+VISITAS_JS = r"""
+<script>(function(){var b=document.getElementById('mudar-visitas'),t=document.getElementById('estado-visitas'),f=function(){var d=false;try{d=!!localStorage.getItem('radar_eu')}catch(e){}t.textContent=d?'Desligado neste navegador.':'';b.textContent=d?'Voltar a anotar':'Não anotar minhas visitas neste navegador'};
+b.onclick=function(){try{if(localStorage.getItem('radar_eu'))localStorage.removeItem('radar_eu');else{localStorage.setItem('radar_eu','1');localStorage.removeItem('radar_anuncio');sessionStorage.removeItem('radar_j')}}catch(e){}f()};f()})()</script>"""  # botão da página de privacidade: quem desliga não é contado
+def tem_jornada(caminho): return caminho == "painel/ativar.html" or not caminho.startswith(FECHADAS)
 # Meta (29/12): verificação do domínio na página inicial e pixel só para quem veio de anúncio e aceitou. Fora: painel e pedido (têm link de acesso no endereço) e fornecedores (projeto Elo).
 META_DOMINIO = '<meta name="facebook-domain-verification" content="b9zysjjya7s7yn25zncbbvqyygbi7o">'
 PIXEL = ("<style>#medicao{position:fixed;left:12px;right:12px;bottom:12px;z-index:90;max-width:560px;margin:0 auto;background:#fff;color:#141a26;border:1px solid #dbe2ee;border-radius:14px;padding:14px 16px;box-shadow:0 12px 32px -8px rgba(11,23,51,.35);font:15px/1.45 Inter,system-ui,sans-serif}"
@@ -705,18 +716,19 @@ Entra só o que tem órgão, UF, objeto, link e prazo de propostas ainda aberto 
 <li><b>PIX anual:</b> nome e CPF ou CNPJ, enviados ao Asaas para emitir a cobrança. Eles não ficam no cadastro da sua conta no nosso banco.</li>
 <li><b>Cartão:</b> os dados são digitados no Mercado Pago. Nós não recebemos o número do cartão.</li>
 <li><b>Segurança:</b> um código gerado a partir do endereço de internet (IP) e do e-mail, para limitar tentativas repetidas. O IP não é gravado. Na página de assinatura, o Mercado Pago identifica o aparelho para prevenir fraude.</li>
-<li><b>Contagem de visitas:</b> página aberta, origem da visita e um código que muda todo dia, sem gravar o IP.</li>
+<li id="visitas"><b>Contagem e melhoria do site:</b> em cada visita anotamos as páginas abertas, de onde a visita veio (site ou anúncio), o tipo de aparelho e de navegador, o tempo em cada parte da página, até onde ela foi rolada, os botões e links clicados e em que etapa da assinatura a visita parou. Usamos um código sorteado, que vale só para aquela visita, e outro que muda todo dia. Não gravamos nome, e-mail nem IP nesse registro, e nunca o que você digita. Quem prefere ficar de fora pode desligar aqui: <button type="button" id="mudar-visitas">Não anotar minhas visitas neste navegador</button> <span id="estado-visitas" role="status"></span></li>
+<li><b>Anúncio que trouxe a assinatura:</b> quando você inicia uma assinatura ou gera um PIX, guardamos o número dela junto do anúncio ou site que trouxe você, para saber quais anúncios funcionam. Esse registro não aponta para as páginas que você visitou.</li>
 <li id="medicao-anuncios"><b>Medição de anúncios:</b> se você chega por um anúncio nosso no Facebook ou no Instagram, perguntamos se podemos usar o pixel da Meta. Só se você aceitar, a Meta recebe dados da visita, como páginas abertas, endereço IP, navegador e se a assinatura foi iniciada ou paga, e pode gravar cookies. Não enviamos o que você digita nos formulários. <span id="estado-medicao"></span> <button type="button" id="mudar-medicao" hidden>Desligar a medição</button></li>
 <li><b>Suporte:</b> as mensagens que você nos envia, para responder.</li>
 <li><b>Contato comercial com empresas:</b> nome, telefone, e-mail e contratos de empresas fornecedoras, a partir do PNCP e de outros dados públicos, para apresentar o serviço. Para não receber mais, responda "sair" ou escreva para o nosso e-mail.</li>
 <li><b>Anúncios para empresas:</b> podemos enviar à Meta o e-mail e o telefone de contato de empresas fornecedoras, obtidos no PNCP e em outros dados públicos, para mostrar nossos anúncios no Facebook e no Instagram. Eles vão transformados em código (hash), e a Meta não nos informa quem foi encontrado. Quem responde "sair" ou escreve para o nosso e-mail sai também dessas listas.</li></ul>
-<h2>Base legal</h2><p>Usamos os dados para cumprir o contrato com o assinante, para cumprir obrigações legais ligadas aos pagamentos e, na segurança, na contagem de visitas, no contato comercial e nos anúncios para empresas, por legítimo interesse (Lei 13.709/2018, a LGPD, art. 7º). O pixel da Meta depende do seu consentimento, que você pode retirar quando quiser nesta página.</p>
+<h2>Base legal</h2><p>Usamos os dados para cumprir o contrato com o assinante, para cumprir obrigações legais ligadas aos pagamentos e, na segurança, na contagem e melhoria do site, no contato comercial e nos anúncios para empresas, por legítimo interesse (Lei 13.709/2018, a LGPD, art. 7º). O pixel da Meta depende do seu consentimento, que você pode retirar quando quiser nesta página.</p>
 <h2>Com quem compartilhamos</h2><p>Só com quem faz o serviço funcionar: Supabase (banco de dados, em São Paulo), Mercado Pago e Asaas (pagamentos), Brevo (e-mails de acesso), Bird (caixa de suporte e mensagens a empresas), GitHub (hospedagem do site), Google (letras usadas nas páginas) e Meta (anúncios e, com o seu aceite, a medição deles). Alguns podem tratar dados fora do Brasil. Não vendemos dados pessoais.</p>
-<h2>O que fica no seu navegador</h2><p>O navegador guarda a sua sessão da Área do assinante, por até 30 dias, a origem da visita, a sua escolha sobre a medição de anúncios e, enquanto você paga, o código do PIX. Você pode apagar isso saindo da Área do assinante ou limpando os dados do site.</p>
-<h2>Por quanto tempo</h2><p>Guardamos os dados da conta enquanto ela existir. Registros de pagamento ficam pelo prazo exigido em lei. O link de entrada vale 30 minutos.</p>
+<h2>O que fica no seu navegador</h2><p>O navegador guarda a sua sessão da Área do assinante, por até 30 dias, a origem e o código da visita, enquanto a aba estiver aberta, a marca de que você já veio, o último anúncio nosso em que você clicou, válido por até 30 dias, as suas escolhas sobre medição e, enquanto você paga, o código do PIX. Você pode apagar isso saindo da Área do assinante ou limpando os dados do site.</p>
+<h2>Por quanto tempo</h2><p>Guardamos os dados da conta enquanto ela existir. Registros de pagamento ficam pelo prazo exigido em lei. O registro detalhado das visitas é apagado depois de 180 dias. O link de entrada vale 30 minutos.</p>
 <h2>Seus direitos</h2><p>Você pode pedir confirmação do uso, acesso, correção, portabilidade, informação sobre compartilhamento, oposição e exclusão dos seus dados pelo e-mail <a href="mailto:{CONTATO}">{CONTATO}</a>. Também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>
 <h2>Cadastro de fornecedores</h2><p>A página "Para fornecedores" é de um serviço separado, de intermediação de pedidos de compra. Os dados preenchidos ali servem só para enviar pedidos do seu ramo e região.</p>
-<p class=mu>Versão de 29/12/2026.</p>""", "privacidade.html"))
+<p class=mu>Versão de 29/12/2026.</p>""" + VISITAS_JS, "privacidade.html"))
     urls.append(pagina("Termos de uso — Licitações no Radar", "Condições de uso do site e da Área do assinante do Licitações no Radar.", f"""<h1>Termos de uso</h1>
 <p>Ao assinar ou usar o painel, você concorda com estas condições. O serviço é oferecido por {EMPRESA}.</p>
 <h2>O serviço</h2><p>Reunimos editais que estão recebendo propostas no PNCP, organizados por ramo e estado, com filtros, download para Excel e link oficial. É um serviço independente, sem vínculo com o governo ou com o PNCP.</p>
@@ -761,6 +773,8 @@ if(/^[a-z]+$/.test(r)&&volta){{volta.href='{BASE}/'+r+'/'+(/^[a-z]{{2}}$/.test(u
 </script>""")
     paginas_assinatura(dados, refs)
     shutil.copy(os.path.join(RAIZ, "site", "acessos.html"), os.path.join(DOCS, "acessos.html"))  # painel de acessos (fora do sitemap, noindex)
+    shutil.copy(os.path.join(RAIZ, "site", "relatorio.html"), os.path.join(DOCS, "relatorio.html"))  # relatório das visitas (só com a chave)
+    os.makedirs(os.path.join(DOCS, "assets"), exist_ok=True); open(os.path.join(DOCS, "assets", "jornada.js"), "w", encoding="utf-8").write(JORNADA_JS)
     open(os.path.join(DOCS, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
     open(os.path.join(DOCS, "sitemap.xml"), "w", encoding="utf-8").write(
         '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +

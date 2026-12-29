@@ -7,7 +7,7 @@ import datetime as dt, json, os, random, sys, time, urllib.error, urllib.request
 
 PASTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "prospeccao")
 POR_DIA = 30
-DE = "+553391933470"  # WhatsApp do Arthur conectado no Bird (coexistência)
+NUMERO = os.path.expanduser("~/.radar/whatsapp.numero")  # remetente conectado no Bird (+55...), só no PC, nunca no git
 MODELO = "radar_editais_ramo"
 BRT = dt.timezone(dt.timedelta(hours=-3))
 
@@ -25,10 +25,10 @@ def log(msg):
     open(os.path.join(PASTA, "whatsapp-log.txt"), "a", encoding="utf-8").write(linha + "\n")
 
 
-def enviar(chave, item):
+def enviar(chave, de, item):
     regiao = chave.split("_")[1] if chave.count("_") >= 2 else "us1"  # bk_us1_... -> us1
     par = dict(item["parameters"], button_url=item["parameters"]["button_url"].split("?")[0] + "?utm_source=whatsapp")  # painel de acessos separa a origem
-    corpo = {"to": item["to"], "from": DE, "template": {"slug": MODELO, "language": "pt-BR", "parameters": par}}
+    corpo = {"to": item["to"], "from": de, "template": {"slug": MODELO, "language": "pt-BR", "parameters": par}}
     req = urllib.request.Request(f"https://{regiao}.platform.bird.com/v1/whatsapp/messages", data=json.dumps(corpo).encode(),
                                  method="POST", headers={"Authorization": f"Bearer {chave}", "Content-Type": "application/json",
                                                          "Idempotency-Key": f"radar-wa/{item['to']}"})
@@ -42,6 +42,8 @@ def main():
     kp = os.path.expanduser("~/.radar/bird.key")
     if not os.path.exists(kp): return log("sem chave em ~/.radar/bird.key: nada enviado")
     chave = open(kp, encoding="utf-8-sig").read().strip()  # Bloco de Notas pode gravar BOM
+    if not os.path.exists(NUMERO): return log("sem número em ~/.radar/whatsapp.numero: nada enviado")
+    de = open(NUMERO, encoding="utf-8-sig").read().strip()
     lista = json.load(open(os.path.join(PASTA, "whatsapp-envio.json"), encoding="utf-8"))
     ep = os.path.join(PASTA, "whatsapp-enviados.json")
     enviados = json.load(open(ep, encoding="utf-8")) if os.path.exists(ep) else {}
@@ -49,7 +51,7 @@ def main():
     fila = faltam(lista, enviados, hoje)
     for i, item in enumerate(fila):
         try:
-            mid = enviar(chave, item)
+            mid = enviar(chave, de, item)
             enviados[item["to"]] = {"dia": hoje, "id": mid, "empresa": item["parameters"]["empresa"]}
             json.dump(enviados, open(ep, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
             log(f"ok {item['to']} {item['parameters']['empresa']}")

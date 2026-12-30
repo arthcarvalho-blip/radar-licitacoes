@@ -204,8 +204,8 @@ b.onclick=function(){try{if(localStorage.getItem('radar_eu'))localStorage.remove
 def tem_jornada(caminho): return caminho in ("painel/ativar.html", "pix-30-dias.html") or not caminho.startswith(FECHADAS)
 # Meta (29/12): verificação do domínio na página inicial e pixel só para quem veio de anúncio e aceitou. Fora: painel e pedido (têm link de acesso no endereço) e fornecedores (projeto Elo).
 META_DOMINIO = '<meta name="facebook-domain-verification" content="b9zysjjya7s7yn25zncbbvqyygbi7o">'
-PIXEL = ("<style>#medicao{position:fixed;left:12px;right:12px;bottom:12px;z-index:90;max-width:560px;margin:0 auto;background:#fff;color:#141a26;border:1px solid #dbe2ee;border-radius:14px;padding:14px 16px;box-shadow:0 12px 32px -8px rgba(11,23,51,.35);font:15px/1.45 Inter,system-ui,sans-serif}"
-    "#medicao p{margin:0 0 10px;color:inherit}#medicao a{color:#1f5eff}#medicao div{display:flex;gap:10px}#medicao button{flex:1;min-height:44px;font:700 15px Inter,system-ui,sans-serif;border:1.5px solid #1f5eff;border-radius:999px;background:#fff;color:#1f5eff;cursor:pointer}</style>"
+PIXEL = ("<style>#medicao{position:fixed;left:12px;right:12px;bottom:12px;z-index:90;max-width:560px;margin:0 auto;background:#fff;color:#141a26;border:1px solid #dbe2ee;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 12px 32px -8px rgba(11,23,51,.35);font:13px/1.35 Inter,system-ui,sans-serif}"
+    "#medicao[hidden]{display:none}#medicao p{margin:0;flex:1;color:inherit}#medicao a{color:#1f5eff}#medicao div{display:flex;gap:8px}#medicao button{min-height:44px;padding:0 12px;font:700 13px Inter,system-ui,sans-serif;border:1.5px solid #1f5eff;border-radius:999px;background:#fff;color:#1f5eff;cursor:pointer}</style>"
     "<script>" + open(os.path.join(KIT, "pixel.js"), encoding="utf-8").read() + "</script>")
 def tem_pixel(caminho): return caminho == "painel/ativar.html" or not caminho.startswith(FECHADAS + ("fornecedores",))
 
@@ -327,6 +327,9 @@ def prazo_curto(l):
     return bool(l["fim_propostas"]) and (dt.date.fromisoformat(l["fim_propostas"][:10]) - dt.date.fromisoformat(HOJE_ISO)).days < 5
 
 
+def vence_em_7(l): return bool(l["fim_propostas"]) and (dt.date.fromisoformat(l["fim_propostas"][:10]) - dt.date.fromisoformat(HOJE_ISO)).days <= 7
+
+
 def numero(l):
     """'76175884000187-1-000544/2026' -> '544/2026': sequencial e ano do registro no PNCP, que diferenciam dois editais do mesmo órgão."""
     m = re.search(r"-(\d+)/(\d{4})$", l["id"])
@@ -344,7 +347,7 @@ def cartoes(linhas, ramo, n=10):
     limite = (dt.date.fromisoformat(HOJE_ISO) + dt.timedelta(days=1)).isoformat() + "T12:00"
     familia = [l for l in vivos if so_familia(l, ramo)]; vivos = [l for l in vivos if not so_familia(l, ramo)]
     curtos = [l for l in vivos if prazo_curto(l)]
-    folga = [l for l in vivos if not prazo_curto(l)][:n - min(len(curtos), n // 2)]
+    folga = sorted((l for l in vivos if not prazo_curto(l)), key=vence_em_7)[:n - min(len(curtos), n // 2)]  # "Dá tempo" abre com quem tem mais de 7 dias
     reserva = min(sum(1 for l in curtos if l["fim_propostas"] and l["fim_propostas"] <= limite), 120)
     out, n_curtos = [], n - len(folga)
     curtos, familia = curtos[:n_curtos + reserva], familia[:max(0, n_curtos - len(curtos))]

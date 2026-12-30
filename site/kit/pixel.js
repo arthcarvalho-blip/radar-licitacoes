@@ -23,9 +23,11 @@
   };
   function aviso(){
     var d=document.createElement('div'); d.id='medicao'; d.setAttribute('role','region'); d.setAttribute('aria-label','Medição de anúncios');
-    d.innerHTML='<p>Podemos usar o pixel da Meta para saber se este anúncio funcionou? O site abre igual se você recusar. <a href="/privacidade.html#medicao-anuncios">Entenda</a></p><div><button type="button" data-v="nao">Recusar</button><button type="button" data-v="sim">Aceitar</button></div>';
+    d.innerHTML='<p>Podemos medir este anúncio com o pixel da Meta? <a href="/privacidade.html#medicao-anuncios">Entenda</a></p><div><button type="button" data-v="nao">Recusar</button><button type="button" data-v="sim">Aceitar</button></div>';
     d.onclick=function(ev){var v=ev.target.getAttribute&&ev.target.getAttribute('data-v'); if(!v)return; por(L,K,v); d.remove(); v==='sim'?liga():fila=[]};
     document.body.appendChild(d);
+    // enquanto a pessoa digita, o aviso sai da frente do formulário
+    document.addEventListener('focusin',function(ev){d.hidden=/^(INPUT|SELECT|TEXTAREA)$/.test(ev.target.tagName)}); document.addEventListener('focusout',function(){d.hidden=false});
   }
   var m=/^\/([a-z]+)\/(?:([a-z]{2})\.html)?$/.exec(location.pathname);
   if(m&&m[1]!=='painel') radarEvento('ViewContent',{content_category:m[1],content_name:m[1]+(m[2]?'-'+m[2]:'')});

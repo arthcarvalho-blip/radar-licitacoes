@@ -183,9 +183,11 @@ async function criarPix(req: Request, admin: boolean) {
     const qr = await asaas("GET", `/payments/${encodeURIComponent(pg.id)}/pixQrCode`);
     if (!qr.encodedImage || !qr.payload) throw new Error("qr_vazio");
     await registrar(`checkout_${plano.tipo}`, { pid: pg.id, pedido: String(ped.id) }, amb);
-    // Código de entrada: só para e-mail que ainda não tem conta. Fica no navegador que gerou o PIX; o banco guarda o hash. Quem já tem conta entra só pelo link no e-mail.
+    // Código de entrada: só para e-mail sem conta ou com conta nunca usada (o botão Assinar já cria a conta, e o cartão recusado vem parar aqui).
+    // Fica no navegador que gerou o PIX; o banco guarda o hash. Quem já entrou ou já pagou alguma vez entra só pelo link no e-mail.
     let entrada: string | undefined;
-    if (!conta) {
+    const [usada] = conta ? await sql`select 1 from radar.contas c where c.id=${conta.id} and not (${nuncaUsada(sql, ped.id)})` : [];
+    if (!usada) {
       entrada = hex(crypto.getRandomValues(new Uint8Array(32)));
       await sql`insert into radar.eventos (id, tipo, corpo, processado) values (${`entrada-pix:${ped.id}`}, 'entrada_pix', ${sql.json({ hash: await sha(entrada) })}, true)`;
     }
@@ -253,8 +255,12 @@ async function status(url: URL) {
   return json({ estado, conta_pronta: estado === "pago" && !!p.conta_id });
 }
 
+// Conta (c) sem login, sem e-mail confirmado, sem acesso de teste e sem outro pedido que já tenha sido pago. Assinatura só iniciada ou com cartão recusado não conta como uso.
+const nuncaUsada = (q: any, pedido: unknown) => q`c.ultimo_login is null and not c.email_verificado and not exists (select 1 from radar.testes t where t.conta_id=c.id)
+  and not exists (select 1 from radar.pedidos o where o.conta_id=c.id and o.id<>${String(pedido)} and coalesce(o.status_pagamento,'') not in ('pending','in_process','rejected','cancelled','expired'))`;
+
 // Depois de pago, o navegador que gerou o PIX entra sem esperar o e-mail. Quem digita o e-mail de outra pessoa não pode entrar na conta dela:
-// só vale com o código guardado nesse navegador, uma vez, em até ENTRADA_MIN minutos, em conta que nasceu deste pagamento e nunca teve login.
+// só vale com o código guardado nesse navegador, uma vez, em até ENTRADA_MIN minutos, em conta que nunca teve login nem outro pagamento aprovado (nuncaUsada).
 // O primeiro login pelo link do e-mail derruba esta sessão (email_verificado, na função radar).
 async function entrarPix(req: Request) {
   const b = await req.json().catch(() => ({})), id = String(b?.pedido_id ?? ""), token = String(b?.token ?? ""), entrada = String(b?.entrada ?? "");
@@ -264,8 +270,7 @@ async function entrarPix(req: Request) {
   const feita = await sql.begin(async (tx: any) => {
     const [p] = await tx`select p.id, p.conta_id, p.ambiente from radar.pedidos p join radar.contas c on c.id=p.conta_id
       where p.id=${id} and p.token::text=${token} and p.gateway='asaas' and p.estado='pago' and p.status_pagamento='approved' and p.validade > now()
-        and c.criado >= p.criado and not c.email_verificado
-        and not exists (select 1 from radar.pedidos o where o.conta_id=c.id and o.id<>p.id) and not exists (select 1 from radar.assinaturas a where a.conta_id=c.id)`;
+        and ${nuncaUsada(tx, id)}`;
     if (!p) return false;
     const [cod] = await tx`delete from radar.eventos where id=${`entrada-pix:${p.id}`} and corpo->>'hash'=${hash} and recebido > now() - ${ENTRADA_MIN + " minutes"}::interval returning id`; // apagar é o uso único
     if (!cod) return false;

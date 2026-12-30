@@ -66,6 +66,7 @@ for o, sinal in (("fornecimento de vale-alimentação, por meio de cartão eletr
                  ("AQUISIÇÃO DE GÊNEROS ALIMENTÍCIOS DO TIPO RAÇÃO PARA EQUÍDEOS", "baixo"), ("SERVIÇOS DE TRANSPORTE, CARGA, DESCARGA E CONSERVAÇÃO DOS GÊNEROS ALIMENTÍCIOS", "excluido"),
                  ("apoio operacional à alimentação escolar, com dedicação exclusiva de mão de obra (cozinheiras)", "excluido"), ("geladeira industrial para armazenamento e conservação de gêneros alimentícios", "baixo"),
                  ("AQUISIÇÃO DE EMBALAGENS PARA ACONDICIONAMENTO E DISTRIBUIÇÃO DE ALIMENTOS", "baixo"), ("Aquisição de utensílios de cozinha para a alimentação escolar", "excluido"),
+                 ("02 câmaras frias conjugadas, destinadas ao armazenamento de gêneros alimentícios da merenda escolar", "excluido"), ("utensílios destinados à composição do Kit Merenda Escolar, compreendendo copo e prato", "excluido"),
                  ("cestas básicas destinadas à concessão do benefício eventual de auxílio-alimentação", "alto"), ("fornecimento, transporte e distribuição de gêneros alimentícios", "alto"),
                  ("GÊNEROS ALIMENTÍCIOS, UTENSÍLIOS DE COPA E COZINHA E EPI", "alto"), ("agricultura familiar, priorizando-se os assentamentos da reforma agrária", "alto"),
                  ("PÃES E HORTIFRUTI, MEDIANTE TICKETS DO PROGRAMA VALE-FEIRA", "alto"), ("serviços de alimentação escolar, com fornecimento de gêneros alimentícios, mão de obra e utensílios", "alto")):

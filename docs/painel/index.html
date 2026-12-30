@@ -17,6 +17,7 @@
 <meta property="og:url" content="https://licitacoesnoradar.com.br/painel/">
 <meta name="twitter:card" content="summary">
 <link rel="icon" type="image/svg+xml" href="https://licitacoesnoradar.com.br/favicon.svg">
+<link rel="preconnect" href="https://sxezivabvpxklaiwkxgy.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap"></noscript>
@@ -239,7 +240,7 @@ body:has(.abas:not([hidden])) .site-footer{padding-bottom:110px}
 <button type="button" data-v="conta"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg>Conta</button></nav>
 <div class="vivo" id="vivo" hidden><i></i><span id="info"></span></div></div></header>
 <main id="conteudo" tabindex="-1" style="outline:0"><div class="wrap">
-<section id="s-carga" class="car esc"><div class="rad"><svg viewBox="0 0 400 400" aria-hidden="true"><circle class="an f" cx="200" cy="200" r="198"/><circle class="an" cx="200" cy="200" r="120"/><circle class="an" cx="200" cy="200" r="50"/></svg><div class="var"></div></div><p class="mu" role="status">Abrindo seus editais…</p></section>
+<section id="s-carga" class="car esc"><div class="rad"><svg viewBox="0 0 400 400" aria-hidden="true"><circle class="an f" cx="200" cy="200" r="198"/><circle class="an" cx="200" cy="200" r="120"/><circle class="an" cx="200" cy="200" r="50"/></svg><div class="var"></div></div><p class="mu" id="cg-t" role="status">Abrindo seus editais…</p><button type="button" class="bt pri" id="cg-b" hidden>Tentar de novo</button></section>
 
 <section id="s-entrar" class="ent esc" hidden><div><p class="eye">Área do assinante</p><h1>Entre no <span class="hl">seu radar</span></h1><p class="mu">Sem senha: digite o e-mail da assinatura e enviamos um link de acesso.</p>
 <form id="fl"><label class="cp">Seu e-mail<input id="le" type="email" required autocomplete="email" placeholder="voce@empresa.com.br"></label><button class="bt pri">Receber link de acesso</button><p id="lm" role="status"></p></form>
@@ -284,7 +285,7 @@ body:has(.abas:not([hidden])) .site-footer{padding-bottom:110px}
 <aside class="pn prox rsm"><p class="eye">Sua busca</p><div id="rsm"></div><button class="bt pri" id="bsal">Salvar e ver o que serve</button><p id="mprod" role="alert"></p></aside></form></section>
 
 <section id="s-conta" hidden><div class="cb esc"><div><p class="eye">Área do assinante</p><h1>Minha conta</h1></div></div><div class="dois" style="align-items:start"><div class="pn"><h2 style="margin-bottom:8px">Acesso</h2><div id="cinfo"></div><div class="av"><button type="button" class="bt" id="canc" hidden>Cancelar renovação</button><button type="button" class="bt" id="sair">Sair</button></div><p id="cm" role="status" style="margin-top:12px"></p></div>
-<div class="pn"><h2 style="margin-bottom:8px" id="ptit">Pagamentos</h2><div id="pags"></div><h2 style="margin:26px 0 8px">Ajuda</h2><p class="mu">Fale com a gente: <a href="mailto:contato@editaisnoradar.com.br">contato@editaisnoradar.com.br</a>. Resposta em até 1 dia útil.</p></div></div></section>
+<div class="pn"><h2 style="margin-bottom:8px" id="ptit">Pagamentos</h2><div id="pags"></div><h2 style="margin:26px 0 8px">Ajuda</h2><p class="mu">Fale com a gente: <a style="display:inline-block;padding:4px 0" href="mailto:contato@editaisnoradar.com.br">contato@editaisnoradar.com.br</a>. Resposta em até 1 dia útil.</p></div></div></section>
 </div></main>
 <footer class="site-footer"><div class="radar" aria-hidden="true"></div><div class="wrap">
 <div class="rd">
@@ -333,9 +334,11 @@ const curto=v=>{const f=(x,u)=>'R$ '+x.toLocaleString('pt-BR',{maximumFractionDi
 const ic=n=>'<svg class="ico" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
 // prazos: o PNCP informa a hora de Brasília, sem fuso; tudo aqui é conta de calendário
 const SEM=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
-const agoraBR=()=>new Date(Date.now()-3*36e5).toISOString(), sem=f=>SEM[new Date(f.slice(0,10)+'T12:00Z').getUTCDay()], dm=f=>f.slice(8,10)+'/'+f.slice(5,7);
+let agT=0, agS='', hjS='', hjN=0; // a hora e o dia de hoje são pedidos milhares de vezes por tela: guarda por 1 segundo
+const agoraBR=()=>{const n=Date.now(); if(n-agT>1e3||n<agT){agT=n; agS=new Date(n-3*36e5).toISOString()} return agS}, hojeN=()=>{const h=agoraBR().slice(0,10); if(h!==hjS){hjS=h; hjN=Date.parse(h); diaN.clear()} return hjN}, diaN=new Map();
+const sem=f=>SEM[new Date(f.slice(0,10)+'T12:00Z').getUTCDay()], dm=f=>f.slice(8,10)+'/'+f.slice(5,7);
 const hora=f=>{const h=+f.slice(11,13), m=f.slice(14,16); return h+'h'+(m&&m!=='00'?m:'')}, quando=f=>f?sem(f)+', '+dm(f)+', '+hora(f):'não informado';
-const dias=f=>Math.round((Date.parse(f.slice(0,10))-Date.parse(agoraBR().slice(0,10)))/864e5), falta=f=>{const d=dias(f);return d<0?'encerrado':d===1&&f.slice(11,16)==='00:00'?'à meia-noite de hoje':d===0?'encerra hoje':d===1?'encerra amanhã':'em '+d+' dias'};
+const dias=f=>{const h=hojeN(), k=f.slice(0,10); let d=diaN.get(k); if(d===undefined)diaN.set(k,d=Math.round((Date.parse(k)-h)/864e5)); return d}, falta=f=>{const d=dias(f);return d<0?'encerrado':d===1&&f.slice(11,16)==='00:00'?'à meia-noite de hoje':d===0?'encerra hoje':d===1?'encerra amanhã':'em '+d+' dias'};
 const pz=f=>'<span class="pz'+(dias(f)<=2?' q':'')+'">'+falta(f)+'</span>', dia=s=>s?new Date(s).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'}):'—';
 // órgãos chegam em maiúsculas e sem acento: só a exibição muda, com as listas usadas nas páginas do site
 const AC={"municipio": "Município", "municipios": "Municípios", "sao": "São", "camara": "Câmara", "fundacao": "Fundação", "educacao": "Educação", "associacao": "Associação", "saude": "Saúde", "administracao": "Administração", "colegio": "Colégio", "penitenciaria": "Penitenciária", "consorcio": "Consórcio", "servico": "Serviço", "servicos": "Serviços", "agua": "Água", "aguas": "Águas", "exercito": "Exército", "assistencia": "Assistência", "autonomo": "Autônomo", "ciencia": "Ciência", "ciencias": "Ciências", "regiao": "Região", "ministerio": "Ministério", "ceara": "Ceará", "justica": "Justiça", "publico": "Público", "publica": "Pública", "publicos": "Públicos", "publicas": "Públicas", "goias": "Goiás", "jose": "José", "pais": "País", "aeronautica": "Aeronáutica", "seguranca": "Segurança", "medio": "Médio", "comunitaria": "Comunitária", "gestao": "Gestão", "espirito": "Espírito", "maranhao": "Maranhão", "previdencia": "Previdência", "policia": "Polícia", "multifinalitario": "Multifinalitário", "imoveis": "Imóveis", "transito": "Trânsito", "agencia": "Agência", "joao": "João", "piaui": "Piauí", "inovacao": "Inovação", "esperanca": "Esperança", "conceicao": "Conceição", "agropecuaria": "Agropecuária", "extensao": "Extensão", "superintendencia": "Superintendência", "sustentavel": "Sustentável", "regulacao": "Regulação", "quimica": "Química", "fisica": "Física", "licitacoes": "Licitações", "infancia": "Infância", "adolescencia": "Adolescência", "crianca": "Criança", "guimaraes": "Guimarães", "policlinica": "Policlínica", "tecnico": "Técnico", "tecnologico": "Tecnológico", "tecnologica": "Tecnológica", "cientifico": "Científico", "cientifica": "Científica", "pericia": "Perícia", "industria": "Indústria", "comercio": "Comércio", "agricola": "Agrícola", "habitacao": "Habitação", "comunicacao": "Comunicação", "informacao": "Informação", "matematica": "Matemática", "eletronica": "Eletrônica", "eletrica": "Elétrica", "eletricas": "Elétricas", "energetica": "Energética", "logistica": "Logística", "historico": "Histórico", "artistico": "Artístico", "amazonia": "Amazônia", "rondonia": "Rondônia", "paraiba": "Paraíba", "para": "Pará", "amapa": "Amapá", "brasilia": "Brasília", "florianopolis": "Florianópolis", "goiania": "Goiânia", "belem": "Belém", "vitoria": "Vitória", "antonio": "Antônio", "sebastiao": "Sebastião", "ines": "Inês", "luis": "Luís", "tres": "Três", "repressao": "Repressão", "divisao": "Divisão", "estancia": "Estância", "turistica": "Turística", "hidraulica": "Hidráulica", "economico": "Econômico", "economica": "Econômica", "orcamento": "Orçamento", "financas": "Finanças", "obstetricia": "Obstetrícia", "odontologia": "Odontologia", "fonoaudiologia": "Fonoaudiologia", "contabeis": "Contábeis", "instituicao": "Instituição", "patrimonio": "Patrimônio", "eleicoes": "Eleições", "conservacao": "Conservação", "reabilitacao": "Reabilitação", "alimentacao": "Alimentação", "nutricao": "Nutrição", "acao": "Ação", "acoes": "Ações", "promocao": "Promoção", "protecao": "Proteção", "participacao": "Participação", "construcao": "Construção", "operacoes": "Operações", "aviacao": "Aviação", "navegacao": "Navegação", "doacao": "Doação", "fe": "Fé", "fabrica": "Fábrica", "botanico": "Botânico", "zoologico": "Zoológico", "juridico": "Jurídico", "juridica": "Jurídica", "judiciario": "Judiciário", "legislacao": "Legislação", "clinicas": "Clínicas", "integracao": "Integração", "gloria": "Glória", "custodia": "Custódia"}, SG=new Set(["AC", "AL", "AM", "AMAJE", "AP", "ARCON", "BA", "CE", "CEM", "CETESB", "CIM", "CIS", "CISI", "DF", "DNIT", "EBSERH", "EMBRAPA", "ES", "ESP", "FMAS", "FME", "FMS", "FUNAI", "GO", "IBAMA", "IBGE", "ICMBIO", "IF", "IFAL", "II", "III", "INSS", "ITEP", "IV", "MA", "MG", "MS", "MT", "PA", "PB", "PE", "PI", "PR", "PRODESP", "RJ", "RN", "RO", "RR", "RS", "S/A", "SA", "SAAE", "SC", "SE", "SEBRAE", "SENAC", "SENAI", "SESC", "SESI", "SP", "TO", "UF", "UFJF", "UO"]), PEQ=new Set(["A", "AO", "AOS", "AS", "COM", "DA", "DAS", "DE", "DO", "DOS", "E", "EM", "NA", "NO", "O", "PARA", "POR"]);
@@ -345,9 +348,16 @@ function nome(s,cid){if(!s||s!==s.toUpperCase())return s||'';
   let r=s.replace(/\bDO PARA\b/g,'DO PARÁ').split(/\s+/).map(p).join(' '); const a=norm(r), k=cid&&a.length===r.length?(' '+a+' ').indexOf(' '+norm(cid)+' '):-1; return k<0?r:r.slice(0,k)+cid+r.slice(k+cid.length)}
 const SELO={todo:'Só ME e EPP',em_parte:'Parte para ME e EPP',aberto:'Aberto a todas'}, ITEM={exclusivo:'só ME e EPP',cota:'cota para ME e EPP',subcontratacao:'subcontratação de ME e EPP'};
 const MOT={produto:'Não vendo esse produto',distancia:'Fica longe',valor:'Valor não compensa',prazo:'Prazo curto',documentos:'Faltam documentos',outro:'Outro motivo'};
-const chama=(acao,corpo,par)=>fetch(API+'?acao='+acao+(par||''),{method:corpo?'POST':'GET',headers:{'content-type':'application/json','x-radar-sessao':ses},body:corpo?JSON.stringify(corpo):undefined}).then(async r=>({st:r.status,...await r.json().catch(()=>({}))})).catch(()=>({st:0,mensagem:'Falha de conexão.'}));
+const prazoRede=ms=>window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(ms):undefined;
+const chama=(acao,corpo,par)=>fetch(API+'?acao='+acao+(par||''),{signal:prazoRede(30000),method:corpo?'POST':'GET',headers:{'content-type':'application/json','x-radar-sessao':ses},body:corpo?JSON.stringify(corpo):undefined}).then(async r=>({st:r.status,...await r.json().catch(()=>({}))})).catch(()=>({st:0,mensagem:'Falha de conexão.'}));
 const marca=l=>(M[l.id]||{}).marca, aberto=l=>(l.fim_propostas||'')>agoraBR().slice(0,16);
 function guarda(){try{ses?localStorage.setItem('radar_sessao',ses):localStorage.removeItem('radar_sessao')}catch(e){}}
+const insiste=async a=>{const r=await chama(a); if(r.st&&r.st<500)return r; await new Promise(k=>setTimeout(k,1200)); return chama(a)}; // só para leitura: uma falha passageira não derruba o painel
+/* cópia da última lista neste aparelho: o painel abre com ela enquanto a nova chega. Só vale para a mesma entrada e some ao sair */
+const CP='/painel/lista-guardada'; let ULT=null, em=0, gt=0;
+async function copia(v){try{const k=await caches.open('radar-painel'); if(v===null)return void await k.delete(CP); if(v)return void await k.put(CP,new Response(JSON.stringify(v)));
+  const r=await k.match(CP), x=r&&await r.json(); return x&&x.s===ses&&Date.now()-x.em<3*864e5&&new Date(x.d.validade)>new Date()?x:null}catch(e){return null}}
+const guardaCopia=()=>{clearTimeout(gt); gt=setTimeout(()=>{if(ses&&ULT)copia({s:ses,em,d:ULT,c:C})},800)}, esquece=()=>{clearTimeout(gt); ULT=null; return copia(null)};
 function foco(){try{localStorage.setItem('radar_foco',JSON.stringify({r:F.r,u:F.u}))}catch(e){}}
 
 /* telas */
@@ -444,7 +454,8 @@ function desenha(){const n=L.filter(l=>aberto(l)&&marca(l)==='vou_disputar').len
 /* gaveta do edital: itens que a empresa vende com a conta da sobra, regras lidas do edital e documentos */
 async function abre(id){const l=porId.get(id); if(!l)return; if($('fch').hidden){volta=document.activeElement;history.pushState({t:tela},'',location.href)}
   $('tos').hidden=true; $('fundo').hidden=$('fch').hidden=false; document.body.style.overflow='hidden'; l._tab='itens'; ficha(l); $('fch').focus();
-  if(l.n_itens==null||l._it&&l._f!==undefined)return; const q='&id='+encodeURIComponent(id), [r,f]=await Promise.all([chama('itens',null,q),temPerfil?chama('ficha',null,q):null]);
+  if(l.n_itens==null||l._it&&l._f!==undefined)return; if(l._er){l._er=false;ficha(l)} const q='&id='+encodeURIComponent(id), [r,f]=await Promise.all([chama('itens',null,q),temPerfil?chama('ficha',null,q):null]);
+  if(!r.ok&&r.st!==404){l._er=true; if(!$('fch').hidden&&$('fch').dataset.id===id)ficha(l); return} // falha de conexão não é edital sem itens
   l._it=r.ok?r.itens:[]; l._f=f&&f.ok?{...f,custos:new Map(f.custos.map(c=>[c.n,c]))}:null; if(!$('fch').hidden&&$('fch').dataset.id===id)ficha(l)}
 const cb=(t,n=150)=>{t=String(t||'').trim(); return t.length<=n+20?esc(t):'<details><summary>'+esc(t.slice(0,n).replace(/\s+\S*$/,''))+'… <u>ver tudo</u></summary>'+esc(t)+'</details>'};
 function ficha(l){const m=marca(l), i=esc(l.id), e=$('fch'), y=e.dataset.id===l.id&&e.querySelector('.co')?e.querySelector('.co').scrollTop:0, f=l._f; e.dataset.id=l.id;
@@ -453,7 +464,7 @@ function ficha(l){const m=marca(l), i=esc(l.id), e=$('fch'), y=e.dataset.id===l.
   e.innerHTML='<header><span class="mu peq">Edital '+i+'</span><button type="button" class="bt fx" data-fecha aria-label="Fechar">✕</button></header><div class="co"><div class="bd"><span>'+ic(l.ramos[0])+esc(l.ramos.map(r=>NR[r]).join(' + '))+'</span>'+selo(l)+'</div><h2>'+esc(l._o)+'</h2><p class="mu">'+esc(l.municipio)+'/'+esc(l.uf)+'</p>'+porque(l)
   +'<div class="fa"><div class="d"><p><span>Envie a proposta até</span><b>'+quando(l.fim_propostas)+'</b></p>'+pz(l.fim_propostas)+'</div><div><span>Valor estimado</span><b>'+(l.valor_estimado?brl(l.valor_estimado):'não informado')+'</b></div><div><span>Modalidade</span><b>'+esc(l.modalidade||'não informada')+'</b></div></div>'
   +'<div class="lks">'+(l.link_sistema_origem?'<a class="bt" target="_blank" rel="noopener nofollow" href="'+url(l.link_sistema_origem)+'">Enviar proposta '+ic('link')+'</a>':'')+'<a class="bt" target="_blank" rel="noopener nofollow" href="'+url(l.link)+'">Ver edital no PNCP '+ic('link')+'</a></div>'
-  +'<h3>O que o órgão quer comprar</h3><div class="obj">'+cb(l.objeto,220)+'</div>'+abas+'<div id="cx"'+(f&&REC.fichas?' role="tabpanel" aria-labelledby="tb-'+l._tab+'"':'')+'>'+(!tem?'<p class="no">A relação de itens está no edital oficial, no botão “Ver edital no PNCP”.</p>':!l._it?'<p class="no" role="status">Buscando os itens…</p>':'')+'</div></div>'
+  +'<h3>O que o órgão quer comprar</h3><div class="obj">'+cb(l.objeto,220)+'</div>'+abas+'<div id="cx"'+(f&&REC.fichas?' role="tabpanel" aria-labelledby="tb-'+l._tab+'"':'')+'>'+(!tem?'<p class="no">A relação de itens está no edital oficial, no botão “Ver edital no PNCP”.</p>':!l._it?l._er?'<p class="no" role="status">Não foi possível buscar os itens agora.</p><button type="button" class="bt" data-id="'+i+'">Tentar de novo</button>':'<p class="no" role="status">Buscando os itens…</p>':'')+'</div></div>'
   +'<footer><button type="button" class="bt '+(m==='vou_disputar'?'on':'pri')+'" data-m="'+(m==='vou_disputar'?'':'vou_disputar')+'" data-i="'+i+'">'+ic(m==='vou_disputar'?'check':'star')+'Vou disputar</button><button type="button" class="bt" data-m="'+(m==='nao_serve'?'':'nao_serve')+'" data-i="'+i+'">'+(m==='nao_serve'?'Voltar para a lista':'Não serve')+'</button></footer>';
   if(tem&&l._it)painel(l); e.querySelector('.co').scrollTop=y}
 function aba(k){const l=porId.get($('fch').dataset.id), c=$('fch').querySelector('.co'), t=c.querySelector('.tbs'); l._tab=k; c.querySelectorAll('.tbs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tb===k)); $('cx').setAttribute('aria-labelledby','tb-'+k); painel(l);
@@ -503,7 +514,7 @@ function pergunta(html){return new Promise(ok=>{const d=$('dlg'); d.innerHTML=ht
 const confirma=(t,p,b)=>pergunta('<h2>'+t+'</h2><p class="mu">'+p+'</p><div class="dl"><button type="button" class="bt" data-ok="">Voltar</button><button type="button" class="bt pri" data-ok="1">'+b+'</button></div>');
 async function marcar(id,m,motivo){const antes=M[id];
   if(m==='nao_serve'&&!motivo){motivo=await pergunta('<h2>Por que não serve?</h2><p class="mu">O edital sai da sua lista. Você pode trazer de volta quando quiser.</p><div class="mot">'+Object.entries(MOT).map(([k,t])=>'<button type="button" class="bt min" style="white-space:normal" data-ok="'+k+'">'+t+'</button>').join('')+'</div><div class="dl" style="margin:0"><button type="button" class="bt min" data-ok="">Voltar</button></div>'); if(!motivo)return}
-  const poe=v=>{if(v&&v.marca)M[id]=v; else delete M[id]; desenha(); if(!$('fch').hidden&&$('fch').dataset.id===id)ficha(porId.get(id))};
+  const poe=v=>{if(v&&v.marca)M[id]=v; else delete M[id]; MX.set(id,v); guardaCopia(); desenha(); if(!$('fch').hidden&&$('fch').dataset.id===id)ficha(porId.get(id))};
   poe(m?{marca:m,motivo:m==='nao_serve'?motivo:null}:null); if(m==='nao_serve')fecha();
   const r=await chama('marcar',{id,marca:m||null,motivo:m==='nao_serve'?motivo:null});
   if(!r.ok){poe(antes); aviso(r.mensagem||'Não foi possível salvar. Tente de novo.'); return}
@@ -519,18 +530,29 @@ function mostraConta(c){C=c; const r=c.renovacao, ok=!c.teste&&r&&['authorized',
   $('pags').innerHTML=c.teste?'<p class="mu" style="margin-bottom:14px">Nada é cobrado no teste. Para continuar depois dele, assine por R$ 59,90/mês no cartão ou R$ 49,75/mês no anual (R$ 597 no PIX, 12 meses).</p><a class="bt pri" href="https://licitacoesnoradar.com.br/assinar.html">Ver planos</a>'
     :(c.pagamentos||[]).length?c.pagamentos.map(p=>'<div class="kv"><span>'+dia(p.criado)+' · '+brl(p.valor_centavos/100)+({anual_pix:' · anual no PIX',mes_pix:' · 30 dias no PIX'}[p.tipo]||'')+'<br>'+esc(rot(p))+'</span>'+(p.pode_reembolsar?'<button type="button" class="bt min" data-p="'+esc(p.payment_id)+'">Pedir reembolso</button>':'')+'</div>').join('')+(an||me?'<p class="mu peq">Reembolso do PIX: em até 7 dias do pagamento, por <a href="mailto:contato@editaisnoradar.com.br">contato@editaisnoradar.com.br</a>.</p>':''):'<p class="mu">Nenhum pagamento por aqui.</p>';
   $('ptit').textContent=c.teste?'Planos':'Pagamentos'; $('canc').hidden=!ok}
-async function carrega(dest){
+let MX=new Map(); // marcas feitas enquanto a lista nova estava a caminho
+async function carrega(dest,quieto){
   if(!ses){mostra('entrar');return}
-  const [d,c]=await Promise.all([chama('dados'),chama('conta')]);
-  if(d.st===401||c.st===401){ses='';guarda();$('abas').hidden=true;mostra('entrar');return}
-  if(c.ok)mostraConta(c);
-  if(d.st===402){const r=c.renovacao; $('abas').hidden=$('vivo').hidden=true;
+  const s0=ses, rede=Promise.all([insiste('dados'),insiste('conta')]); let viva=!!quieto; MX=new Map();
+  if(!ULT){$('cg-t').textContent='Abrindo seus editais…'; $('cg-b').hidden=true; const x=await copia(); if(x){em=x.em; if(x.c)mostraConta(x.c); monta(x.d,true); abreTela(dest); viva=true}}
+  const [d,c]=await rede; if(ses!==s0)return;
+  if(d.st===401||c.st===401){esquece();ses='';guarda();fecha();$('abas').hidden=$('vivo').hidden=true;mostra('entrar');return}
+  if(c.ok)mostraConta(c); else if(!C)$('cinfo').innerHTML='<p class="mu">Não foi possível abrir os dados da conta agora. Atualize a página em instantes.</p>';
+  if(d.st===402){esquece(); fecha(); const r=c.renovacao; $('abas').hidden=$('vivo').hidden=true;
     if(r&&['authorized','pending'].includes(r.status)&&espera++<60){mostra('espera');$('s-conta').hidden=false;setTimeout(carrega,10000);return}
     $('im').textContent=d.mensagem||$('im').textContent; mostra('inativo'); if(c.ok)$('s-conta').hidden=false; return}
-  if(!d.ok){mostra('entrar'); $('lm').textContent=d.mensagem||'Erro ao carregar. Tente de novo.'; return}
+  if(!d.ok){if(viva||ULT){novidade(ULT); if(quieto!==1)aviso('Sem conexão com o servidor. Esta é a última lista aberta neste aparelho.','Tentar de novo',()=>carrega(undefined,2)); return}
+    mostra('carga'); $('cg-t').textContent='Não foi possível abrir seus editais agora. Confira a internet e tente de novo.'; $('cg-b').hidden=false; return}
+  for(const [id,v] of MX){d.marcas=d.marcas||{}; if(v&&v.marca)d.marcas[id]=v; else delete d.marcas[id]}
+  delete d.st; const igual=viva&&JSON.stringify(d)===JSON.stringify(ULT); em=Date.now();
+  if(!igual)monta(d); else novidade(d); guardaCopia(); if(!viva)return abreTela(dest); if(!igual)desenha()}
+const novidade=d=>{const q=d.ramos.map(r=>r.gerado).filter(Boolean).sort().pop(); $('info').innerHTML=q?'<em>Atualizado </em>'+new Date(q).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(', ',' às '):'';
+  radarData(d.ramos.filter(r=>r.gerado).map(r=>[r.nome,new Date(r.gerado).toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T')]))};
+function abreTela(dest){$('abas').hidden=$('vivo').hidden=false; const h=location.hash.slice(1); if(dest)vai(dest); else vai(VIS.includes(h)&&(h!=='produtos'||temPerfil)?h:'geral',false)}
+function monta(d,guardada){ULT=d; const antes=porId; if(tela!=='produtos')RC=null;
   porId=new Map(); NR={}; M=d.marcas||{}; temPerfil='perfil' in d; recursos(d); PF=d.perfil||null; RS=d.resposta||null; SV=new Map((RS?RS.servem:[]).map(s=>[s.id,s])); TST=d.teste||null; $('t-prod').hidden=!temPerfil;
   for(const r of d.ramos)for(const l of r.linhas||[]){NR[r.ramo]=r.nome.replace(/ \(.*/,''); const x=porId.get(l.id); if(x){if(!x.ramos.includes(r.ramo))x.ramos.push(r.ramo); x.selo=x.selo||l.selo; x.n_itens=x.n_itens??l.n_itens; continue}
-    const o=nome(l.orgao,l.municipio); porId.set(l.id,{...l,ramos:[r.ramo],_o:o,_b:norm(l.objeto+' '+o+' '+l.municipio)})}
+    const o=nome(l.orgao,l.municipio); const e=antes.get(l.id), n={...l,ramos:[r.ramo],_o:o,_b:norm(l.objeto+' '+o+' '+l.municipio)}; porId.set(l.id,e?Object.assign(e,n):n)}
   L=[...porId.values()].sort((a,b)=>(a.fim_propostas||'9').localeCompare(b.fim_propostas||'9')); temSelo=L.some(l=>l.selo); $('lselo').hidden=!temSelo; $('flt').classList.toggle('s',temSelo);
   const rs=Object.entries(NR).sort((a,b)=>a[1].localeCompare(b[1],'pt-BR')), us=[...new Set(L.map(l=>l.uf))].sort((a,b)=>(UFS[a]||a).localeCompare(UFS[b]||b,'pt-BR'));
   $$('[data-f=r]').forEach((s,i)=>s.innerHTML='<option value="">Todos'+(i?'':' os setores')+'</option>'+rs.map(([k,n])=>'<option value="'+esc(k)+'">'+esc(n)+'</option>').join(''));
@@ -539,14 +561,18 @@ async function carrega(dest){
   if(d.teste&&!('r' in g)){if((d.teste.ramos||[]).length===1)g.r=d.teste.ramos[0]; if((d.teste.ufs||[]).length===1)g.u=d.teste.ufs[0]}
   F.r=NR[g.r]?g.r:''; F.u=us.includes(g.u)?g.u:'';
   if(d.teste)$('ol').textContent='Seu teste vai até '+dia(d.teste.ate);
-  const q=d.ramos.map(r=>r.gerado).filter(Boolean).sort().pop(); $('info').innerHTML=q?'<em>Atualizado </em>'+new Date(q).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(', ',' às '):'';
-  radarData(d.ramos.filter(r=>r.gerado).map(r=>[r.nome,new Date(r.gerado).toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T')]));
-  $('abas').hidden=$('vivo').hidden=false; if(dest===undefined||typeof dest!=='string'){const h=location.hash.slice(1); vai(VIS.includes(h)&&(h!=='produtos'||temPerfil)?h:'geral',false)} else vai(dest)}
+  if(guardada)$('info').textContent='Atualizando…'; else novidade(d)}
+$('cg-b').onclick=()=>carrega();
+// quem volta para uma aba parada há mais de meia hora recebe a lista nova, sem perder o lugar
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ses&&ULT&&!$('abas').hidden&&!$('dlg').open&&Date.now()-em>18e5){em=Date.now();carrega(undefined,1)}});
+
+// edital que encerra com a página aberta sai da tela sozinho
+let nAb=-1; setInterval(()=>{if(document.hidden||!ULT||$('abas').hidden||!$('fch').hidden||$('dlg').open||!['geral','editais','meus'].includes(tela))return; const n=L.filter(aberto).length; if(nAb>=0&&n!==nAb)desenha(); nAb=n},30000);
 
 /* cliques */
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-m],[data-id],[data-ir],[data-v],[data-x],[data-c],[data-d],[data-fecha],[data-rv],[data-nv],[data-tb],[data-cu],#fundo'); if(!b||b.id==='fch')return; const d=b.dataset;
   if('m' in d)return marcar(d.i,d.m); if(d.tb)return aba(d.tb); if(d.cu)return poeCusto(+d.cu); if('rv' in d)return filtraResp(d.rv,!b.closest('#resp')); if(d.nv){fvis[d.nv]=(fvis[d.nv]||8)+20; return geral()} if(d.id)return abre(d.id); if('fecha' in d||b.id==='fundo')return fecha();
-  if(d.v){if(!$('fch').hidden)fecha(); return vai(d.v)} if(d.ir){vis=30; F.p=d.prazo||''; F.d=''; return vai(d.ir)} if(d.d){vis=30; F.p='';F.d=d.d; return vai('editais')}
+  if(d.v){if(!$('fch').hidden){fecha(false); history.replaceState({t:d.v},'','#'+d.v); mostra(d.v); desenha(); return scrollTo(0,0)} return vai(d.v)} if(d.ir){vis=30; F.p=d.prazo||''; F.d=''; return vai(d.ir)} if(d.d){vis=30; F.p='';F.d=d.d; return vai('editais')}
   if(d.x){vis=30; if(d.x==='*')limpaF(); else{F[d.x]=''; if(d.x==='t')$('ft').value=''; foco()} return desenha()}
   if(d.c){F[d.c]=F[d.c]===d.k?'':d.k; foco(); desenha(); const n=[...$(d.c==='r'?'br':'bu').children].find(x=>x.dataset.k===d.k); if(n)n.focus({preventScroll:true})}});
 document.addEventListener('keydown',ev=>{if($('fch').hidden||$('dlg').open)return; if(ev.key==='Escape')return fecha();
@@ -556,12 +582,12 @@ $('rad').addEventListener('pointerleave',()=>{const t=$('rad').querySelector('.d
 $$('[data-f]').forEach(s=>s.onchange=()=>{F[s.dataset.f]=s.value;vis=30;foco();desenha()});
 $('fp').onchange=()=>{F.p=$('fp').value;F.d='';vis=30;desenha()}; $('fs').onchange=()=>{F.s=$('fs').value;vis=30;desenha()}; $('fo').onchange=()=>{F.o=$('fo').value;vis=30;desenha()};
 let tb; $('ft').oninput=()=>{clearTimeout(tb); tb=setTimeout(()=>{F.t=$('ft').value.trim();vis=30;desenha()},160)}; $('bm').onclick=()=>{vis+=30;desenha()};
-$('fl').onsubmit=async ev=>{ev.preventDefault(); $('lm').textContent='Enviando…'; const r=await chama('entrar',{email:$('le').value}); $('lm').textContent=r.mensagem||'Não foi possível enviar.'};
+$('fl').onsubmit=async ev=>{ev.preventDefault(); const b=$('fl').querySelector('button'); b.disabled=true; $('lm').textContent='Enviando…'; const r=await chama('entrar',{email:$('le').value}); b.disabled=false; $('lm').textContent=r.mensagem||'Não foi possível enviar.'};
 $('pags').onclick=async ev=>{const p=ev.target.dataset.p; if(!p||!await confirma('Pedir reembolso deste pagamento?','O acesso dele termina assim que o reembolso for processado e a renovação é cancelada.','Pedir reembolso'))return;
   const r=await chama('reembolso_assinatura',{payment_id:p}); $('cm').textContent=r.mensagem||''; if(r.ok)carrega()};
 $('canc').onclick=async()=>{if(!await confirma('Cancelar a renovação automática?','Nada mais será cobrado e o acesso continua até o fim do mês já pago.','Cancelar renovação'))return;
   const r=await chama('cancelar',{}); $('cm').textContent=r.mensagem||''; if(r.ok)carrega()};
-$('sair').onclick=async()=>{await chama('sair',{}); ses=''; guarda(); $('abas').hidden=$('vivo').hidden=true; history.replaceState(null,'',location.pathname); mostra('entrar')};
+$('sair').onclick=async()=>{const b=$('sair'); b.disabled=true; await chama('sair',{}); b.disabled=false; await esquece(); L=[]; M={}; C=null; porId=new Map(); ses=''; guarda(); $('abas').hidden=$('vivo').hidden=true; history.replaceState(null,'',location.pathname); mostra('entrar')};
 
 /* Meus produtos */
 const NOTA={me_epp:'ME, EPP ou MEI',maior:'Empresa maior'};

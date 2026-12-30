@@ -488,7 +488,7 @@ async function carrega(dest,quieto){
   if(d.st===402){esquece(); fecha(); const r=c.renovacao; $('abas').hidden=$('vivo').hidden=true;
     if(r&&['authorized','pending'].includes(r.status)&&espera++<60){mostra('espera');$('s-conta').hidden=false;setTimeout(carrega,10000);return}
     $('im').textContent=d.mensagem||$('im').textContent; mostra('inativo'); if(c.ok)$('s-conta').hidden=false; return}
-  if(!d.ok){if(viva||ULT){if(quieto!==1)aviso('Sem conexão com o servidor. Esta é a última lista aberta neste aparelho.','Tentar de novo',()=>carrega(undefined,2)); return}
+  if(!d.ok){if(viva||ULT){novidade(ULT); if(quieto!==1)aviso('Sem conexão com o servidor. Esta é a última lista aberta neste aparelho.','Tentar de novo',()=>carrega(undefined,2)); return}
     mostra('carga'); $('cg-t').textContent='Não foi possível abrir seus editais agora. Confira a internet e tente de novo.'; $('cg-b').hidden=false; return}
   for(const [id,v] of MX){d.marcas=d.marcas||{}; if(v&&v.marca)d.marcas[id]=v; else delete d.marcas[id]}
   delete d.st; const igual=viva&&JSON.stringify(d)===JSON.stringify(ULT); em=Date.now();
@@ -512,6 +512,9 @@ function monta(d,guardada){ULT=d; const antes=porId; if(tela!=='produtos')RC=nul
 $('cg-b').onclick=()=>carrega();
 // quem volta para uma aba parada há mais de meia hora recebe a lista nova, sem perder o lugar
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ses&&ULT&&!$('abas').hidden&&!$('dlg').open&&Date.now()-em>18e5){em=Date.now();carrega(undefined,1)}});
+
+// edital que encerra com a página aberta sai da tela sozinho
+let nAb=-1; setInterval(()=>{if(document.hidden||!ULT||$('abas').hidden||!$('fch').hidden||$('dlg').open||!['geral','editais','meus'].includes(tela))return; const n=L.filter(aberto).length; if(nAb>=0&&n!==nAb)desenha(); nAb=n},30000);
 
 /* cliques */
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-m],[data-id],[data-ir],[data-v],[data-x],[data-c],[data-d],[data-fecha],[data-rv],[data-nv],[data-tb],[data-cu],#fundo'); if(!b||b.id==='fch')return; const d=b.dataset;

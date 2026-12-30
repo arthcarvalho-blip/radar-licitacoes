@@ -434,7 +434,7 @@ A assinatura vale para <b>todos os ramos e estados</b>, atualizados todos os dia
 </div>"""
 
 
-FORM_CSS = """<style>[hidden]{display:none!important}.f{display:grid;gap:10px;max-width:420px}.f input,.f select,.flt input,.flt select{font:inherit;padding:10px 12px;border:1px solid var(--li);border-radius:10px;background:#fff;width:100%}
+FORM_CSS = """<style>[hidden]{display:none!important}.f{display:grid;gap:10px;max-width:420px}.f input,.f select,.flt input,.flt select{font:inherit;padding:10px 12px;border:1px solid var(--li);border-radius:10px;background:#fff;width:100%}@media(max-width:760px){.f input,.f select,.flt input,.flt select{font-size:16px}}
 .f label{display:grid;gap:4px;font-weight:600;font-size:.92rem}
 .av{border:1px solid #f1c79b;background:var(--warn2);color:#7a3a06;border-radius:12px;padding:12px 16px;margin:14px 0}
 .pre{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:start}.preco{font:800 2.4rem/1.1 Sora,Inter,sans-serif;letter-spacing:-.03em}.preco small{font-size:1rem;color:var(--mu);font-weight:600}
@@ -475,7 +475,7 @@ details{background:var(--card);border:1px solid var(--li);border-radius:12px;pad
 .ck-pr small{font-size:1.2rem;margin:.5rem .3rem 0 0;color:#5d6779}.ck-pr sup{font-size:1.6rem;margin-top:.35rem}.ck-pr span{font-size:1rem;color:#5d6779;font-weight:600;align-self:flex-end;margin:0 0 .45rem .3rem;letter-spacing:0}
 .ck-dia{color:#5d6779;font-size:.9rem;margin:0 0 18px}
 .ck-inc{list-style:none;padding:16px 0;margin:0 0 18px;border-top:1px solid #e8ecf3;border-bottom:1px solid #e8ecf3;display:grid;gap:10px}
-.ck-inc li{display:flex;gap:10px;font-size:.95rem}.ck-inc li:before{content:"✓";flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e8efff;color:#1f5eff;font-size:.72rem;font-weight:800}
+.ck-inc a,.ck-seg a{display:inline-block;padding:3px 0;margin:-3px 0}.ck-inc li{display:flex;gap:10px;font-size:.95rem}.ck-inc li:before{content:"✓";flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e8efff;color:#1f5eff;font-size:.72rem;font-weight:800}
 .ck-f{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.ck-f label{font-weight:700;font-size:.9rem}.ck-f label span{font-weight:500;color:#5d6779}
 .ck-f input{font:inherit;padding:14px 16px;border:1.5px solid #dbe2ee;border-radius:12px;background:#f8fafd;transition:border-color .15s,box-shadow .15s}
 .av a{color:inherit}.ck-f+.ck-fine,.ck-f+noscript+.ck-fine,#px-exp{margin-top:14px}.ck-f .ck-er{margin:0;color:#b00020;font-size:.88rem;font-weight:600}

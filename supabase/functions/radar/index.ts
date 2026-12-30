@@ -413,8 +413,7 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
   if (acao === "conta" || acao === "dados" || acao === "itens" || DO_PAINEL.includes(acao) || acao === "reembolso_assinatura" || acao === "cancelar") {
     const c = await contaDaSessao(req);
     if (!c) return recusa("sem_sessao", "Entre com seu e-mail.", 401);
-    const validade = await validadeAtiva(c.id);
-    const teste = validade ? null : await testeAtivo(c.id);
+    const [validade, noTeste] = await Promise.all([validadeAtiva(c.id), testeAtivo(c.id)]), teste = validade ? null : noTeste; // consultas que não dependem uma da outra vão juntas
     if (acao === "itens" || DO_PAINEL.includes(acao)) {
       if (!validade && !teste) return recusa("sem_acesso", "Seu acesso não está ativo. Assine para ver os editais.", 402);
       const corpo = async () => await req.json().catch(() => ({}));
@@ -428,22 +427,24 @@ async function rotaAssinatura(req: Request, url: URL, acao: string, amb: Amb, ad
       order by (status='authorized') desc, criado desc`; // a que cobra vem primeiro
     const a = vivas[0];
     if (acao === "conta") {
-      const ps = await sql`select payment_id, criado, validade, estado, status_pagamento, valor_centavos, tipo from radar.pedidos where conta_id=${c.id} and (tipo='assinatura' or (tipo in ('anual_pix','mes_pix') and estado in ('pago','reembolsado'))) order by criado desc limit 24`;
-      return json({ ok: true, email: c.email, ativo: !!validade || !!teste, validade: validade ?? teste?.fim ?? null, teste: teste ? { ate: teste.fim } : null, preco_centavos: Number(await cfg("preco_assinatura_centavos")),
+      const [ps, preco] = await Promise.all([sql`select payment_id, criado, validade, estado, status_pagamento, valor_centavos, tipo from radar.pedidos where conta_id=${c.id} and (tipo='assinatura' or (tipo in ('anual_pix','mes_pix') and estado in ('pago','reembolsado'))) order by criado desc limit 24`, cfg("preco_assinatura_centavos")]);
+      return json({ ok: true, email: c.email, ativo: !!validade || !!teste, validade: validade ?? teste?.fim ?? null, teste: teste ? { ate: teste.fim } : null, preco_centavos: Number(preco),
         renovacao: a ? { status: a.status, proximo_pagamento: a.proximo_pagamento } : null,
         pagamentos: ps.map((p: any) => ({ ...p, pode_reembolsar: p.estado === "ativo" && p.status_pagamento === "approved" && (Date.now() - new Date(p.criado).getTime()) / 8.64e7 <= PRAZO_REEMBOLSO_D })) });
     }
     if (acao === "dados") {
       if (!validade && !teste) return recusa("sem_acesso", a ? "Aguardando a aprovação da cobrança no cartão. Atualize em instantes." : "Sua assinatura não está ativa. Assine para ver os editais.", 402);
-      const rs = await sql`select distinct on (ramo) ramo, gerado, linhas from radar.relatorios where coalesce(conferencia->>'vendavel','true')<>'false' order by ramo, gerado desc`;
-      const itens = new Map((await sql`select numero_controle, selo, n_itens from radar.edital_itens where itens is not null`).map((i: any) => [i.numero_controle, i]));
-      const marcas = await sql`select edital_id, marca, motivo from radar.marcas where conta_id=${c.id}`;
-      const perfil = await perfilDe(c.id), meus = rs.filter((r: any) => RAMOS[r.ramo] && (!teste || teste.ramos.includes(r.ramo)));
+      const [rs, lidos, marcas, perfil, ligados] = await Promise.all([
+        sql`select distinct on (ramo) ramo, gerado, linhas from radar.relatorios where coalesce(conferencia->>'vendavel','true')<>'false' order by ramo, gerado desc`,
+        sql`select numero_controle, selo, n_itens from radar.edital_itens where itens is not null`,
+        sql`select edital_id, marca, motivo from radar.marcas where conta_id=${c.id}`, perfilDe(c.id), recursos()]);
+      const itens = new Map(lidos.map((i: any) => [i.numero_controle, i])), agora = agoraBrasilia();
+      const meus = rs.filter((r: any) => RAMOS[r.ramo] && (!teste || teste.ramos.includes(r.ramo)));
       return json({ ok: true, validade: validade ?? teste!.fim, teste: teste ? { ate: teste.fim, ramos: teste.ramos, ufs: teste.ufs } : null,
         marcas: Object.fromEntries(marcas.map((m: any) => [m.edital_id, { marca: m.marca, motivo: m.motivo }])),
-        recursos: await recursos(), perfil, resposta: perfil ? await respostaDaConta(perfil, meus.flatMap((r: any) => r.linhas)) : null,
+        recursos: ligados, perfil, resposta: perfil ? await respostaDaConta(perfil, meus.flatMap((r: any) => r.linhas)) : null,
         ramos: meus.map((r: any) => ({ ramo: r.ramo, nome: RAMOS[r.ramo], gerado: r.gerado,
-          linhas: r.linhas.map((l: any) => ({ ...l, selo: itens.get(l.id)?.selo ?? null, n_itens: itens.get(l.id)?.n_itens ?? null })) })) });
+          linhas: r.linhas.filter((l: any) => String(l.fim_propostas) > agora).map(({ setor_sinal: _, ...l }: any) => ({ ...l, selo: itens.get(l.id)?.selo ?? null, n_itens: itens.get(l.id)?.n_itens ?? null })) })) });
     }
     const cancelaTodas = async () => { // todas as assinaturas vivas da conta; devolve as que não deu para cancelar
       const falhas: { status: string }[] = [];
@@ -937,7 +938,7 @@ async function reembolsar(amb: Amb, ped: any, motivo: string) {
 }
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+  if (req.method === "OPTIONS") return new Response(null, { headers: { ...CORS, "Access-Control-Max-Age": "7200" } }); // o navegador não repete a pergunta a cada chamada
   const url = new URL(req.url);
   try { return await rota(req, url); }
   catch (e) {
@@ -976,8 +977,9 @@ async function salvarPerfil(c: any, b: any) {
   return json({ ok: true, perfil: await perfilDe(c.id) });
 }
 
+const agoraBrasilia = () => new Date().toLocaleString("sv-SE", { timeZone: "America/Sao_Paulo" }).replace(" ", "T").slice(0, 16);
 async function respostaDaConta(perfil: any, linhas: any[]) {
-  const agora = new Date().toLocaleString("sv-SE", { timeZone: "America/Sao_Paulo" }).replace(" ", "T").slice(0, 16);
+  const agora = agoraBrasilia();
   const abertas = linhas.filter((l: any) => perfil.ufs.includes(l.uf) && String(l.fim_propostas) > agora), ids = [...new Set(abertas.map((l: any) => l.id))] as string[];
   if (!ids.length) return { servem: [], nao: [], abertos: 0 };
   const novos = new Set((await sql`select numero_controle from radar.editais_vistos where visto_em > now() - ${NOVO_H + " hours"}::interval and numero_controle in ${sql(ids)}`).map((v: any) => v.numero_controle));

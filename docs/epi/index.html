@@ -975,20 +975,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">CONTRATAÇÃO DE EMPRESA(S) PARA O FORNECIMENTO PARCELADO DE MATERIAIS DE CONSTRUÇÃO, PINTURA, HIDRÁULICOS, SANITÁRIOS, FERRAMENTAS, EQUIPAMENTOS DE PROTEÇÃO INDIVIDUAL E CORRELATOS, PARA ATENDER ÀS NECESSIDADES DA PREFEIT</p>
   <div class="edital-foot"><span class="edital-num">Nº 101/2026 no PNCP</span><a class="link-pncp" href="https://pncp.gov.br/app/editais/41522178000180/2026/101" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<div class="lista-tit" data-bloco="curto"><h3>Prazo curto</h3><p>Dispensas, que costumam ter prazo menor, e editais que fecham nos próximos dias.</p></div><article class="edital" data-ate="2026-12-30T12:30" data-curto>
-  <div class="edital-top">
-    <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>30/12/2026 12:30</time></span></span>
-    <span class="seal" data-fim="2026-12-30">encerra em 30/12</span>
-  </div>
-  <h3>Município de Campo Belo</h3>
-  <div class="edital-meta">
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Campo Belo/MG</span>
-    <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg><span>Valor estimado: <b>não informado</b></span></span>
-  </div>
-  <p class="objeto">AQUISIÇÃO DE EQUIPAMENTOS DE PROTEÇÃO INDIVIDUAL (EPIs) PARA ATENDER AS NECESSIDADES DA SECRETARIA MUNICIPAL DE ADMINISTRAÇÃO, SECRETARIA MUNICIPAL DE MEIO AMBIENTE , SECRETARIA MUNICIPAL DE ESPORTE CULTURA E TURISMO E S</p>
-  <div class="edital-foot"><span class="edital-num">Nº 701/2026 no PNCP</span><a class="link-pncp" href="https://pncp.gov.br/app/editais/18659334000137/2026/701" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
-</article>
-<article class="edital" data-ate="2026-12-31T08:00" data-curto>
+<div class="lista-tit" data-bloco="curto"><h3>Prazo curto</h3><p>Dispensas, que costumam ter prazo menor, e editais que fecham nos próximos dias.</p></div><article class="edital" data-ate="2026-12-31T08:00" data-curto>
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 08:00</time></span></span>
     <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
@@ -1040,7 +1027,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">prestação de serviços de controle de pragas urbanas, compreendendo dedetização, desinsetização, desratização, descupinização, controle de formigas, baratas, mosquitos, pernilongos, cupins, roedores e demais pragas, inclu</p>
   <div class="edital-foot"><span class="edital-num">Nº 85/2026 no PNCP</span><a class="link-pncp" href="https://pncp.gov.br/app/editais/13758842000159/2026/85" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><template><article class="edital" data-ate="2026-12-31T23:59" data-curto>
+<article class="edital" data-ate="2026-12-31T23:59" data-curto>
   <div class="edital-top">
     <span class="prazo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Propostas até <time>31/12/2026 23:59</time></span></span>
     <span class="seal" data-fim="2026-12-31">encerra em 31/12</span>
@@ -1053,7 +1040,7 @@ main.casca .ck-fine{color:#5b6880}
   <p class="objeto">CREDENCIAMENTO ELETRÔNICO TEM POR OBJETO O CREDENCIAMENTO DE PRESTADORES DE SERVIÇOS, PESSOAS JURÍDICAS (MEI – MICROEMPREENDEDOR INDIVIDUAL), PARA EXECUÇÃO DE SERVIÇOS DE REFORMAS, PINTURAS, REPAROS E CONSTRUÇÕES, SERVIÇ</p>
   <div class="edital-foot"><span class="edital-num">Nº 2/2026 no PNCP</span><a class="link-pncp" href="https://pncp.gov.br/app/editais/17754110000141/2026/2" target="_blank" rel="noopener noreferrer">Ver no PNCP ↗<span class="sr-only"> (abre em nova aba)</span></a></div>
 </article>
-</template><script>(function(s){
+<p class="lista-vazia" hidden>Nenhum edital com prazo aberto nesta lista agora. A lista é atualizada todos os dias.</p><script>(function(s){
   const lista=s.parentNode, reserva=lista.querySelector('template'), agora=()=>new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T').slice(0,16);
   const vencido=x=>x.dataset.ate&&x.dataset.ate<=agora(), cartoes=()=>[...lista.querySelectorAll('.edital')], aviso=lista.querySelector('.lista-vazia'), curto=lista.querySelector('[data-bloco=curto]'), familia=lista.querySelector('[data-bloco=familia]');
   const tirar=()=>{cartoes().filter(vencido).forEach(x=>x.remove());aviso.hidden=cartoes().length>0;if(curto)curto.hidden=!lista.querySelector('.edital[data-curto]');if(familia)familia.hidden=!lista.querySelector('.edital[data-familia]')};
